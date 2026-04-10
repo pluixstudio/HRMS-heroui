@@ -31,6 +31,31 @@ async function main() {
   const passwordHash = SEED_PASSWORD
   console.log(`Seeded users use password: ${SEED_PASSWORD}`)
 
+  // Clear FK dependents so department / leaveType wipes succeed
+  await prisma.interviewNote.deleteMany({})
+  await prisma.application.deleteMany({})
+  await prisma.job.deleteMany({})
+  await prisma.candidate.deleteMany({})
+  await prisma.employeeOnboardingTask.deleteMany({})
+  await prisma.onboardingTask.deleteMany({})
+  await prisma.onboardingWorkflow.deleteMany({})
+  await prisma.generatedDocument.deleteMany({})
+  await prisma.documentTemplate.deleteMany({})
+  await prisma.attendanceRecord.deleteMany({})
+  await prisma.leaveRequest.deleteMany({})
+  await prisma.performanceReview.deleteMany({})
+  await prisma.appraisalCycle.deleteMany({})
+  await prisma.goal.deleteMany({})
+  await prisma.notification.deleteMany({})
+  await prisma.auditLog.deleteMany({})
+  await prisma.department.updateMany({ data: { headEmployeeId: null } })
+  await prisma.employee.updateMany({ data: { managerId: null } })
+  await prisma.employee.deleteMany({})
+  await prisma.user.deleteMany({})
+
+  await prisma.department.deleteMany({})
+  await prisma.leaveType.deleteMany({})
+
   const eng = await prisma.department.upsert({
     where: { code: 'ENG' },
     update: { name: 'Engineering' },
