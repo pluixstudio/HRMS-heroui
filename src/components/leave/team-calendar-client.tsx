@@ -22,19 +22,13 @@ import {
 } from "date-fns";
 import { enUS } from "date-fns/locale";
 import "react-big-calendar/lib/css/react-big-calendar.css";
-import {
-  CalendarDays,
-  ChevronLeft,
-  ChevronRight,
-  ChevronsUpDown,
-} from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 
 import { useCalendarEvents } from "@/hooks/useCalendarEvents";
 import { useLeaveTypes } from "@/hooks/useLeaveTypes";
 import { useDepartments } from "@/hooks/useDepartments";
 import { contrastTextOnHex } from "@/lib/calendar-colors";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
   Select,
   SelectContent,
@@ -42,11 +36,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
 import {
   Dialog,
   DialogContent,
@@ -103,7 +92,8 @@ export function TeamCalendarClient() {
   });
 
   const [departmentId, setDepartmentId] = React.useState<string>("all");
-  const [selectedTypeIds, setSelectedTypeIds] = React.useState<string[]>([]);
+  /** "all" or a single leave type id */
+  const [leaveTypeFilter, setLeaveTypeFilter] = React.useState<string>("all");
 
   const { data: departments } = useDepartments();
   const { data: leaveTypes } = useLeaveTypes();
@@ -112,7 +102,8 @@ export function TeamCalendarClient() {
     rangeStart: range.start,
     rangeEnd: range.end,
     departmentId: departmentId === "all" ? undefined : departmentId,
-    leaveTypeIds: selectedTypeIds.length > 0 ? selectedTypeIds : undefined,
+    leaveTypeIds:
+      leaveTypeFilter === "all" ? undefined : [leaveTypeFilter],
   });
 
   const events = React.useMemo((): CalEvent[] => {
@@ -191,12 +182,6 @@ export function TeamCalendarClient() {
     },
     []
   );
-
-  function toggleType(id: string) {
-    setSelectedTypeIds((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
-    );
-  }
 
   const dayPropGetter = React.useCallback(
     (date: Date) => {
@@ -303,46 +288,19 @@ export function TeamCalendarClient() {
             ))}
           </SelectContent>
         </Select>
-        <Popover>
-          <PopoverTrigger asChild>
-            <Button
-              type="button"
-              variant="outline"
-              className="h-9 w-44 justify-between border-gray-200 px-3 text-left text-sm font-normal text-gray-700"
-            >
-              <span className="truncate">
-                {selectedTypeIds.length === 0
-                  ? "All leave types"
-                  : `${selectedTypeIds.length} selected`}
-              </span>
-              <ChevronsUpDown className="ml-2 size-4 shrink-0 opacity-50" />
-            </Button>
-          </PopoverTrigger>
-            <PopoverContent className="w-72 p-3" align="start">
-              <p className="mb-2 text-xs text-muted-foreground">
-                Leave empty for all types.
-              </p>
-              <div className="max-h-56 space-y-2 overflow-y-auto">
-                {(leaveTypes ?? []).map((t) => (
-                  <label
-                    key={t.id}
-                    className="flex cursor-pointer items-center gap-2 text-sm"
-                  >
-                    <Checkbox
-                      checked={selectedTypeIds.includes(t.id)}
-                      onCheckedChange={() => toggleType(t.id)}
-                    />
-                    <span
-                      className="size-2.5 shrink-0 rounded-full"
-                      style={{ backgroundColor: t.colorHex }}
-                      aria-hidden
-                    />
-                    {t.name}
-                  </label>
-                ))}
-              </div>
-            </PopoverContent>
-        </Popover>
+        <Select value={leaveTypeFilter} onValueChange={setLeaveTypeFilter}>
+          <SelectTrigger className="h-9 w-56 border-gray-200">
+            <SelectValue placeholder="Leave type" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All leave types</SelectItem>
+            {(leaveTypes ?? []).map((t) => (
+              <SelectItem key={t.id} value={t.id}>
+                {t.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
 
       <div className="team-calendar-rbc relative min-h-[560px] rounded-xl border border-border bg-white p-2 shadow-sm dark:bg-card">

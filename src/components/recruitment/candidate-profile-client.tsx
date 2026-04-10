@@ -7,6 +7,7 @@ import DOMPurify from "isomorphic-dompurify";
 import {
   CalendarPlus,
   ChevronDown,
+  Clock,
   ExternalLink,
   Mail,
   Star,
@@ -58,6 +59,7 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import { CvPdfViewer } from "@/components/recruitment/cv-pdf-viewer";
+import { DatePickerString } from "@/components/ui/date-picker";
 import { toast } from "sonner";
 
 const EMPLOYEE_PREFILL_KEY = "hrms_employee_new_prefill";
@@ -175,8 +177,11 @@ export function CandidateProfileClient({ candidateId }: { candidateId: string })
   const [rejectOpen, setRejectOpen] = React.useState(false);
   const [noteFormOpen, setNoteFormOpen] = React.useState(false);
   const [round, setRound] = React.useState("Interview");
-  const [noteDate, setNoteDate] = React.useState(
-    () => format(new Date(), "yyyy-MM-dd'T'HH:mm")
+  const [noteDateStr, setNoteDateStr] = React.useState(() =>
+    format(new Date(), "yyyy-MM-dd")
+  );
+  const [noteTimeStr, setNoteTimeStr] = React.useState(() =>
+    format(new Date(), "HH:mm")
   );
   const [noteBody, setNoteBody] = React.useState("");
   const [noteRating, setNoteRating] = React.useState<number | null>(null);
@@ -216,12 +221,17 @@ export function CandidateProfileClient({ candidateId }: { candidateId: string })
       toast.error("Add interview notes");
       return;
     }
+    const when = new Date(`${noteDateStr}T${noteTimeStr}`);
+    if (Number.isNaN(when.getTime())) {
+      toast.error("Invalid date or time");
+      return;
+    }
     try {
       await createNote.mutateAsync({
         applicationId,
         round,
         notes: noteBody.trim(),
-        date: new Date(noteDate),
+        date: when,
         rating: noteRating,
       });
       toast.success("Interview note saved");
@@ -612,13 +622,28 @@ export function CandidateProfileClient({ candidateId }: { candidateId: string })
                 />
               </div>
               <div className="space-y-1">
-                <Label htmlFor="inline-date">Date</Label>
-                <Input
-                  id="inline-date"
-                  type="datetime-local"
-                  value={noteDate}
-                  onChange={(e) => setNoteDate(e.target.value)}
-                />
+                <Label>Date & time</Label>
+                <div className="flex flex-wrap gap-2">
+                  <DatePickerString
+                    id="inline-date"
+                    value={noteDateStr}
+                    onChange={setNoteDateStr}
+                    className="min-w-[200px] flex-1"
+                  />
+                  <div className="relative min-w-[7.5rem] flex-1">
+                    <Clock
+                      className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-gray-400"
+                      aria-hidden
+                    />
+                    <Input
+                      id="inline-time"
+                      type="time"
+                      value={noteTimeStr}
+                      onChange={(e) => setNoteTimeStr(e.target.value)}
+                      className="h-9 pl-9"
+                    />
+                  </div>
+                </div>
               </div>
               <div className="space-y-1">
                 <Label>Rating (optional)</Label>
@@ -786,13 +811,28 @@ export function CandidateProfileClient({ candidateId }: { candidateId: string })
               />
             </div>
             <div className="space-y-1">
-              <Label htmlFor="idate">Date & time</Label>
-              <Input
-                id="idate"
-                type="datetime-local"
-                value={noteDate}
-                onChange={(e) => setNoteDate(e.target.value)}
-              />
+              <Label>Date & time</Label>
+              <div className="flex flex-wrap gap-2">
+                <DatePickerString
+                  id="idate"
+                  value={noteDateStr}
+                  onChange={setNoteDateStr}
+                  className="min-w-[200px] flex-1"
+                />
+                <div className="relative min-w-[7.5rem] flex-1">
+                  <Clock
+                    className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-gray-400"
+                    aria-hidden
+                  />
+                  <Input
+                    id="idate-time"
+                    type="time"
+                    value={noteTimeStr}
+                    onChange={(e) => setNoteTimeStr(e.target.value)}
+                    className="h-9 pl-9"
+                  />
+                </div>
+              </div>
             </div>
             <div className="space-y-1">
               <Label htmlFor="inotes">Notes</Label>

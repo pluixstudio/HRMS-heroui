@@ -63,7 +63,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/empty-state";
-import { FileUpload } from "@/components/ui/file-upload";
+import { FileUploadButton } from "@/components/ui/file-upload";
+import { Progress } from "@/components/ui/progress";
 import { useDebounce } from "@/hooks/use-debounce";
 import { toast } from "sonner";
 
@@ -680,17 +681,28 @@ function TemplateFormDialog({
             </div>
           </div>
           {mode === "create" ? (
-            <FileUpload
-              id="tmpl-upload"
-              label="File"
-              accept=".docx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-              progress={uploadProgress}
-              value={uploadFile}
-              onFileChange={(f) => {
-                setUploadFile(f);
-                if (f) void processFile(f);
-              }}
-            />
+            <div className="space-y-2">
+              <Label htmlFor="tmpl-upload">File</Label>
+              <div className="flex flex-wrap items-center gap-3">
+                <FileUploadButton
+                  id="tmpl-upload"
+                  label="Upload template"
+                  accept=".docx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                  onFileChange={(f) => {
+                    setUploadFile(f);
+                    if (f) void processFile(f);
+                  }}
+                />
+                {uploadFile ? (
+                  <span className="text-xs text-[#6B7280]">{uploadFile.name}</span>
+                ) : null}
+              </div>
+              {uploadProgress != null &&
+              uploadProgress >= 0 &&
+              uploadProgress < 100 ? (
+                <Progress value={uploadProgress} className="h-2 max-w-md" />
+              ) : null}
+            </div>
           ) : (
             <p className="text-xs text-[#6B7280]">
               File is unchanged unless you upload a new one from the edit flow

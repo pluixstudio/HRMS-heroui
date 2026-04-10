@@ -107,7 +107,7 @@ async function main() {
     probationDays: 'ZERO' as const,
     status: 'ACTIVE' as const,
   }
-  await prisma.employee.create({
+  const adminEmp = await prisma.employee.create({
     data: { userId: adminUser.id, ...adminEmpData },
   })
 
@@ -126,8 +126,12 @@ async function main() {
     probationDays: 'ZERO' as const,
     status: 'ACTIVE' as const,
   }
-  await prisma.employee.create({
-    data: { userId: managerUser.id, ...managerEmpData },
+  const managerEmp = await prisma.employee.create({
+    data: {
+      userId: managerUser.id,
+      ...managerEmpData,
+      managerId: adminEmp.id,
+    },
   })
 
   const devEmpData = {
@@ -146,7 +150,11 @@ async function main() {
     status: 'ACTIVE' as const,
   }
   await prisma.employee.create({
-    data: { userId: employeeUser.id, ...devEmpData },
+    data: {
+      userId: employeeUser.id,
+      ...devEmpData,
+      managerId: managerEmp.id,
+    },
   })
 
   await prisma.leaveType.create({

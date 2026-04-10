@@ -21,12 +21,20 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 type OrgEmp = inferRouterOutputs<AppRouter>["employees"]["orgChartFlat"][number];
 
+function sortOrgEmps(arr: OrgEmp[]) {
+  return [...arr].sort((a, b) => {
+    const ln = a.lastName.localeCompare(b.lastName);
+    if (ln !== 0) return ln;
+    return a.firstName.localeCompare(b.firstName);
+  });
+}
+
 function OrgNode({
   node,
   byManager,
 }: {
   node: OrgEmp;
-  byManager: Map<string | null, OrgEmp[]>;
+  byManager: Map<string, OrgEmp[]>;
 }) {
   const children = byManager.get(node.id) ?? [];
   const initials = `${node.firstName[0] ?? ""}${node.lastName[0] ?? ""}`.toUpperCase();
@@ -80,17 +88,34 @@ export function OrgChartClient() {
   );
 
   const byManager = React.useMemo(() => {
-    const m = new Map<string | null, OrgEmp[]>();
+    const m = new Map<string, OrgEmp[]>();
     if (!rows) return m;
     for (const e of rows) {
-      const k = e.managerId ?? null;
-      if (!m.has(k)) m.set(k, []);
-      m.get(k)!.push(e);
+      const mid = e.managerId;
+      if (mid == null) continue;
+      if (!m.has(mid)) m.set(mid, []);
+      m.get(mid)!.push(e);
+    }
+    for (const arr of m.values()) {
+      arr.sort((a, b) => {
+        const ln = a.lastName.localeCompare(b.lastName);
+        if (ln !== 0) return ln;
+        return a.firstName.localeCompare(b.firstName);
+      });
     }
     return m;
   }, [rows]);
 
-  const roots = rows ? (byManager.get(null) ?? []) : [];
+  /** Roots: no manager, or manager is outside the current result set (e.g. department filter). */
+  const roots = React.useMemo(() => {
+    if (!rows?.length) return [];
+    const idSet = new Set(rows.map((r) => r.id));
+    return sortOrgEmps(
+      rows.filter(
+        (e) => e.managerId == null || !idSet.has(e.managerId)
+      )
+    );
+  }, [rows]);
 
   return (
     <div className="space-y-6">
