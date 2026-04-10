@@ -116,3 +116,31 @@ export function DatePicker(props: DatePickerProps) {
     </Popover>
   );
 }
+
+/** Controlled by `yyyy-MM-dd` string (empty string = cleared). */
+export function DatePickerString(
+  props: {
+    value: string;
+    onChange: (next: string) => void;
+    id?: string;
+    placeholder?: string;
+    disabled?: boolean;
+    className?: string;
+    disabledDates?: Matcher | Matcher[];
+  }
+) {
+  const { value, onChange, ...rest } = props;
+  const parsed = React.useMemo(() => {
+    if (!value?.trim()) return undefined;
+    const d = new Date(`${value}T12:00:00`);
+    return Number.isNaN(d.getTime()) ? undefined : d;
+  }, [value]);
+
+  return (
+    <DatePicker
+      {...rest}
+      value={parsed}
+      onChange={(d) => onChange(d ? format(d, "yyyy-MM-dd") : "")}
+    />
+  );
+}

@@ -10,6 +10,7 @@ import {
   Circle,
   Download,
   ListChecks,
+  MoreHorizontal,
   Users,
 } from "lucide-react";
 import type { inferRouterOutputs } from "@trpc/server";
@@ -37,6 +38,12 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 type TrackerRow =
   inferRouterOutputs<AppRouter>["onboarding"]["employeeOnboarding"]["trackerList"]["items"][number];
@@ -304,28 +311,39 @@ export function OnboardingTrackerClient() {
                           className="text-right"
                           onClick={(e) => e.stopPropagation()}
                         >
-                          <div className="flex flex-wrap justify-end gap-1">
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant="outline"
-                              onClick={() => toggleRow(row.id)}
-                            >
-                              <ListChecks className="mr-1 size-3.5" />
-                              View tasks
-                            </Button>
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant="secondary"
-                              disabled={sendReminder.isPending}
-                              onClick={() =>
-                                sendReminder.mutate({ employeeId: row.id })
-                              }
-                            >
-                              <Bell className="mr-1 size-3.5" />
-                              Send reminder
-                            </Button>
+                          <div className="flex justify-end">
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  size="icon"
+                                  className="h-8 w-8"
+                                  aria-label={`Actions for ${display}`}
+                                >
+                                  <MoreHorizontal className="size-4" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end">
+                                <DropdownMenuItem
+                                  onClick={() => toggleRow(row.id)}
+                                >
+                                  <ListChecks className="mr-2 size-4" />
+                                  View tasks
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                  disabled={sendReminder.isPending}
+                                  onClick={() =>
+                                    sendReminder.mutate({
+                                      employeeId: row.id,
+                                    })
+                                  }
+                                >
+                                  <Bell className="mr-2 size-4" />
+                                  Send reminder
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
                           </div>
                         </TableCell>
                       </TableRow>

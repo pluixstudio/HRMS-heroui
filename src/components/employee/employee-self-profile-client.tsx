@@ -5,7 +5,6 @@ import { useForm, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { format } from "date-fns";
-import { Camera } from "lucide-react";
 import { trpc } from "@/lib/trpc/react";
 import {
   employmentTypeLabel,
@@ -26,6 +25,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/layout/PageHeader";
+import { FileUploadButton } from "@/components/ui/file-upload";
 import { cn } from "@/lib/utils";
 import type { PayFrequency } from "@prisma/client";
 
@@ -87,7 +87,6 @@ function ReadRow({
 export function EmployeeSelfProfileClient() {
   const utils = trpc.useUtils();
   const { data, isLoading } = trpc.employee.profile.useQuery();
-  const fileRef = React.useRef<HTMLInputElement>(null);
   const [avatarBusy, setAvatarBusy] = React.useState(false);
 
   const form = useForm<EditForm>({
@@ -204,41 +203,29 @@ export function EmployeeSelfProfileClient() {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
-              <input
-                ref={fileRef}
-                type="file"
-                accept="image/jpeg,image/png,image/webp,image/gif"
-                className="sr-only"
-                aria-hidden
-                onChange={(e) => {
-                  const f = e.target.files?.[0] ?? null;
-                  void onAvatarFile(f);
-                  e.target.value = "";
-                }}
-              />
               <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
-                <button
-                  type="button"
-                  title="Upload a new photo (max 2MB)"
-                  className="group relative cursor-pointer rounded-full border-0 bg-transparent p-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50"
-                  onClick={() => fileRef.current?.click()}
-                  disabled={avatarBusy}
-                  aria-label="Change profile photo — max 2MB"
-                >
-                  <Avatar className="h-20 w-20">
-                    <AvatarImage src={form.watch("avatarUrl") || undefined} />
-                    <AvatarFallback className="text-lg">
-                      {data.firstName[0]}
-                      {data.lastName[0]}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-full bg-black/40 opacity-0 transition-opacity group-hover:opacity-100">
-                    <Camera className="h-5 w-5 text-white" aria-hidden />
-                  </div>
-                </button>
-                <p className="text-sm font-medium text-foreground">
-                  {displayName}
-                </p>
+                <Avatar className="h-20 w-20 border border-gray-200">
+                  <AvatarImage src={form.watch("avatarUrl") || undefined} />
+                  <AvatarFallback className="text-lg">
+                    {data.firstName[0]}
+                    {data.lastName[0]}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="space-y-2">
+                  <p className="text-sm font-medium text-foreground">
+                    {displayName}
+                  </p>
+                  <FileUploadButton
+                    id="self-profile-avatar"
+                    label="Change photo"
+                    accept="image/jpeg,image/png,image/webp,image/gif"
+                    disabled={avatarBusy}
+                    onFileChange={(f) => void onAvatarFile(f)}
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    JPEG, PNG, WebP or GIF · max 2MB
+                  </p>
+                </div>
               </div>
 
               <div className="divide-y divide-gray-100">

@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { useForm, useWatch } from "react-hook-form";
+import { useForm, useWatch, Controller } from "react-hook-form";
 import { z } from "zod";
 import {
   EmploymentType,
@@ -29,6 +29,7 @@ import {
 } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { DatePickerString } from "@/components/ui/date-picker";
 import { toast } from "sonner";
 import { employmentTypeLabel } from "@/lib/employee-format";
 
@@ -337,7 +338,19 @@ export function EmployeeNewWizard() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="dob">Date of birth</Label>
-              <Input id="dob" type="date" {...form.register("dateOfBirth")} />
+              <Controller
+                name="dateOfBirth"
+                control={form.control}
+                render={({ field }) => (
+                  <DatePickerString
+                    id="dob"
+                    placeholder="Date of birth"
+                    className="max-w-xs"
+                    value={field.value ?? ""}
+                    onChange={field.onChange}
+                  />
+                )}
+              />
             </div>
             <div className="space-y-2">
               <Label htmlFor="gender">Gender</Label>
@@ -380,7 +393,19 @@ export function EmployeeNewWizard() {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="vexp">Visa expiry</Label>
-                  <Input id="vexp" type="date" {...form.register("visaExpiry")} />
+                  <Controller
+                    name="visaExpiry"
+                    control={form.control}
+                    render={({ field }) => (
+                      <DatePickerString
+                        id="vexp"
+                        placeholder="Visa expiry"
+                        className="max-w-xs"
+                        value={field.value ?? ""}
+                        onChange={field.onChange}
+                      />
+                    )}
+                  />
                 </div>
               </>
             ) : null}
@@ -439,14 +464,34 @@ export function EmployeeNewWizard() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="start">Start date *</Label>
-              <Input id="start" type="date" {...form.register("startDate")} />
+              <Controller
+                name="startDate"
+                control={form.control}
+                render={({ field }) => (
+                  <DatePickerString
+                    id="start"
+                    placeholder="Start date"
+                    className="max-w-xs"
+                    value={field.value ?? ""}
+                    onChange={field.onChange}
+                  />
+                )}
+              />
             </div>
             <div className="space-y-2">
               <Label htmlFor="end">Contract end</Label>
-              <Input
-                id="end"
-                type="date"
-                {...form.register("contractEndDate")}
+              <Controller
+                name="contractEndDate"
+                control={form.control}
+                render={({ field }) => (
+                  <DatePickerString
+                    id="end"
+                    placeholder="Contract end (optional)"
+                    className="max-w-xs"
+                    value={field.value ?? ""}
+                    onChange={field.onChange}
+                  />
+                )}
               />
             </div>
             <div className="space-y-2">

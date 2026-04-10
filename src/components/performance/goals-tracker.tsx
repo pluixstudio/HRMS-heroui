@@ -27,6 +27,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
+import { DatePickerString } from "@/components/ui/date-picker";
 
 function goalStatusBadge(s: GoalStatus) {
   switch (s) {
@@ -226,11 +227,11 @@ export function GoalsTracker({
             </div>
             <div className="space-y-2">
               <Label htmlFor="g-due">Due date</Label>
-              <Input
+              <DatePickerString
                 id="g-due"
-                type="date"
+                placeholder="Due date"
                 value={formDue}
-                onChange={(e) => setFormDue(e.target.value)}
+                onChange={setFormDue}
               />
             </div>
             <div className="space-y-2">
@@ -304,11 +305,11 @@ export function GoalsTracker({
             </div>
             <div className="space-y-2">
               <Label htmlFor="ge-due">Due date</Label>
-              <Input
+              <DatePickerString
                 id="ge-due"
-                type="date"
+                placeholder="Due date"
                 value={formDue}
-                onChange={(e) => setFormDue(e.target.value)}
+                onChange={setFormDue}
               />
             </div>
             <div className="space-y-2">

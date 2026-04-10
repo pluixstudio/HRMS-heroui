@@ -53,6 +53,7 @@ import { ConfirmModal } from "@/components/ui/confirm-modal";
 import { format, formatDistanceToNow } from "date-fns";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/layout/PageHeader";
+import { DatePickerString } from "@/components/ui/date-picker";
 
 const SIG_FILTERS: (SignatureStatus | "all")[] = [
   "all",
@@ -173,24 +174,24 @@ export function DocumentLogClient() {
           <Label htmlFor="df" className="text-xs text-[#6B7280]">
             From
           </Label>
-          <Input
+          <DatePickerString
             id="df"
-            type="date"
-            className="h-10 w-[160px]"
+            className="h-10 w-[200px]"
+            placeholder="From date"
             value={dateFrom}
-            onChange={(e) => setDateFrom(e.target.value)}
+            onChange={setDateFrom}
           />
         </div>
         <div className="space-y-1">
           <Label htmlFor="dt" className="text-xs text-[#6B7280]">
             To
           </Label>
-          <Input
+          <DatePickerString
             id="dt"
-            type="date"
-            className="h-10 w-[160px]"
+            className="h-10 w-[200px]"
+            placeholder="To date"
             value={dateTo}
-            onChange={(e) => setDateTo(e.target.value)}
+            onChange={setDateTo}
           />
         </div>
       </div>

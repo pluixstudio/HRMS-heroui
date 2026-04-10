@@ -43,6 +43,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { DatePickerString } from "@/components/ui/date-picker";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { BarChart2, Download } from "lucide-react";
 
@@ -452,24 +453,24 @@ export function AnalyticsDashboardClient() {
               <Label htmlFor="analytics-from" className="text-xs">
                 From
               </Label>
-              <input
+              <DatePickerString
                 id="analytics-from"
-                type="date"
+                className="w-[200px]"
+                placeholder="From date"
                 value={customFrom}
-                onChange={(e) => setCustomFrom(e.target.value)}
-                className="flex h-9 rounded-md border border-input bg-white px-2 text-sm"
+                onChange={setCustomFrom}
               />
             </div>
             <div className="space-y-1">
               <Label htmlFor="analytics-to" className="text-xs">
                 To
               </Label>
-              <input
+              <DatePickerString
                 id="analytics-to"
-                type="date"
+                className="w-[200px]"
+                placeholder="To date"
                 value={customTo}
-                onChange={(e) => setCustomTo(e.target.value)}
-                className="flex h-9 rounded-md border border-input bg-white px-2 text-sm"
+                onChange={setCustomTo}
               />
             </div>
           </div>

@@ -646,8 +646,9 @@ export function OnboardingWorkflowSettingsClient() {
                         {editingTaskId ? "Edit task" : "New task"}
                       </h4>
                       <div className="space-y-2">
-                        <Label>Task name</Label>
+                        <Label htmlFor="wf-task-name">Task name</Label>
                         <Input
+                          id="wf-task-name"
                           value={tName}
                           onChange={(e) => setTName(e.target.value)}
                         />

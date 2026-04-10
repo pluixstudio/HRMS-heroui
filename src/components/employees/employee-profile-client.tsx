@@ -14,7 +14,6 @@ import {
   Lock,
   MoreHorizontal,
   Trash2,
-  Upload,
 } from "lucide-react";
 import { useEmployee } from "@/hooks/useEmployee";
 import {
@@ -52,7 +51,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { FileUpload } from "@/components/ui/file-upload";
+import { FileUpload, FileUploadButton } from "@/components/ui/file-upload";
 import { EmptyState } from "@/components/ui/empty-state";
 import { toast } from "sonner";
 import type { PayFrequency } from "@prisma/client";
@@ -227,7 +226,7 @@ export function EmployeeProfileClient({ id }: { id: string }) {
       <div className="sticky top-0 z-20 -mx-4 border-b border-[#E2E8F0] bg-white px-4 py-4 shadow-sm sm:-mx-6 sm:px-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-            <div className="relative inline-block">
+            <div className="flex flex-wrap items-start gap-4">
               <Avatar className="h-20 w-20 border-2 border-border shadow-sm">
                 {e.avatarUrl ? (
                   <AvatarImage src={e.avatarUrl} alt="" />
@@ -238,20 +237,12 @@ export function EmployeeProfileClient({ id }: { id: string }) {
                   {initials}
                 </AvatarFallback>
               </Avatar>
-              <label className="absolute bottom-0 right-0 cursor-pointer">
-                <span className="sr-only">Upload photo</span>
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={(ev) =>
-                    onAvatarPick(ev.target.files?.[0] ?? null)
-                  }
-                />
-                <span className="flex h-6 w-6 items-center justify-center rounded-full border border-gray-200 bg-white shadow-sm hover:bg-gray-50">
-                  <Upload className="h-3 w-3" aria-hidden />
-                </span>
-              </label>
+              <FileUploadButton
+                id={`employee-${e.id}-avatar`}
+                label="Upload photo"
+                accept="image/*"
+                onFileChange={onAvatarPick}
+              />
             </div>
             <div className="min-w-0 space-y-2">
               <h1 className="text-2xl font-semibold tracking-tight text-[#111827]">

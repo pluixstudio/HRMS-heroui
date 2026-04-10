@@ -8,7 +8,6 @@ import { format, formatDistanceToNow, isSaturday, isSunday } from "date-fns";
 import type { inferRouterOutputs } from "@trpc/server";
 import type { AppRouter } from "@/server/routers/_root";
 import type { LeaveRequestStatus } from "@prisma/client";
-import { Upload } from "lucide-react";
 import { useLeaveBalance } from "@/hooks/useLeave";
 import { trpc } from "@/lib/trpc/react";
 import { calculateWorkingDays, startOfDay } from "@/lib/calculate-working-days";
@@ -48,6 +47,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
+import { FileUploadButton } from "@/components/ui/file-upload";
 
 type RouterOutputs = inferRouterOutputs<AppRouter>;
 type MyRow = RouterOutputs["leave"]["listMyLeaveRequests"][number];
@@ -420,22 +420,12 @@ export function EmployeeLeaveClient() {
                   Required when this leave type needs a certificate and the
                   request is longer than 3 working days.
                 </p>
-                <label
-                  htmlFor="leave-medical-cert"
-                  className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-md text-sm focus-within:ring-2 focus-within:ring-[#3B82F6] focus-within:ring-offset-2"
-                >
-                  <Upload className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-                  <span className="text-primary">Upload file</span>
-                  <input
-                    id="leave-medical-cert"
-                    type="file"
-                    accept=".pdf,.jpg,.jpeg,.png"
-                    className="sr-only"
-                    onChange={(e) =>
-                      onCertChange(e.target.files?.[0] ?? null)
-                    }
-                  />
-                </label>
+                <FileUploadButton
+                  id="leave-medical-cert"
+                  label="Attach certificate"
+                  accept=".pdf,.jpg,.jpeg,.png"
+                  onFileChange={onCertChange}
+                />
                 {certName ? (
                   <p className="text-xs text-muted-foreground">{certName}</p>
                 ) : null}

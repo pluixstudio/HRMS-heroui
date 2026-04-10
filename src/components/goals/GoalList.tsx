@@ -27,6 +27,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { EmptyState } from "@/components/ui/empty-state";
+import { DatePickerString } from "@/components/ui/date-picker";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 import { format } from "date-fns";
@@ -265,11 +266,11 @@ export function GoalList({
             </div>
             <div className="space-y-2">
               <Label htmlFor="g-due">Due date (optional)</Label>
-              <Input
+              <DatePickerString
                 id="g-due"
-                type="date"
+                placeholder="Due date"
                 value={formDue}
-                onChange={(e) => setFormDue(e.target.value)}
+                onChange={setFormDue}
               />
             </div>
             <div className="space-y-2">
@@ -346,11 +347,12 @@ export function GoalList({
                 />
               </div>
               <div className="space-y-2">
-                <Label>Due date</Label>
-                <Input
-                  type="date"
+                <Label htmlFor="g-edit-due">Due date</Label>
+                <DatePickerString
+                  id="g-edit-due"
+                  placeholder="Due date"
                   value={formDue}
-                  onChange={(e) => setFormDue(e.target.value)}
+                  onChange={setFormDue}
                 />
               </div>
               <div className="space-y-2">

@@ -20,6 +20,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { PageHeader } from "@/components/layout/PageHeader";
+import { FileUploadButton } from "@/components/ui/file-upload";
 
 const INDUSTRIES = [
   "Technology",
@@ -112,8 +113,7 @@ export function CompanySettingsClient() {
 
   const [holidayRegion, setHolidayRegion] = React.useState<string>("IE");
 
-  function onLogoChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
+  function onLogoFile(file: File | null) {
     if (!file) return;
     if (!file.type.startsWith("image/")) {
       toast.error("Please choose an image file");
@@ -155,12 +155,11 @@ export function CompanySettingsClient() {
           <div className="space-y-2">
             <Label htmlFor="co-logo">Company logo</Label>
             <div className="flex flex-wrap items-end gap-4">
-              <Input
+              <FileUploadButton
                 id="co-logo"
-                type="file"
+                label="Upload logo"
                 accept="image/*"
-                className="h-9 max-w-xs cursor-pointer text-sm"
-                onChange={onLogoChange}
+                onFileChange={onLogoFile}
               />
               {logoPreview ? (
                 // eslint-disable-next-line @next/next/no-img-element

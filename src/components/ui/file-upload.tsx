@@ -135,3 +135,52 @@ export function FileUpload({
     </div>
   );
 }
+
+export type FileUploadButtonProps = {
+  id: string;
+  label?: string;
+  accept?: string;
+  disabled?: boolean;
+  className?: string;
+  onFileChange?: (file: File | null) => void;
+};
+
+/** Hidden native file input + outline button with upload icon. */
+export function FileUploadButton({
+  id,
+  label = "Choose file",
+  accept,
+  disabled,
+  className,
+  onFileChange,
+}: FileUploadButtonProps) {
+  const inputRef = React.useRef<HTMLInputElement>(null);
+
+  return (
+    <div className={cn("inline-flex flex-col gap-1", className)}>
+      <input
+        ref={inputRef}
+        id={id}
+        type="file"
+        accept={accept}
+        className="sr-only"
+        disabled={disabled}
+        onChange={(e) => {
+          onFileChange?.(e.target.files?.[0] ?? null);
+          e.target.value = "";
+        }}
+      />
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        className="h-9 gap-2"
+        disabled={disabled}
+        onClick={() => inputRef.current?.click()}
+      >
+        <Upload className="size-4 shrink-0" aria-hidden />
+        {label}
+      </Button>
+    </div>
+  );
+}

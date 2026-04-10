@@ -56,6 +56,7 @@ import { Check, ChevronsUpDown } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { SearchInput } from "@/components/layout/search-input";
+import { DatePickerString } from "@/components/ui/date-picker";
 
 type RouterOutputs = inferRouterOutputs<AppRouter>;
 type Row = RouterOutputs["leave"]["listAttendance"]["items"][number];
@@ -237,15 +238,15 @@ export function AttendanceLogClient() {
           >
             From
           </Label>
-          <Input
+          <DatePickerString
             id="att-from"
-            type="date"
+            className="w-[200px]"
+            placeholder="From date"
             value={dateFromStr}
-            onChange={(e) => {
-              setDateFromStr(e.target.value);
+            onChange={(v) => {
+              setDateFromStr(v);
               setPage(1);
             }}
-            className="h-9 w-[160px] rounded-lg border border-gray-200 px-3 text-sm"
           />
         </div>
         <div className="space-y-1">
@@ -255,15 +256,15 @@ export function AttendanceLogClient() {
           >
             To
           </Label>
-          <Input
+          <DatePickerString
             id="att-to"
-            type="date"
+            className="w-[200px]"
+            placeholder="To date"
             value={dateToStr}
-            onChange={(e) => {
-              setDateToStr(e.target.value);
+            onChange={(v) => {
+              setDateToStr(v);
               setPage(1);
             }}
-            className="h-9 w-[160px] rounded-lg border border-gray-200 px-3 text-sm"
           />
         </div>
         <div className="w-44 space-y-1">
@@ -488,11 +489,11 @@ export function AttendanceLogClient() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="att-date">Date</Label>
-              <Input
+              <DatePickerString
                 id="att-date"
-                type="date"
+                placeholder="Entry date"
                 value={entryDate}
-                onChange={(e) => setEntryDate(e.target.value)}
+                onChange={setEntryDate}
               />
             </div>
             <div className="grid grid-cols-2 gap-3">

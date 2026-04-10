@@ -45,6 +45,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { SearchInput } from "@/components/layout/search-input";
+import { ColorPickerButton } from "@/components/ui/color-picker-button";
 import { cn } from "@/lib/utils";
 import { PageHeader } from "@/components/layout/PageHeader";
 
@@ -421,14 +422,12 @@ export function LeaveTypesSettingsClient() {
                         />
                       ))}
                     </div>
-                    <div className="mt-3 flex items-center gap-3">
-                      <input
-                        type="color"
-                        className="h-10 w-14 cursor-pointer rounded border border-border bg-transparent p-1"
-                        aria-label="Custom color"
+                    <div className="mt-3 flex flex-wrap items-center gap-3">
+                      <ColorPickerButton
                         value={field.value}
                         onChange={field.onChange}
                         onBlur={field.onBlur}
+                        aria-label="Custom calendar colour"
                       />
                       <FormControl>
                         <Input
