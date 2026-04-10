@@ -26,8 +26,6 @@ import { sendTriggerEmail } from "@/lib/email/send-transactional";
 import { createNotification } from "@/lib/create-notification";
 import { NOTIFICATION_TYPES } from "@/lib/notification-types";
 import { activeAdminUserIds } from "@/lib/notify-recipients";
-import { employmentTypeLabel } from "@/lib/employee-format";
-
 const listInputSchema = z.object({
   search: z.string().optional(),
   departmentId: z.string().uuid().optional(),
@@ -388,121 +386,6 @@ function formatSalaryForHistory(v: unknown): string {
   const n = Number(v);
   if (Number.isNaN(n)) return String(v);
   return `€${n.toLocaleString()}`;
-}
-
-type AuditChangeRow = { field: string; oldValue: unknown; newValue: unknown };
-
-async function recordEmploymentHistoryFromChanges(params: {
-  employeeId: string;
-  changes: AuditChangeRow[];
-  existingDepartmentName: string;
-  newDepartmentDisplayName: string | null;
-  actorUserId: string | null;
-}) {
-  const {
-    employeeId,
-    changes,
-    existingDepartmentName,
-    newDepartmentDisplayName,
-    actorUserId,
-  } = params;
-
-  const effectiveDate = new Date();
-  const handled = new Set<string>();
-  const rows: Prisma.EmploymentHistoryCreateManyInput[] = [];
-
-  const jobCh = changes.find((c) => c.field === "jobTitle");
-  const salCh = changes.find((c) => c.field === "salary");
-  if (jobCh && salCh) {
-    const oldS =
-      salCh.oldValue == null ? null : Number(salCh.oldValue);
-    const newS =
-      salCh.newValue == null ? null : Number(salCh.newValue);
-    if (
-      oldS != null &&
-      newS != null &&
-      !Number.isNaN(oldS) &&
-      !Number.isNaN(newS) &&
-      newS > oldS
-    ) {
-      rows.push({
-        employeeId,
-        changeType: "promotion",
-        previousValue:
-          jobCh.oldValue != null ? String(jobCh.oldValue) : null,
-        newValue: String(jobCh.newValue),
-        effectiveDate,
-        notes: `Salary ${formatSalaryForHistory(oldS)} → ${formatSalaryForHistory(newS)}`,
-        changedBy: actorUserId,
-      });
-      handled.add("jobTitle");
-      handled.add("salary");
-    }
-  }
-
-  for (const c of changes) {
-    if (handled.has(c.field)) continue;
-    switch (c.field) {
-      case "jobTitle":
-        rows.push({
-          employeeId,
-          changeType: "role_change",
-          previousValue: c.oldValue != null ? String(c.oldValue) : null,
-          newValue: String(c.newValue),
-          effectiveDate,
-          changedBy: actorUserId,
-        });
-        break;
-      case "salary":
-        rows.push({
-          employeeId,
-          changeType: "salary_change",
-          previousValue: formatSalaryForHistory(c.oldValue),
-          newValue: formatSalaryForHistory(c.newValue),
-          effectiveDate,
-          changedBy: actorUserId,
-        });
-        break;
-      case "departmentId":
-        rows.push({
-          employeeId,
-          changeType: "department_change",
-          previousValue: existingDepartmentName,
-          newValue: newDepartmentDisplayName ?? String(c.newValue),
-          effectiveDate,
-          changedBy: actorUserId,
-        });
-        break;
-      case "status":
-        rows.push({
-          employeeId,
-          changeType: "status_change",
-          previousValue:
-            c.oldValue != null ? String(c.oldValue) : null,
-          newValue: String(c.newValue),
-          effectiveDate,
-          changedBy: actorUserId,
-        });
-        break;
-      case "employmentType":
-        rows.push({
-          employeeId,
-          changeType: "role_change",
-          previousValue: employmentTypeLabel(c.oldValue as EmploymentType),
-          newValue: employmentTypeLabel(c.newValue as EmploymentType),
-          effectiveDate,
-          notes: "Employment type",
-          changedBy: actorUserId,
-        });
-        break;
-      default:
-        break;
-    }
-  }
-
-  if (rows.length > 0) {
-    await prisma.employmentHistory.createMany({ data: rows });
-  }
 }
 
 export const employeesRouter = createTRPCRouter({
@@ -949,13 +832,13 @@ export const employeesRouter = createTRPCRouter({
   update: managerProcedure
     .input(updateEmployeeSchema)
     .mutation(async ({ ctx, input }) => {
-      const existingEmployee = await prisma.employee.findUnique({
+      const priorEmployee = await prisma.employee.findUnique({
         where: { id: input.id },
         include: {
           department: { select: { name: true } },
         },
       });
-      if (!existingEmployee) {
+      if (!priorEmployee) {
         throw new TRPCError({ code: "NOT_FOUND" });
       }
 
@@ -965,7 +848,7 @@ export const employeesRouter = createTRPCRouter({
       let newDepartmentDisplayName: string | null = null;
       if (
         data.departmentId !== undefined &&
-        data.departmentId !== existingEmployee.departmentId
+        data.departmentId !== priorEmployee.departmentId
       ) {
         const nd = await prisma.department.findUnique({
           where: { id: data.departmentId },
@@ -1044,28 +927,28 @@ export const employeesRouter = createTRPCRouter({
         }
         if (!hasUpdatePayloadField(dataRecord, key)) continue;
         const nv = dataRecord[key];
-        const ov = existingEmployee[key as keyof typeof existingEmployee];
+        const ov = priorEmployee[key as keyof typeof priorEmployee];
         if (employeeFieldChangedForAudit(key, ov, nv)) {
           changes.push({ field: key, oldValue: ov, newValue: nv });
         }
       }
 
       if (data.dateOfBirth !== undefined) {
-        const ov = existingEmployee.dateOfBirth?.toISOString() ?? null;
+        const ov = priorEmployee.dateOfBirth?.toISOString() ?? null;
         const nv = data.dateOfBirth?.toISOString() ?? null;
         if (ov !== nv) {
           changes.push({ field: "dateOfBirth", oldValue: ov, newValue: nv });
         }
       }
       if (data.startDate !== undefined) {
-        const ov = existingEmployee.startDate.toISOString();
+        const ov = priorEmployee.startDate.toISOString();
         const nv = data.startDate.toISOString();
         if (ov !== nv) {
           changes.push({ field: "startDate", oldValue: ov, newValue: nv });
         }
       }
       if (data.contractEndDate !== undefined) {
-        const ov = existingEmployee.contractEndDate?.toISOString() ?? null;
+        const ov = priorEmployee.contractEndDate?.toISOString() ?? null;
         const nv = data.contractEndDate?.toISOString() ?? null;
         if (ov !== nv) {
           changes.push({
@@ -1076,14 +959,14 @@ export const employeesRouter = createTRPCRouter({
         }
       }
       if (data.visaExpiry !== undefined) {
-        const ov = existingEmployee.visaExpiry?.toISOString() ?? null;
+        const ov = priorEmployee.visaExpiry?.toISOString() ?? null;
         const nv = data.visaExpiry?.toISOString() ?? null;
         if (ov !== nv) {
           changes.push({ field: "visaExpiry", oldValue: ov, newValue: nv });
         }
       }
       if (data.hoursPerWeek !== undefined) {
-        const ov = Number(existingEmployee.hoursPerWeek);
+        const ov = Number(priorEmployee.hoursPerWeek);
         if (ov !== data.hoursPerWeek) {
           changes.push({
             field: "hoursPerWeek",
@@ -1097,8 +980,8 @@ export const employeesRouter = createTRPCRouter({
           throw new TRPCError({ code: "FORBIDDEN", message: "Salary updates are admin-only" });
         }
         const ov =
-          existingEmployee.salary != null
-            ? Number(existingEmployee.salary)
+          priorEmployee.salary != null
+            ? Number(priorEmployee.salary)
             : null;
         const nv = data.salary != null ? Number(data.salary) : null;
         if (ov !== nv) {
@@ -1106,10 +989,10 @@ export const employeesRouter = createTRPCRouter({
         }
       }
       if (data.address !== undefined) {
-        if (!jsonEqual(existingEmployee.address, data.address)) {
+        if (!jsonEqual(priorEmployee.address, data.address)) {
           changes.push({
             field: "address",
-            oldValue: existingEmployee.address,
+            oldValue: priorEmployee.address,
             newValue: data.address,
           });
         }
@@ -1121,10 +1004,10 @@ export const employeesRouter = createTRPCRouter({
             message: "Bank details updates are admin-only",
           });
         }
-        if (!jsonEqual(existingEmployee.bankDetails, data.bankDetails)) {
+        if (!jsonEqual(priorEmployee.bankDetails, data.bankDetails)) {
           changes.push({
             field: "bankDetails",
-            oldValue: existingEmployee.bankDetails,
+            oldValue: priorEmployee.bankDetails,
             newValue: data.bankDetails,
           });
         }
@@ -1193,15 +1076,15 @@ export const employeesRouter = createTRPCRouter({
         const nextName =
           data.emergencyContactName !== undefined
             ? data.emergencyContactName
-            : existingEmployee.emergencyContactName;
+            : priorEmployee.emergencyContactName;
         const nextPhone =
           data.emergencyContactPhone !== undefined
             ? data.emergencyContactPhone
-            : existingEmployee.emergencyContactPhone;
+            : priorEmployee.emergencyContactPhone;
         const nextRel =
           data.emergencyContactRelationship !== undefined
             ? data.emergencyContactRelationship
-            : existingEmployee.emergencyContactRelationship;
+            : priorEmployee.emergencyContactRelationship;
         const emergJson = emergencyJsonFromScalars(nextName, nextPhone, nextRel);
         updateData.emergencyContact =
           emergJson === Prisma.JsonNull
@@ -1230,11 +1113,11 @@ export const employeesRouter = createTRPCRouter({
         const nextAcct =
           data.bankAccountNumber !== undefined
             ? data.bankAccountNumber
-            : existingEmployee.bankAccountNumber;
+            : priorEmployee.bankAccountNumber;
         const nextSort =
           data.bankSortCode !== undefined
             ? data.bankSortCode
-            : existingEmployee.bankSortCode;
+            : priorEmployee.bankSortCode;
         const bankJ = bankJsonFromScalars(nextAcct, nextSort);
         updateData.bankDetails =
           bankJ === Prisma.JsonNull
@@ -1249,6 +1132,14 @@ export const employeesRouter = createTRPCRouter({
           data.managerId === null
             ? { disconnect: true }
             : { connect: { id: data.managerId } };
+      }
+
+      const existingEmployee = await prisma.employee.findUnique({
+        where: { id: input.id },
+        include: { department: true },
+      });
+      if (!existingEmployee) {
+        throw new TRPCError({ code: "NOT_FOUND" });
       }
 
       const updated = await prisma.employee.update({
@@ -1279,50 +1170,90 @@ export const employeesRouter = createTRPCRouter({
         }
       }
 
-      const historyTracked = new Set([
-        "jobTitle",
-        "salary",
-        "departmentId",
-        "status",
-        "employmentType",
-      ]);
-      const historyChanges = changes.filter((c) => historyTracked.has(c.field));
+      const effectiveDate = new Date();
+      const actorUserId = ctx.session?.user?.id ?? ctx.user.id ?? null;
 
-      console.log("[employees.update] employment history checkpoint", {
-        employeeId: input.id,
-        existingEmployeeNull: existingEmployee == null,
-        existingEmployeeId: existingEmployee.id,
-        existingJobTitle: existingEmployee.jobTitle,
-        payloadHasJobTitle: hasUpdatePayloadField(dataRecord, "jobTitle"),
-        payloadJobTitle: dataRecord.jobTitle,
-        jobTitleWouldChange: hasUpdatePayloadField(dataRecord, "jobTitle")
-          ? employeeFieldChangedForAudit(
-              "jobTitle",
-              existingEmployee.jobTitle,
-              dataRecord.jobTitle
-            )
-          : false,
-        totalChanges: changes.length,
-        historyChangeCount: historyChanges.length,
-        historyChangesPreview: historyChanges.map((c) => ({
-          field: c.field,
-          oldValue: c.oldValue,
-          newValue: c.newValue,
-        })),
-      });
-
-      if (historyChanges.length > 0) {
-        try {
-          await recordEmploymentHistoryFromChanges({
-            employeeId: input.id,
-            changes: historyChanges,
-            existingDepartmentName: existingEmployee.department?.name ?? "—",
-            newDepartmentDisplayName,
-            actorUserId: ctx.session?.user?.id ?? ctx.user.id ?? null,
-          });
-        } catch (e) {
-          console.warn("Employment history skipped:", e);
+      try {
+        if (data.jobTitle !== undefined) {
+          const oldJ = String(existingEmployee.jobTitle ?? "").trim();
+          const newJ = String(data.jobTitle ?? "").trim();
+          if (oldJ !== newJ) {
+            await prisma.employmentHistory.create({
+              data: {
+                employeeId: input.id,
+                changeType: "role_change",
+                previousValue: oldJ.length > 0 ? oldJ : null,
+                newValue: newJ,
+                effectiveDate,
+                changedBy: actorUserId,
+              },
+            });
+          }
         }
+
+        if (data.salary !== undefined && ctx.user.role === "admin") {
+          const oldS =
+            existingEmployee.salary != null
+              ? Number(existingEmployee.salary)
+              : null;
+          const newS = data.salary != null ? Number(data.salary) : null;
+          if (oldS !== newS) {
+            await prisma.employmentHistory.create({
+              data: {
+                employeeId: input.id,
+                changeType: "salary_change",
+                previousValue: formatSalaryForHistory(oldS),
+                newValue: formatSalaryForHistory(newS),
+                effectiveDate,
+                changedBy: actorUserId,
+              },
+            });
+          }
+        }
+
+        if (data.departmentId !== undefined) {
+          const oldId = String(existingEmployee.departmentId ?? "");
+          const newId = String(data.departmentId ?? "");
+          if (oldId !== newId) {
+            const newDeptName =
+              newDepartmentDisplayName ??
+              (
+                await prisma.department.findUnique({
+                  where: { id: data.departmentId },
+                  select: { name: true },
+                })
+              )?.name ??
+              data.departmentId;
+            await prisma.employmentHistory.create({
+              data: {
+                employeeId: input.id,
+                changeType: "department_change",
+                previousValue:
+                  existingEmployee.department?.name ?? "—",
+                newValue: newDeptName,
+                effectiveDate,
+                changedBy: actorUserId,
+              },
+            });
+          }
+        }
+
+        if (data.status !== undefined) {
+          if (String(existingEmployee.status) !== String(data.status)) {
+            await prisma.employmentHistory.create({
+              data: {
+                employeeId: input.id,
+                changeType: "status_change",
+                previousValue: String(existingEmployee.status),
+                newValue: String(data.status),
+                effectiveDate,
+                changedBy: actorUserId,
+              },
+            });
+          }
+        }
+      } catch (e) {
+        console.warn("Employment history skipped:", e);
       }
 
       return updated;
