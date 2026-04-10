@@ -328,6 +328,61 @@ function jsonEqual(a: unknown, b: unknown): boolean {
   return JSON.stringify(a) === JSON.stringify(b);
 }
 
+/** True if the client payload explicitly includes this key (Zod omits undefined). */
+function hasUpdatePayloadField(
+  data: Record<string, unknown>,
+  key: string
+): boolean {
+  return (
+    Object.prototype.hasOwnProperty.call(data, key) && data[key] !== undefined
+  );
+}
+
+/**
+ * Detect real field edits for audit + employment history. Fixes missed changes when
+ * `!==` fails (e.g. trimming, null vs "", enum/string quirks).
+ */
+function employeeFieldChangedForAudit(
+  field: string,
+  oldVal: unknown,
+  newVal: unknown
+): boolean {
+  switch (field) {
+    case "jobTitle":
+    case "firstName":
+    case "lastName":
+    case "preferredName":
+    case "email":
+    case "personalEmail":
+    case "phone":
+    case "gender":
+    case "nationalId":
+    case "ppsNumber":
+    case "bankAccountNumber":
+    case "bankSortCode":
+    case "visaType":
+    case "noticePeriod":
+    case "avatarUrl":
+    case "emergencyContactName":
+    case "emergencyContactPhone":
+    case "emergencyContactRelationship":
+      return (
+        String(oldVal ?? "").trim() !== String(newVal ?? "").trim()
+      );
+    case "departmentId":
+    case "managerId":
+      return String(oldVal ?? "") !== String(newVal ?? "");
+    case "employmentType":
+    case "status":
+    case "payFrequency":
+    case "workLocation":
+    case "probationDays":
+      return String(oldVal ?? "") !== String(newVal ?? "");
+    default:
+      return oldVal !== newVal;
+  }
+}
+
 function formatSalaryForHistory(v: unknown): string {
   if (v == null || v === "") return "—";
   const n = Number(v);
@@ -894,22 +949,23 @@ export const employeesRouter = createTRPCRouter({
   update: managerProcedure
     .input(updateEmployeeSchema)
     .mutation(async ({ ctx, input }) => {
-      const existing = await prisma.employee.findUnique({
+      const existingEmployee = await prisma.employee.findUnique({
         where: { id: input.id },
         include: {
           department: { select: { name: true } },
         },
       });
-      if (!existing) {
+      if (!existingEmployee) {
         throw new TRPCError({ code: "NOT_FOUND" });
       }
 
       const { data } = input;
+      const dataRecord = data as Record<string, unknown>;
 
       let newDepartmentDisplayName: string | null = null;
       if (
         data.departmentId !== undefined &&
-        data.departmentId !== existing.departmentId
+        data.departmentId !== existingEmployee.departmentId
       ) {
         const nd = await prisma.department.findUnique({
           where: { id: data.departmentId },
@@ -986,31 +1042,30 @@ export const employeesRouter = createTRPCRouter({
         ) {
           continue;
         }
-        if (key in data && data[key as keyof typeof data] !== undefined) {
-          const nv = data[key as keyof typeof data];
-          const ov = existing[key as keyof typeof existing];
-          if (ov !== nv) {
-            changes.push({ field: key, oldValue: ov, newValue: nv });
-          }
+        if (!hasUpdatePayloadField(dataRecord, key)) continue;
+        const nv = dataRecord[key];
+        const ov = existingEmployee[key as keyof typeof existingEmployee];
+        if (employeeFieldChangedForAudit(key, ov, nv)) {
+          changes.push({ field: key, oldValue: ov, newValue: nv });
         }
       }
 
       if (data.dateOfBirth !== undefined) {
-        const ov = existing.dateOfBirth?.toISOString() ?? null;
+        const ov = existingEmployee.dateOfBirth?.toISOString() ?? null;
         const nv = data.dateOfBirth?.toISOString() ?? null;
         if (ov !== nv) {
           changes.push({ field: "dateOfBirth", oldValue: ov, newValue: nv });
         }
       }
       if (data.startDate !== undefined) {
-        const ov = existing.startDate.toISOString();
+        const ov = existingEmployee.startDate.toISOString();
         const nv = data.startDate.toISOString();
         if (ov !== nv) {
           changes.push({ field: "startDate", oldValue: ov, newValue: nv });
         }
       }
       if (data.contractEndDate !== undefined) {
-        const ov = existing.contractEndDate?.toISOString() ?? null;
+        const ov = existingEmployee.contractEndDate?.toISOString() ?? null;
         const nv = data.contractEndDate?.toISOString() ?? null;
         if (ov !== nv) {
           changes.push({
@@ -1021,14 +1076,14 @@ export const employeesRouter = createTRPCRouter({
         }
       }
       if (data.visaExpiry !== undefined) {
-        const ov = existing.visaExpiry?.toISOString() ?? null;
+        const ov = existingEmployee.visaExpiry?.toISOString() ?? null;
         const nv = data.visaExpiry?.toISOString() ?? null;
         if (ov !== nv) {
           changes.push({ field: "visaExpiry", oldValue: ov, newValue: nv });
         }
       }
       if (data.hoursPerWeek !== undefined) {
-        const ov = Number(existing.hoursPerWeek);
+        const ov = Number(existingEmployee.hoursPerWeek);
         if (ov !== data.hoursPerWeek) {
           changes.push({
             field: "hoursPerWeek",
@@ -1041,17 +1096,20 @@ export const employeesRouter = createTRPCRouter({
         if (ctx.user.role !== "admin") {
           throw new TRPCError({ code: "FORBIDDEN", message: "Salary updates are admin-only" });
         }
-        const ov = existing.salary ? Number(existing.salary) : null;
-        const nv = data.salary;
+        const ov =
+          existingEmployee.salary != null
+            ? Number(existingEmployee.salary)
+            : null;
+        const nv = data.salary != null ? Number(data.salary) : null;
         if (ov !== nv) {
           changes.push({ field: "salary", oldValue: ov, newValue: nv });
         }
       }
       if (data.address !== undefined) {
-        if (!jsonEqual(existing.address, data.address)) {
+        if (!jsonEqual(existingEmployee.address, data.address)) {
           changes.push({
             field: "address",
-            oldValue: existing.address,
+            oldValue: existingEmployee.address,
             newValue: data.address,
           });
         }
@@ -1063,10 +1121,10 @@ export const employeesRouter = createTRPCRouter({
             message: "Bank details updates are admin-only",
           });
         }
-        if (!jsonEqual(existing.bankDetails, data.bankDetails)) {
+        if (!jsonEqual(existingEmployee.bankDetails, data.bankDetails)) {
           changes.push({
             field: "bankDetails",
-            oldValue: existing.bankDetails,
+            oldValue: existingEmployee.bankDetails,
             newValue: data.bankDetails,
           });
         }
@@ -1135,15 +1193,15 @@ export const employeesRouter = createTRPCRouter({
         const nextName =
           data.emergencyContactName !== undefined
             ? data.emergencyContactName
-            : existing.emergencyContactName;
+            : existingEmployee.emergencyContactName;
         const nextPhone =
           data.emergencyContactPhone !== undefined
             ? data.emergencyContactPhone
-            : existing.emergencyContactPhone;
+            : existingEmployee.emergencyContactPhone;
         const nextRel =
           data.emergencyContactRelationship !== undefined
             ? data.emergencyContactRelationship
-            : existing.emergencyContactRelationship;
+            : existingEmployee.emergencyContactRelationship;
         const emergJson = emergencyJsonFromScalars(nextName, nextPhone, nextRel);
         updateData.emergencyContact =
           emergJson === Prisma.JsonNull
@@ -1172,11 +1230,11 @@ export const employeesRouter = createTRPCRouter({
         const nextAcct =
           data.bankAccountNumber !== undefined
             ? data.bankAccountNumber
-            : existing.bankAccountNumber;
+            : existingEmployee.bankAccountNumber;
         const nextSort =
           data.bankSortCode !== undefined
             ? data.bankSortCode
-            : existing.bankSortCode;
+            : existingEmployee.bankSortCode;
         const bankJ = bankJsonFromScalars(nextAcct, nextSort);
         updateData.bankDetails =
           bankJ === Prisma.JsonNull
@@ -1198,9 +1256,9 @@ export const employeesRouter = createTRPCRouter({
         data: updateData,
       });
 
-      if (data.email !== undefined && data.email !== existing.email) {
+      if (data.email !== undefined && data.email !== existingEmployee.email) {
         await prisma.user.update({
-          where: { id: existing.userId },
+          where: { id: existingEmployee.userId },
           data: { email: data.email.trim().toLowerCase() },
         });
       }
@@ -1229,12 +1287,36 @@ export const employeesRouter = createTRPCRouter({
         "employmentType",
       ]);
       const historyChanges = changes.filter((c) => historyTracked.has(c.field));
+
+      console.log("[employees.update] employment history checkpoint", {
+        employeeId: input.id,
+        existingEmployeeNull: existingEmployee == null,
+        existingEmployeeId: existingEmployee.id,
+        existingJobTitle: existingEmployee.jobTitle,
+        payloadHasJobTitle: hasUpdatePayloadField(dataRecord, "jobTitle"),
+        payloadJobTitle: dataRecord.jobTitle,
+        jobTitleWouldChange: hasUpdatePayloadField(dataRecord, "jobTitle")
+          ? employeeFieldChangedForAudit(
+              "jobTitle",
+              existingEmployee.jobTitle,
+              dataRecord.jobTitle
+            )
+          : false,
+        totalChanges: changes.length,
+        historyChangeCount: historyChanges.length,
+        historyChangesPreview: historyChanges.map((c) => ({
+          field: c.field,
+          oldValue: c.oldValue,
+          newValue: c.newValue,
+        })),
+      });
+
       if (historyChanges.length > 0) {
         try {
           await recordEmploymentHistoryFromChanges({
             employeeId: input.id,
             changes: historyChanges,
-            existingDepartmentName: existing.department?.name ?? "—",
+            existingDepartmentName: existingEmployee.department?.name ?? "—",
             newDepartmentDisplayName,
             actorUserId: ctx.session?.user?.id ?? ctx.user.id ?? null,
           });
