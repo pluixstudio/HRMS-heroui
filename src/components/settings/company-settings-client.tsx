@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { Upload } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -20,7 +21,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { FileUploadButton } from "@/components/ui/file-upload";
 
 const INDUSTRIES = [
   "Technology",
@@ -112,6 +112,7 @@ export function CompanySettingsClient() {
   const [fiscalMonth, setFiscalMonth] = React.useState<string>("4");
 
   const [holidayRegion, setHolidayRegion] = React.useState<string>("IE");
+  const logoInputRef = React.useRef<HTMLInputElement>(null);
 
   function onLogoFile(file: File | null) {
     if (!file) return;
@@ -153,14 +154,30 @@ export function CompanySettingsClient() {
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="co-logo">Company logo</Label>
+            <Label>Company logo</Label>
             <div className="flex flex-wrap items-end gap-4">
-              <FileUploadButton
-                id="co-logo"
-                label="Upload logo"
+              <input
+                ref={logoInputRef}
+                type="file"
                 accept="image/*"
-                onFileChange={onLogoFile}
+                className="hidden"
+                tabIndex={-1}
+                aria-hidden
+                onChange={(e) => {
+                  onLogoFile(e.target.files?.[0] ?? null);
+                  e.target.value = "";
+                }}
               />
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-9 gap-2"
+                onClick={() => logoInputRef.current?.click()}
+              >
+                <Upload className="size-4 shrink-0" aria-hidden />
+                Upload logo
+              </Button>
               {logoPreview ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img

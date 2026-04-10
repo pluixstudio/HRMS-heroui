@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { format, formatDistanceToNow } from "date-fns";
+import { format, formatDistanceToNow, startOfDay } from "date-fns";
 import {
   type ColumnDef,
   flexRender,
@@ -54,7 +54,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { EmptyState } from "@/components/ui/empty-state";
-import { DatePicker } from "@/components/ui/date-picker";
+import { DatePickerString } from "@/components/ui/date-picker";
 import { PageHeader } from "@/components/layout/PageHeader";
 
 const PAGE_SIZE = 15;
@@ -69,27 +69,31 @@ export function CandidatesListClient() {
   const [stage, setStage] = React.useState<string>("all");
   const [jobId, setJobId] = React.useState<string>("all");
   const [page, setPage] = React.useState(1);
-  const [dateFrom, setDateFrom] = React.useState<Date | undefined>();
-  const [dateTo, setDateTo] = React.useState<Date | undefined>();
+  const [dateFromStr, setDateFromStr] = React.useState("");
+  const [dateToStr, setDateToStr] = React.useState("");
 
   const { data: jobsData } = useJobsList({ pageSize: 100, page: 1 });
   const jobOptions = jobsData?.items ?? [];
 
   React.useEffect(() => {
     setPage(1);
-  }, [debouncedSearch, stage, jobId, dateFrom, dateTo]);
+  }, [debouncedSearch, stage, jobId, dateFromStr, dateToStr]);
 
   const filters = React.useMemo(
     () => ({
       search: debouncedSearch.trim() || undefined,
       stage: stage === "all" ? undefined : (stage as PipelineStage),
       jobId: jobId === "all" ? undefined : jobId,
-      dateFrom,
-      dateTo,
+      dateFrom: dateFromStr
+        ? startOfDay(new Date(`${dateFromStr}T12:00:00`))
+        : undefined,
+      dateTo: dateToStr
+        ? new Date(`${dateToStr}T12:00:00`)
+        : undefined,
       page,
       pageSize: PAGE_SIZE,
     }),
-    [debouncedSearch, stage, jobId, dateFrom, dateTo, page]
+    [debouncedSearch, stage, jobId, dateFromStr, dateToStr, page]
   );
 
   const { data, isLoading } = useCandidatesList(filters);
@@ -260,17 +264,17 @@ export function CandidatesListClient() {
         <div>
           <p className="mb-2 text-xs text-gray-500">Filter by date</p>
           <div className="flex flex-wrap items-center gap-2">
-            <DatePicker
+            <DatePickerString
               placeholder="From date"
-              value={dateFrom}
-              onChange={setDateFrom}
-              className="h-9 w-[160px] border-gray-200 text-sm text-gray-500"
+              value={dateFromStr}
+              onChange={setDateFromStr}
+              className="h-9 w-[160px] shrink-0 border-gray-200 text-sm"
             />
-            <DatePicker
+            <DatePickerString
               placeholder="To date"
-              value={dateTo}
-              onChange={setDateTo}
-              className="h-9 w-[160px] border-gray-200 text-sm text-gray-500"
+              value={dateToStr}
+              onChange={setDateToStr}
+              className="h-9 w-[160px] shrink-0 border-gray-200 text-sm"
             />
           </div>
         </div>

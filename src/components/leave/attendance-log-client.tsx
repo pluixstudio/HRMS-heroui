@@ -240,7 +240,7 @@ export function AttendanceLogClient() {
           </Label>
           <DatePickerString
             id="att-from"
-            className="w-[200px]"
+            className="h-9 w-[200px] shrink-0 border-gray-200 text-sm"
             placeholder="From date"
             value={dateFromStr}
             onChange={(v) => {
@@ -258,7 +258,7 @@ export function AttendanceLogClient() {
           </Label>
           <DatePickerString
             id="att-to"
-            className="w-[200px]"
+            className="h-9 w-[200px] shrink-0 border-gray-200 text-sm"
             placeholder="To date"
             value={dateToStr}
             onChange={(v) => {

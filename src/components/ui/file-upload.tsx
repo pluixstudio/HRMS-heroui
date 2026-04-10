@@ -163,8 +163,10 @@ export function FileUploadButton({
         id={id}
         type="file"
         accept={accept}
-        className="sr-only"
+        className="hidden"
         disabled={disabled}
+        tabIndex={-1}
+        aria-hidden
         onChange={(e) => {
           onFileChange?.(e.target.files?.[0] ?? null);
           e.target.value = "";
