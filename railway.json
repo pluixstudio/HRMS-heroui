@@ -1,5 +1,8 @@
 {
+  "build": {
+    "buildCommand": "npm run build && npx prisma db push --accept-data-loss && npx prisma db seed"
+  },
   "deploy": {
-    "startCommand": "npx prisma db push --accept-data-loss && npx prisma db seed && npm start"
+    "startCommand": "npm start"
   }
 }
