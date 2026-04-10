@@ -6,7 +6,7 @@ import { prisma } from '../src/lib/prisma'
 /** Default password for seeded accounts (plain text; auth compares with === for now). */
 const SEED_PASSWORD = 'Password123!'
 
-/** Stable IDs so jobs / candidates / workflow tasks can be upserted across runs. */
+/** Stable IDs for seeded jobs, candidates, workflow, and tasks. */
 const SEED_IDS = {
   jobSeniorFe: 'd1000001-0000-4000-8000-000000000001',
   jobSales: 'd1000002-0000-4000-8000-000000000002',
@@ -55,47 +55,36 @@ async function main() {
 
   await prisma.department.deleteMany({})
   await prisma.leaveType.deleteMany({})
+  await prisma.publicHoliday.deleteMany({})
 
-  const eng = await prisma.department.upsert({
-    where: { code: 'ENG' },
-    update: { name: 'Engineering' },
-    create: { name: 'Engineering', code: 'ENG' },
+  const eng = await prisma.department.create({
+    data: { name: 'Engineering', code: 'ENG' },
   })
-  const sales = await prisma.department.upsert({
-    where: { code: 'SAL' },
-    update: { name: 'Sales' },
-    create: { name: 'Sales', code: 'SAL' },
+  const sales = await prisma.department.create({
+    data: { name: 'Sales', code: 'SAL' },
   })
-  const hr = await prisma.department.upsert({
-    where: { code: 'HR' },
-    update: { name: 'HR' },
-    create: { name: 'HR', code: 'HR' },
+  const hr = await prisma.department.create({
+    data: { name: 'HR', code: 'HR' },
   })
 
-  const adminUser = await prisma.user.upsert({
-    where: { email: 'admin@hrportal.com' },
-    update: {},
-    create: {
+  const adminUser = await prisma.user.create({
+    data: {
       email: 'admin@hrportal.com',
       role: 'ADMIN',
       status: 'ACTIVE',
       passwordHash,
     },
   })
-  const managerUser = await prisma.user.upsert({
-    where: { email: 'manager@hrportal.com' },
-    update: {},
-    create: {
+  const managerUser = await prisma.user.create({
+    data: {
       email: 'manager@hrportal.com',
       role: 'MANAGER',
       status: 'ACTIVE',
       passwordHash,
     },
   })
-  const employeeUser = await prisma.user.upsert({
-    where: { email: 'employee@hrportal.com' },
-    update: {},
-    create: {
+  const employeeUser = await prisma.user.create({
+    data: {
       email: 'employee@hrportal.com',
       role: 'EMPLOYEE',
       status: 'ACTIVE',
@@ -118,10 +107,8 @@ async function main() {
     probationDays: 'ZERO' as const,
     status: 'ACTIVE' as const,
   }
-  await prisma.employee.upsert({
-    where: { userId: adminUser.id },
-    update: adminEmpData,
-    create: { userId: adminUser.id, ...adminEmpData },
+  await prisma.employee.create({
+    data: { userId: adminUser.id, ...adminEmpData },
   })
 
   const managerEmpData = {
@@ -139,10 +126,8 @@ async function main() {
     probationDays: 'ZERO' as const,
     status: 'ACTIVE' as const,
   }
-  await prisma.employee.upsert({
-    where: { userId: managerUser.id },
-    update: managerEmpData,
-    create: { userId: managerUser.id, ...managerEmpData },
+  await prisma.employee.create({
+    data: { userId: managerUser.id, ...managerEmpData },
   })
 
   const devEmpData = {
@@ -160,24 +145,12 @@ async function main() {
     probationDays: 'NINETY' as const,
     status: 'ACTIVE' as const,
   }
-  await prisma.employee.upsert({
-    where: { userId: employeeUser.id },
-    update: devEmpData,
-    create: { userId: employeeUser.id, ...devEmpData },
+  await prisma.employee.create({
+    data: { userId: employeeUser.id, ...devEmpData },
   })
 
-  await prisma.leaveType.upsert({
-    where: { name: 'Annual Leave' },
-    update: {
-      annualAllowance: 25,
-      carryoverLimit: 5,
-      requiresApproval: true,
-      requiresCert: false,
-      paid: true,
-      colorHex: '#3B82F6',
-      visibleToEmployee: true,
-    },
-    create: {
+  await prisma.leaveType.create({
+    data: {
       name: 'Annual Leave',
       annualAllowance: 25,
       carryoverLimit: 5,
@@ -188,18 +161,8 @@ async function main() {
       visibleToEmployee: true,
     },
   })
-  await prisma.leaveType.upsert({
-    where: { name: 'Sick Leave' },
-    update: {
-      annualAllowance: 10,
-      carryoverLimit: 0,
-      requiresApproval: true,
-      requiresCert: true,
-      paid: true,
-      colorHex: '#EF4444',
-      visibleToEmployee: true,
-    },
-    create: {
+  await prisma.leaveType.create({
+    data: {
       name: 'Sick Leave',
       annualAllowance: 10,
       carryoverLimit: 0,
@@ -217,26 +180,13 @@ async function main() {
     { date: new Date('2026-12-26'), name: 'Boxing Day' },
   ]
   for (const h of holidays) {
-    await prisma.publicHoliday.upsert({
-      where: { date: h.date },
-      update: { name: h.name },
-      create: { date: h.date, name: h.name },
+    await prisma.publicHoliday.create({
+      data: { date: h.date, name: h.name },
     })
   }
 
-  const job1 = await prisma.job.upsert({
-    where: { id: SEED_IDS.jobSeniorFe },
-    update: {
-      title: 'Senior Frontend Engineer',
-      departmentId: eng.id,
-      hiringManagerId: adminUser.id,
-      description: 'Looking for a senior frontend engineer.',
-      requirements: 'React, TypeScript, 5+ years.',
-      locationLabel: 'Remote',
-      employmentType: 'FULL_TIME',
-      status: 'PUBLISHED',
-    },
-    create: {
+  const job1 = await prisma.job.create({
+    data: {
       id: SEED_IDS.jobSeniorFe,
       title: 'Senior Frontend Engineer',
       departmentId: eng.id,
@@ -248,19 +198,8 @@ async function main() {
       status: 'PUBLISHED',
     },
   })
-  await prisma.job.upsert({
-    where: { id: SEED_IDS.jobSales },
-    update: {
-      title: 'Sales Executive',
-      departmentId: sales.id,
-      hiringManagerId: adminUser.id,
-      description: 'Join our growing sales team.',
-      requirements: '3+ years B2B sales.',
-      locationLabel: 'Dublin',
-      employmentType: 'FULL_TIME',
-      status: 'PUBLISHED',
-    },
-    create: {
+  await prisma.job.create({
+    data: {
       id: SEED_IDS.jobSales,
       title: 'Sales Executive',
       departmentId: sales.id,
@@ -284,16 +223,8 @@ async function main() {
 
   for (let i = 0; i < 5; i++) {
     const candidateId = SEED_IDS.candidates[i]
-    const candidate = await prisma.candidate.upsert({
-      where: { id: candidateId },
-      update: {
-        firstName: names[i].first,
-        lastName: names[i].last,
-        email: names[i].email,
-        cvUrl: `https://example.com/cv/${names[i].last.toLowerCase()}.pdf`,
-        source: 'LINKEDIN',
-      },
-      create: {
+    const candidate = await prisma.candidate.create({
+      data: {
         id: candidateId,
         firstName: names[i].first,
         lastName: names[i].last,
@@ -302,18 +233,8 @@ async function main() {
         source: 'LINKEDIN',
       },
     })
-    await prisma.application.upsert({
-      where: {
-        candidateId_jobId: {
-          candidateId: candidate.id,
-          jobId: job1.id,
-        },
-      },
-      update: {
-        stage: stages[i],
-        rating: i + 1,
-      },
-      create: {
+    await prisma.application.create({
+      data: {
         candidateId: candidate.id,
         jobId: job1.id,
         stage: stages[i],
@@ -322,14 +243,8 @@ async function main() {
     })
   }
 
-  const workflow = await prisma.onboardingWorkflow.upsert({
-    where: { id: SEED_IDS.workflowDefault },
-    update: {
-      name: 'Default Onboarding',
-      isDefault: true,
-      active: true,
-    },
-    create: {
+  const workflow = await prisma.onboardingWorkflow.create({
+    data: {
       id: SEED_IDS.workflowDefault,
       name: 'Default Onboarding',
       isDefault: true,
@@ -368,18 +283,8 @@ async function main() {
   ] as const
 
   for (const t of taskDefs) {
-    await prisma.onboardingTask.upsert({
-      where: { id: t.id },
-      update: {
-        workflowId: workflow.id,
-        sortOrder: t.sortOrder,
-        taskName: t.taskName,
-        assigneeType: t.assigneeType,
-        dueDayOffset: t.dueDayOffset,
-        taskType: t.taskType,
-        required: t.required,
-      },
-      create: {
+    await prisma.onboardingTask.create({
+      data: {
         id: t.id,
         workflowId: workflow.id,
         sortOrder: t.sortOrder,
