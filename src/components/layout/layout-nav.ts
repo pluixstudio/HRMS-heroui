@@ -1,0 +1,274 @@
+import type { LucideIcon } from "lucide-react";
+import {
+  LayoutDashboard,
+  Users,
+  GitFork,
+  Building2,
+  Briefcase,
+  Kanban,
+  UserSearch,
+  FileText,
+  FilePlus,
+  FileCheck,
+  CalendarOff,
+  Calendar,
+  Clock,
+  Timer,
+  Star,
+  Settings,
+  SlidersHorizontal,
+  Shield,
+  ClipboardList,
+  Contact,
+  UserPlus,
+  BarChart3,
+  Bell,
+  Plug,
+} from "lucide-react";
+import type { AppRole } from "@/types/next-auth";
+
+export type LayoutNavItem = {
+  href: string;
+  /** When set, managers use this href instead (e.g. dashboard). */
+  hrefManager?: string;
+  label: string;
+  icon: LucideIcon;
+  /** If set, only these roles see the item (admin-only omits manager). */
+  roles?: AppRole[];
+};
+
+export type LayoutNavGroup = {
+  label: string;
+  items: LayoutNavItem[];
+};
+
+const ALL: AppRole[] = ["admin", "manager", "employee"];
+
+export const layoutNavGroups: LayoutNavGroup[] = [
+  {
+    label: "Overview",
+    items: [
+      {
+        href: "/dashboard",
+        hrefManager: "/manager/dashboard",
+        label: "Dashboard",
+        icon: LayoutDashboard,
+        roles: ["admin", "manager"],
+      },
+      {
+        href: "/analytics",
+        label: "Analytics",
+        icon: BarChart3,
+        roles: ["admin"],
+      },
+      {
+        href: "/notifications",
+        label: "Notifications",
+        icon: Bell,
+        roles: ["admin", "manager"],
+      },
+    ],
+  },
+  {
+    label: "Manager portal",
+    items: [
+      {
+        href: "/manager/team",
+        label: "My team",
+        icon: Contact,
+        roles: ["admin", "manager"],
+      },
+      {
+        href: "/manager/approvals",
+        label: "Leave approvals",
+        icon: ClipboardList,
+        roles: ["admin", "manager"],
+      },
+    ],
+  },
+  {
+    label: "People",
+    items: [
+      {
+        href: "/people/employees",
+        label: "Employees",
+        icon: Users,
+        roles: ["admin", "manager"],
+      },
+      {
+        href: "/people/org-chart",
+        label: "Org Chart",
+        icon: GitFork,
+        roles: ["admin", "manager"],
+      },
+      {
+        href: "/people/onboarding",
+        label: "Onboarding",
+        icon: UserPlus,
+        roles: ["admin"],
+      },
+    ],
+  },
+  {
+    label: "Recruitment",
+    items: [
+      {
+        href: "/recruitment/jobs",
+        label: "Job Listings",
+        icon: Briefcase,
+        roles: ["admin"],
+      },
+      {
+        href: "/recruitment/pipeline",
+        label: "Pipeline",
+        icon: Kanban,
+        roles: ["admin", "manager"],
+      },
+      {
+        href: "/recruitment/candidates",
+        label: "Candidates",
+        icon: UserSearch,
+        roles: ["admin"],
+      },
+    ],
+  },
+  {
+    label: "Documents",
+    items: [
+      {
+        href: "/documents/templates",
+        label: "Templates",
+        icon: FileText,
+        roles: ["admin"],
+      },
+      {
+        href: "/documents/generate",
+        label: "Generate",
+        icon: FilePlus,
+        roles: ["admin"],
+      },
+      {
+        href: "/documents/log",
+        label: "Document Log",
+        icon: FileCheck,
+        roles: ["admin"],
+      },
+    ],
+  },
+  {
+    label: "Time & Leave",
+    items: [
+      {
+        href: "/time/leave-requests",
+        label: "Leave Requests",
+        icon: CalendarOff,
+        roles: ["admin", "manager"],
+      },
+      {
+        href: "/time/calendar",
+        label: "Calendar",
+        icon: Calendar,
+        roles: ["admin", "manager"],
+      },
+      {
+        href: "/time/attendance",
+        label: "Attendance",
+        icon: Clock,
+        roles: ["admin", "manager"],
+      },
+    ],
+  },
+  {
+    label: "Performance",
+    items: [
+      {
+        href: "/performance/probation",
+        label: "Probation",
+        icon: Timer,
+        roles: ["admin", "manager"],
+      },
+      {
+        href: "/performance/appraisals",
+        label: "Appraisals",
+        icon: Star,
+        roles: ["admin", "manager"],
+      },
+    ],
+  },
+  {
+    label: "Settings",
+    items: [
+      {
+        href: "/settings/company",
+        label: "Company",
+        icon: Settings,
+        roles: ["admin"],
+      },
+      {
+        href: "/settings/leave-types",
+        label: "Leave Types",
+        icon: SlidersHorizontal,
+        roles: ["admin"],
+      },
+      {
+        href: "/settings/roles",
+        label: "Roles",
+        icon: Shield,
+        roles: ["admin"],
+      },
+      {
+        href: "/settings/onboarding",
+        label: "Onboarding",
+        icon: UserPlus,
+        roles: ["admin"],
+      },
+      {
+        href: "/settings/departments",
+        label: "Departments",
+        icon: Building2,
+        roles: ["admin"],
+      },
+      {
+        href: "/settings/integrations",
+        label: "Integrations",
+        icon: Plug,
+        roles: ["admin"],
+      },
+    ],
+  },
+];
+
+function itemHref(item: LayoutNavItem, role: AppRole): string {
+  if (role === "manager" && item.hrefManager) return item.hrefManager;
+  return item.href;
+}
+
+function itemVisible(item: LayoutNavItem, role: AppRole): boolean {
+  const allowed = item.roles ?? ALL.filter((r) => r !== "employee");
+  return allowed.includes(role);
+}
+
+export function getLayoutNavForRole(role: AppRole): LayoutNavGroup[] {
+  const normalized: AppRole =
+    role === "admin" || role === "manager" || role === "employee"
+      ? role
+      : "admin";
+  return layoutNavGroups
+    .map((g) => ({
+      label: g.label,
+      items: g.items
+        .filter((i) => itemVisible(i, normalized))
+        .map((i) => ({
+          ...i,
+          href: itemHref(i, normalized),
+        })),
+    }))
+    .filter((g) => g.items.length > 0);
+}
+
+export function navItemIsActive(pathname: string, href: string): boolean {
+  if (pathname === href) return true;
+  const exactOnly = ["/dashboard", "/manager/dashboard", "/me/dashboard"];
+  if (exactOnly.includes(href)) return false;
+  return pathname.startsWith(`${href}/`);
+}

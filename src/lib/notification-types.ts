@@ -1,0 +1,57 @@
+/** In-app notification type keys (align with docs/notifications.md triggers). */
+export const NOTIFICATION_TYPES = {
+  LEAVE_SUBMITTED: "LEAVE_SUBMITTED",
+  LEAVE_APPROVED: "LEAVE_APPROVED",
+  LEAVE_REJECTED: "LEAVE_REJECTED",
+  LEAVE_CANCELLED: "LEAVE_CANCELLED",
+  DOC_SENT: "DOC_SENT",
+  DOC_SIGNED: "DOC_SIGNED",
+  DOC_OVERDUE: "DOC_OVERDUE",
+  APPLICATION_RECEIVED: "APPLICATION_RECEIVED",
+  CANDIDATE_STAGE_CHANGED: "CANDIDATE_STAGE_CHANGED",
+  PROBATION_DUE: "PROBATION_DUE",
+  PROBATION_OVERDUE: "PROBATION_OVERDUE",
+  ONBOARDING_TASK_OVERDUE: "ONBOARDING_TASK_OVERDUE",
+  APPRAISAL_LAUNCHED: "APPRAISAL_LAUNCHED",
+  APPRAISAL_SUBMITTED: "APPRAISAL_SUBMITTED",
+  CONTRACT_EXPIRING: "CONTRACT_EXPIRING",
+  EMPLOYEE_CREATED: "EMPLOYEE_CREATED",
+  EMPLOYEE_DEACTIVATED: "EMPLOYEE_DEACTIVATED",
+  LEAVE_BALANCE_LOW: "LEAVE_BALANCE_LOW",
+} as const;
+
+export type NotificationTypeKey =
+  (typeof NOTIFICATION_TYPES)[keyof typeof NOTIFICATION_TYPES];
+
+const LEAVE_PREFIX = "LEAVE_";
+const DOC_PREFIX = "DOC_";
+
+export function notificationCategory(
+  type: string
+): "leave" | "documents" | "recruitment" | "performance" | "other" {
+  if (type.startsWith(LEAVE_PREFIX)) return "leave";
+  if (type.startsWith(DOC_PREFIX)) return "documents";
+  if (
+    type === NOTIFICATION_TYPES.APPLICATION_RECEIVED ||
+    type === NOTIFICATION_TYPES.CANDIDATE_STAGE_CHANGED
+  ) {
+    return "recruitment";
+  }
+  if (
+    type === NOTIFICATION_TYPES.PROBATION_DUE ||
+    type === NOTIFICATION_TYPES.PROBATION_OVERDUE ||
+    type === NOTIFICATION_TYPES.ONBOARDING_TASK_OVERDUE ||
+    type === NOTIFICATION_TYPES.APPRAISAL_LAUNCHED ||
+    type === NOTIFICATION_TYPES.APPRAISAL_SUBMITTED ||
+    type === NOTIFICATION_TYPES.CONTRACT_EXPIRING
+  ) {
+    return "performance";
+  }
+  if (
+    type === NOTIFICATION_TYPES.EMPLOYEE_CREATED ||
+    type === NOTIFICATION_TYPES.EMPLOYEE_DEACTIVATED
+  ) {
+    return "other";
+  }
+  return "other";
+}

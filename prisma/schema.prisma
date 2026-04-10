@@ -1,0 +1,708 @@
+// HR Portal — 16 models from docs/data-model.md + Department, AuditLog, Onboarding (module-onboarding.md)
+// JSON: address, emergencyContact, bankDetails, onboardingProgress, tags, placeholders, scores, audit metadata
+// @@index on FK scalars; @@map snake_case tables
+// Connection URL: prisma.config.ts (Prisma 7 — not in schema file)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ——— Enums ———
+
+enum UserRole {
+  ADMIN
+  MANAGER
+  EMPLOYEE
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum EmploymentType {
+  FULL_TIME
+  PART_TIME
+  CONTRACTOR
+  INTERN
+}
+
+enum PayFrequency {
+  MONTHLY
+  WEEKLY
+  BIWEEKLY
+}
+
+enum EmployeeWorkLocation {
+  OFFICE
+  REMOTE
+  HYBRID
+}
+
+enum ProbationDays {
+  ZERO
+  THIRTY
+  SIXTY
+  NINETY
+}
+
+enum EmployeeStatus {
+  ACTIVE
+  INACTIVE
+  TERMINATED
+  ON_LEAVE
+}
+
+enum JobStatus {
+  DRAFT
+  PUBLISHED
+  CLOSED
+}
+
+enum PipelineStage {
+  APPLIED
+  SCREENING
+  INTERVIEW
+  OFFER
+  HIRED
+  REJECTED
+}
+
+enum CandidateSource {
+  LINKEDIN
+  INDEED
+  REFERRAL
+  DIRECT
+  OTHER
+}
+
+enum LeaveRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum DocumentTemplateCategory {
+  CONTRACT
+  NDA
+  OFFER_LETTER
+  POLICY
+  CUSTOM
+}
+
+enum DocumentFileFormat {
+  DOCX
+  PDF
+}
+
+enum SignatureStatus {
+  NONE
+  PENDING
+  SIGNED
+  VOIDED
+  EXPIRED
+}
+
+enum SignatureProvider {
+  DOCUSIGN
+  DROPBOX_SIGN
+  NATIVE
+}
+
+enum PerformanceReviewType {
+  PROBATION_30
+  PROBATION_60
+  PROBATION_90
+  APPRAISAL
+}
+
+enum PerformanceRecommendation {
+  CONFIRM
+  EXTEND
+  TERMINATE
+}
+
+enum PerformanceReviewStatus {
+  SCHEDULED
+  IN_PROGRESS
+  AWAITING_MANAGER
+  AWAITING_EMPLOYEE
+  COMPLETE
+}
+
+enum AppraisalCycleStatus {
+  DRAFT
+  ACTIVE
+  CLOSED
+}
+
+enum AppraisalScopeType {
+  ALL
+  DEPARTMENTS
+  SPECIFIC_EMPLOYEES
+}
+
+enum GoalStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  COMPLETE
+}
+
+enum GoalVisibility {
+  PRIVATE
+  MANAGER
+  TEAM
+}
+
+enum AuditAction {
+  CREATE
+  UPDATE
+  DELETE
+  LOGIN
+  LOGOUT
+  EXPORT
+  APPROVE
+  REJECT
+  SEND
+  OTHER
+}
+
+enum OnboardingTaskAssigneeType {
+  EMPLOYEE
+  MANAGER
+  HR_ADMIN
+  IT
+}
+
+enum OnboardingTaskType {
+  FORM_FILL
+  DOC_SIGN
+  FILE_UPLOAD
+  MANUAL
+  SYSTEM
+}
+
+enum EmployeeOnboardingTaskStatus {
+  PENDING
+  COMPLETE
+}
+
+// ——— Models ———
+
+model Department {
+  id             String       @id @default(uuid())
+  name           String
+  code           String?
+  headEmployeeId String?      @unique
+  parentId       String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  headEmployee Employee?     @relation("DepartmentHead", fields: [headEmployeeId], references: [id])
+  parent       Department?   @relation("DepartmentHierarchy", fields: [parentId], references: [id])
+  children     Department[]  @relation("DepartmentHierarchy")
+  employees    Employee[]
+  jobs         Job[]
+  workflows    OnboardingWorkflow[]
+
+  @@index([parentId])
+  @@index([headEmployeeId])
+  @@map("departments")
+}
+
+model User {
+  id           String     @id @default(uuid())
+  email        String     @unique
+  passwordHash String?
+  role         UserRole
+  status       UserStatus @default(ACTIVE)
+  twoFaEnabled Boolean    @default(false)
+  lastLoginAt  DateTime?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  employee            Employee?
+  jobsAsHiringMgr     Job[]               @relation("JobHiringManager")
+  interviewNotes      InterviewNote[]
+  leaveApprovals      LeaveRequest[]      @relation("LeaveApprovedBy")
+  templatesCreated    DocumentTemplate[]  @relation("DocumentTemplateAuthor")
+  documentsGenerated  GeneratedDocument[] @relation("GeneratedDocumentAuthor")
+  reviewsAsReviewer   PerformanceReview[] @relation("PerformanceReviewer")
+  goalsCreated        Goal[]              @relation("GoalAuthor")
+  auditLogs           AuditLog[]
+  notifications       Notification[]
+  notificationsAsActor Notification[] @relation("NotificationActor")
+
+  @@index([role])
+  @@index([status])
+  @@map("users")
+}
+
+model Notification {
+  id           String    @id @default(uuid())
+  userId       String
+  type         String
+  title        String
+  body         String    @db.Text
+  linkUrl      String?
+  entityType   String?
+  entityId     String?
+  actorUserId  String?
+  readAt       DateTime?
+  metadata     Json?
+  createdAt    DateTime  @default(now())
+
+  user      User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  actorUser User? @relation("NotificationActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([userId, readAt])
+  @@index([entityType, entityId])
+  @@map("notifications")
+}
+
+model Employee {
+  id                 String               @id @default(uuid())
+  userId             String               @unique
+  employeeCode       String               @unique
+  firstName          String
+  lastName           String
+  preferredName      String?
+  email              String
+  personalEmail      String?
+  phone              String?
+  dateOfBirth        DateTime?
+  gender             String?
+  address            Json?
+  emergencyContact   Json?
+  nationalId         String?
+  bankDetails        Json?
+  visaType           String?
+  visaExpiry         DateTime?
+  jobTitle           String
+  departmentId       String
+  managerId          String?
+  startDate          DateTime
+  contractEndDate    DateTime?
+  employmentType     EmploymentType
+  hoursPerWeek       Decimal              @db.Decimal(5, 2)
+  salary             Decimal?             @db.Decimal(14, 2)
+  payFrequency       PayFrequency
+  workLocation       EmployeeWorkLocation
+  probationDays      ProbationDays
+  noticePeriod       String?
+  status             EmployeeStatus       @default(ACTIVE)
+  avatarUrl          String?
+  onboardingProgress Json?
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @updatedAt
+
+  user               User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  department         Department           @relation(fields: [departmentId], references: [id])
+  manager            Employee?            @relation("EmployeeHierarchy", fields: [managerId], references: [id])
+  directReports      Employee[]           @relation("EmployeeHierarchy")
+  departmentAsHead   Department?          @relation("DepartmentHead")
+  leaveRequests       LeaveRequest[]
+  attendanceRecords   AttendanceRecord[]
+  generatedDocuments  GeneratedDocument[]
+  performanceReviews       PerformanceReview[]
+  goals                    Goal[]
+  employeeOnboardingTasks  EmployeeOnboardingTask[]
+
+  @@index([userId])
+  @@index([departmentId])
+  @@index([managerId])
+  @@index([status])
+  @@index([employmentType])
+  @@map("employees")
+}
+
+model Job {
+  id                String         @id @default(uuid())
+  title             String
+  departmentId      String
+  hiringManagerId   String?
+  description       String         @db.Text
+  requirements      String         @db.Text
+  benefits          String?        @db.Text
+  locationLabel     String
+  employmentType    EmploymentType
+  salaryMin         Decimal?       @db.Decimal(14, 2)
+  salaryMax         Decimal?       @db.Decimal(14, 2)
+  currency          String         @default("USD")
+  salaryCompetitive Boolean        @default(false)
+  deadline          DateTime?
+  status            JobStatus      @default(DRAFT)
+  postLinkedIn      Boolean        @default(false)
+  postIndeed        Boolean        @default(false)
+  internalNotes     String?        @db.Text
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  department   Department    @relation(fields: [departmentId], references: [id])
+  hiringManager User?        @relation("JobHiringManager", fields: [hiringManagerId], references: [id])
+  applications Application[]
+
+  @@index([departmentId])
+  @@index([hiringManagerId])
+  @@index([status])
+  @@map("job_postings")
+}
+
+model Candidate {
+  id           String           @id @default(uuid())
+  firstName    String
+  lastName     String
+  email        String
+  phone        String?
+  cvUrl        String
+  coverLetter  String?          @db.Text
+  linkedinUrl  String?
+  portfolioUrl String?
+  source       CandidateSource?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  applications Application[]
+
+  @@index([email])
+  @@index([source])
+  @@map("candidates")
+}
+
+model Application {
+  id          String        @id @default(uuid())
+  candidateId String
+  jobId       String
+  stage       PipelineStage @default(APPLIED)
+  rating      Int?
+  tags        Json          @default("[]")
+  appliedAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  candidate      Candidate       @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  job            Job             @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  interviewNotes InterviewNote[]
+
+  @@unique([candidateId, jobId])
+  @@index([candidateId])
+  @@index([jobId])
+  @@index([stage])
+  @@map("applications")
+}
+
+model InterviewNote {
+  id            String   @id @default(uuid())
+  applicationId String
+  round         String
+  notes         String   @db.Text
+  rating        Int?
+  reviewerId    String
+  date          DateTime
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  reviewer    User        @relation(fields: [reviewerId], references: [id])
+
+  @@index([applicationId])
+  @@index([reviewerId])
+  @@index([date])
+  @@map("interview_notes")
+}
+
+model LeaveType {
+  id                String   @id @default(uuid())
+  name              String
+  annualAllowance   Decimal  @db.Decimal(6, 2)
+  carryoverLimit    Decimal  @db.Decimal(6, 2)
+  requiresApproval  Boolean  @default(true)
+  requiresCert      Boolean  @default(false)
+  paid              Boolean  @default(true)
+  colorHex          String
+  visibleToEmployee Boolean  @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  leaveRequests LeaveRequest[]
+
+  @@map("leave_types")
+}
+
+model LeaveRequest {
+  id           String               @id @default(uuid())
+  employeeId   String
+  leaveTypeId  String
+  startDate    DateTime             @db.Date
+  endDate      DateTime             @db.Date
+  workingDays  Decimal              @db.Decimal(6, 2)
+  reason       String?              @db.Text
+  certUrl      String?
+  status       LeaveRequestStatus   @default(PENDING)
+  approvedById String?
+  approverNote String?              @db.Text
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+
+  employee   Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  leaveType  LeaveType @relation(fields: [leaveTypeId], references: [id])
+  approvedBy User?     @relation("LeaveApprovedBy", fields: [approvedById], references: [id])
+
+  @@index([employeeId])
+  @@index([leaveTypeId])
+  @@index([approvedById])
+  @@index([status])
+  @@index([startDate, endDate])
+  @@map("leave_requests")
+}
+
+model PublicHoliday {
+  id        String   @id @default(uuid())
+  date      DateTime @unique @db.Date
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("public_holidays")
+}
+
+model AttendanceRecord {
+  id          String    @id @default(uuid())
+  employeeId  String
+  date        DateTime  @db.Date
+  clockIn     DateTime?
+  clockOut    DateTime?
+  hoursWorked Decimal?  @db.Decimal(6, 2)
+  source      String    @default("MANUAL")
+  notes       String?   @db.Text
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([employeeId, date])
+  @@index([date])
+  @@map("attendance_records")
+}
+
+model DocumentTemplate {
+  id           String                   @id @default(uuid())
+  name         String
+  category     DocumentTemplateCategory
+  fileUrl      String
+  format       DocumentFileFormat
+  placeholders Json                     @default("[]")
+  /// UTF-8 text/HTML used for {{placeholder}} merge preview (optional for binary uploads)
+  sourceText   String?                  @db.Text
+  createdBy    String
+  createdAt    DateTime                 @default(now())
+  updatedAt    DateTime                 @updatedAt
+
+  author             User                @relation("DocumentTemplateAuthor", fields: [createdBy], references: [id])
+  generatedDocuments GeneratedDocument[]
+
+  @@index([createdBy])
+  @@index([category])
+  @@map("document_templates")
+}
+
+model GeneratedDocument {
+  id                String              @id @default(uuid())
+  employeeId        String
+  templateId        String?
+  name              String
+  category          String
+  fileUrl           String
+  signatureStatus   SignatureStatus     @default(NONE)
+  signatureProvider SignatureProvider?
+  envelopeId        String?
+  signedAt          DateTime?
+  generatedBy       String
+  /// Snapshot of placeholder key → value at generation time
+  resolvedPlaceholders Json?
+  recipientEmail    String?
+  customMessage     String?             @db.Text
+  ccAdmin           Boolean             @default(false)
+  lastSentAt        DateTime?
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  employee Employee          @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  template DocumentTemplate? @relation(fields: [templateId], references: [id])
+  author   User              @relation("GeneratedDocumentAuthor", fields: [generatedBy], references: [id])
+
+  @@index([employeeId])
+  @@index([templateId])
+  @@index([generatedBy])
+  @@index([signatureStatus])
+  @@map("generated_documents")
+}
+
+model AppraisalCycle {
+  id                      String               @id @default(uuid())
+  name                    String
+  periodStart             DateTime             @db.Date
+  periodEnd               DateTime             @db.Date
+  scopeType               AppraisalScopeType
+  departmentIds           Json                 @default("[]")
+  /// When scopeType is SPECIFIC_EMPLOYEES: list of employee UUID strings
+  targetEmployeeIds       Json                 @default("[]")
+  selfAssessmentEnabled   Boolean              @default(true)
+  managerReviewEnabled    Boolean              @default(true)
+  status                  AppraisalCycleStatus @default(DRAFT)
+  launchedAt              DateTime?
+  createdAt               DateTime             @default(now())
+  updatedAt               DateTime             @updatedAt
+
+  reviews PerformanceReview[]
+
+  @@map("appraisal_cycles")
+}
+
+model PerformanceReview {
+  id                        String                    @id @default(uuid())
+  employeeId                String
+  reviewerId                String
+  type                      PerformanceReviewType
+  periodStart               DateTime                  @db.Date
+  periodEnd                 DateTime                  @db.Date
+  scores                    Json
+  competencyComments        Json                      @default("{}")
+  employeeScores            Json?
+  employeeCompetencyComments Json?
+  overallScore              Decimal                   @db.Decimal(4, 2)
+  employeeOverallScore      Decimal?                  @db.Decimal(4, 2)
+  recommendation            PerformanceRecommendation?
+  managerComments           String?                   @db.Text
+  employeeResponse          String?                   @db.Text
+  status                    PerformanceReviewStatus   @default(SCHEDULED)
+  managerSubmittedAt        DateTime?
+  employeeSubmittedAt       DateTime?
+  completedAt               DateTime?
+  appraisalCycleId          String?
+  createdAt                 DateTime                  @default(now())
+  updatedAt                 DateTime                  @updatedAt
+
+  employee       Employee        @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  reviewer       User            @relation("PerformanceReviewer", fields: [reviewerId], references: [id])
+  appraisalCycle AppraisalCycle? @relation(fields: [appraisalCycleId], references: [id], onDelete: SetNull)
+
+  @@index([employeeId])
+  @@index([reviewerId])
+  @@index([type])
+  @@index([status])
+  @@index([appraisalCycleId])
+  @@unique([appraisalCycleId, employeeId])
+  @@map("performance_reviews")
+}
+
+model Goal {
+  id          String         @id @default(uuid())
+  employeeId  String
+  title       String
+  description String?        @db.Text
+  dueDate     DateTime?      @db.Date
+  progress    Int
+  status      GoalStatus     @default(NOT_STARTED)
+  visibility  GoalVisibility
+  createdBy   String
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  author   User     @relation("GoalAuthor", fields: [createdBy], references: [id])
+
+  @@index([employeeId])
+  @@index([createdBy])
+  @@index([status])
+  @@map("goals")
+}
+
+model AuditLog {
+  id         String      @id @default(uuid())
+  userId     String?
+  action     AuditAction
+  entityType String
+  entityId   String
+  metadata   Json?
+  ipAddress  String?
+  userAgent  String?
+  createdAt  DateTime    @default(now())
+
+  user User? @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([entityType, entityId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+model OnboardingWorkflow {
+  id           String   @id @default(uuid())
+  name         String
+  departmentId String?
+  isDefault    Boolean  @default(false)
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  department Department?      @relation(fields: [departmentId], references: [id])
+  tasks      OnboardingTask[]
+
+  @@index([departmentId])
+  @@index([isDefault])
+  @@map("onboarding_workflows")
+}
+
+model OnboardingTask {
+  id           String                     @id @default(uuid())
+  workflowId   String
+  sortOrder    Int
+  taskName     String
+  description  String?                    @db.Text
+  assigneeType OnboardingTaskAssigneeType
+  dueDayOffset Int
+  taskType     OnboardingTaskType
+  required     Boolean                    @default(true)
+  reminderDays Int                        @default(0)
+  meta         Json?
+  createdAt    DateTime                   @default(now())
+  updatedAt    DateTime                   @updatedAt
+
+  workflow            OnboardingWorkflow       @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  employeeSnapshots   EmployeeOnboardingTask[]
+
+  @@index([workflowId])
+  @@index([sortOrder])
+  @@map("onboarding_tasks")
+}
+
+model EmployeeOnboardingTask {
+  id             String                         @id @default(uuid())
+  employeeId     String
+  workflowTaskId String?
+  sortOrder      Int
+  taskName       String
+  description    String?                        @db.Text
+  assigneeType   OnboardingTaskAssigneeType
+  dueDayOffset   Int
+  taskType       OnboardingTaskType
+  required       Boolean                        @default(true)
+  reminderDays   Int                            @default(0)
+  meta           Json?
+  status         EmployeeOnboardingTaskStatus   @default(PENDING)
+  completedAt    DateTime?
+  resultData     String?                        @db.Text
+  createdAt      DateTime                       @default(now())
+  updatedAt      DateTime                       @updatedAt
+
+  employee       Employee        @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  workflowTask   OnboardingTask? @relation(fields: [workflowTaskId], references: [id], onDelete: SetNull)
+
+  @@index([employeeId, sortOrder])
+  @@index([employeeId, status])
+  @@map("employee_onboarding_tasks")
+}
