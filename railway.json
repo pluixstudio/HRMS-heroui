@@ -1,5 +1,5 @@
 {
   "deploy": {
-    "startCommand": "npx prisma db seed && npm start"
+    "startCommand": "npx prisma generate && npx prisma db seed && npm start"
   }
 }
