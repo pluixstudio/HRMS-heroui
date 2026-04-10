@@ -63,7 +63,18 @@ const step2Schema = z.object({
   contractEndDate: z.string().optional(),
   employmentType: z.nativeEnum(EmploymentType),
   hoursPerWeek: z.coerce.number().positive(),
-  salary: z.coerce.number().nonnegative().optional().nullable(),
+  salary: z
+    .string()
+    .optional()
+    .refine(
+      (s) => {
+        const t = (s ?? "").trim();
+        if (!t) return true;
+        const n = parseFloat(t);
+        return !Number.isNaN(n) && n >= 0;
+      },
+      "Salary must be a valid non-negative number"
+    ),
   payFrequency: z.nativeEnum(PayFrequency),
   workLocation: z.nativeEnum(EmployeeWorkLocation),
   probationDays: z.nativeEnum(ProbationDays),
@@ -97,6 +108,7 @@ const defaultValues: Partial<FormValues> = {
   workLocation: "OFFICE",
   probationDays: "NINETY",
   userRole: "EMPLOYEE",
+  salary: "",
 };
 
 export function EmployeeNewWizard() {
@@ -270,7 +282,14 @@ export function EmployeeNewWizard() {
           : null,
         employmentType: v.employmentType,
         hoursPerWeek: v.hoursPerWeek,
-        salary: isAdmin ? v.salary ?? null : null,
+        salary: isAdmin
+          ? (() => {
+              const t = (v.salary ?? "").trim();
+              if (!t) return null;
+              const n = parseFloat(t);
+              return Number.isNaN(n) ? null : n;
+            })()
+          : null,
         payFrequency: v.payFrequency,
         workLocation: v.workLocation,
         probationDays: v.probationDays,
@@ -542,7 +561,8 @@ export function EmployeeNewWizard() {
                 <Input
                   id="salary"
                   type="number"
-                  {...form.register("salary", { valueAsNumber: true })}
+                  step="any"
+                  {...form.register("salary")}
                 />
               </div>
             ) : null}
