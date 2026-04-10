@@ -1,5 +1,5 @@
 [phases.setup]
 nixPkgs = ["nodejs_22"]
 
-[variables]
-NODE_VERSION = "22.12.0"
+[phases.install]
+cmds = ["npm ci --engine-strict=false"]

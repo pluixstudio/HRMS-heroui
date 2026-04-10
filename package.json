@@ -102,6 +102,6 @@
     "seed": "ts-node --compiler-options {\"module\":\"CommonJS\"} ./prisma/seed.ts"
   },
   "engines": {
-    "node": ">=20.19.0"
+    "node": ">=22.11.0"
   }
 }
