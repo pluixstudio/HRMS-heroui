@@ -1147,6 +1147,15 @@ export const employeesRouter = createTRPCRouter({
         data: updateData,
       });
 
+      console.log("HISTORY DEBUG", {
+        existingJobTitle: existingEmployee.jobTitle,
+        newJobTitle: data.jobTitle,
+        existingDeptId: existingEmployee.departmentId,
+        newDeptId: data.departmentId,
+        existingStatus: existingEmployee.status,
+        newStatus: data.status,
+      });
+
       if (data.email !== undefined && data.email !== existingEmployee.email) {
         await prisma.user.update({
           where: { id: existingEmployee.userId },
@@ -1173,11 +1182,11 @@ export const employeesRouter = createTRPCRouter({
       const effectiveDate = new Date();
       const actorUserId = ctx.session?.user?.id ?? ctx.user.id ?? null;
 
-      try {
-        if (data.jobTitle !== undefined) {
-          const oldJ = String(existingEmployee.jobTitle ?? "").trim();
-          const newJ = String(data.jobTitle ?? "").trim();
-          if (oldJ !== newJ) {
+      if (data.jobTitle !== undefined) {
+        const oldJ = String(existingEmployee.jobTitle ?? "").trim();
+        const newJ = String(data.jobTitle ?? "").trim();
+        if (oldJ !== newJ) {
+          try {
             await prisma.employmentHistory.create({
               data: {
                 employeeId: input.id,
@@ -1188,16 +1197,20 @@ export const employeesRouter = createTRPCRouter({
                 changedBy: actorUserId,
               },
             });
+          } catch (err) {
+            console.error("HISTORY CREATE FAILED", err);
           }
         }
+      }
 
-        if (data.salary !== undefined && ctx.user.role === "admin") {
-          const oldS =
-            existingEmployee.salary != null
-              ? Number(existingEmployee.salary)
-              : null;
-          const newS = data.salary != null ? Number(data.salary) : null;
-          if (oldS !== newS) {
+      if (data.salary !== undefined && ctx.user.role === "admin") {
+        const oldS =
+          existingEmployee.salary != null
+            ? Number(existingEmployee.salary)
+            : null;
+        const newS = data.salary != null ? Number(data.salary) : null;
+        if (oldS !== newS) {
+          try {
             await prisma.employmentHistory.create({
               data: {
                 employeeId: input.id,
@@ -1208,22 +1221,26 @@ export const employeesRouter = createTRPCRouter({
                 changedBy: actorUserId,
               },
             });
+          } catch (err) {
+            console.error("HISTORY CREATE FAILED", err);
           }
         }
+      }
 
-        if (data.departmentId !== undefined) {
-          const oldId = String(existingEmployee.departmentId ?? "");
-          const newId = String(data.departmentId ?? "");
-          if (oldId !== newId) {
-            const newDeptName =
-              newDepartmentDisplayName ??
-              (
-                await prisma.department.findUnique({
-                  where: { id: data.departmentId },
-                  select: { name: true },
-                })
-              )?.name ??
-              data.departmentId;
+      if (data.departmentId !== undefined) {
+        const oldId = String(existingEmployee.departmentId ?? "");
+        const newId = String(data.departmentId ?? "");
+        if (oldId !== newId) {
+          const newDeptName =
+            newDepartmentDisplayName ??
+            (
+              await prisma.department.findUnique({
+                where: { id: data.departmentId },
+                select: { name: true },
+              })
+            )?.name ??
+            data.departmentId;
+          try {
             await prisma.employmentHistory.create({
               data: {
                 employeeId: input.id,
@@ -1235,11 +1252,15 @@ export const employeesRouter = createTRPCRouter({
                 changedBy: actorUserId,
               },
             });
+          } catch (err) {
+            console.error("HISTORY CREATE FAILED", err);
           }
         }
+      }
 
-        if (data.status !== undefined) {
-          if (String(existingEmployee.status) !== String(data.status)) {
+      if (data.status !== undefined) {
+        if (String(existingEmployee.status) !== String(data.status)) {
+          try {
             await prisma.employmentHistory.create({
               data: {
                 employeeId: input.id,
@@ -1250,10 +1271,10 @@ export const employeesRouter = createTRPCRouter({
                 changedBy: actorUserId,
               },
             });
+          } catch (err) {
+            console.error("HISTORY CREATE FAILED", err);
           }
         }
-      } catch (e) {
-        console.warn("Employment history skipped:", e);
       }
 
       return updated;
