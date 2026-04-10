@@ -167,6 +167,7 @@ export function EmployeeProfileClient({ id }: { id: string }) {
   const terminate = useTerminateEmployee();
 
   const [revealNational, setRevealNational] = React.useState(false);
+  const [revealPps, setRevealPps] = React.useState(false);
   const [revealBank, setRevealBank] = React.useState(false);
   const [docTab, setDocTab] = React.useState<string>("all");
   const [uploadFile, setUploadFile] = React.useState<File | null>(null);
@@ -214,6 +215,17 @@ export function EmployeeProfileClient({ id }: { id: string }) {
   const avatarSeed = `${e.firstName}\0${e.lastName}`.toLowerCase();
   const address = e.address as Record<string, string> | null;
   const emergency = e.emergencyContact as Record<string, string> | null;
+  const emergencyName =
+    e.emergencyContactName ?? emergency?.name ?? null;
+  const emergencyPhone =
+    e.emergencyContactPhone ?? emergency?.phone ?? null;
+  const emergencyRelationship =
+    e.emergencyContactRelationship ?? emergency?.relationship ?? null;
+  const legacyBank = e.bankDetails as Record<string, string> | null;
+  const bankAccountDisplay =
+    e.bankAccountNumber ?? legacyBank?.accountNumber ?? null;
+  const bankSortDisplay =
+    e.bankSortCode ?? legacyBank?.sortCode ?? null;
   const bank = maskBankDetails(e.bankDetails);
 
   function onAvatarPick(file: File | null) {
@@ -412,14 +424,14 @@ export function EmployeeProfileClient({ id }: { id: string }) {
                 return <span>{line}</span>;
               })()}
             </Field>
-            <Field label="Emergency contact name">
-              {emergency?.name ?? "—"}
+            <Field label="Emergency Contact Name">
+              {emergencyName ?? "—"}
             </Field>
-            <Field label="Emergency phone">
-              {emergency?.phone ?? "—"}
+            <Field label="Emergency Contact Phone">
+              {emergencyPhone ?? "—"}
             </Field>
             <Field label="Relationship">
-              {emergency?.relationship ?? "—"}
+              {emergencyRelationship ?? "—"}
             </Field>
           </div>
 
@@ -454,23 +466,43 @@ export function EmployeeProfileClient({ id }: { id: string }) {
                     )}
                   </div>
                 </Field>
-                <Field label="Bank details">
-                  <div className="flex flex-wrap items-start gap-2">
+                <Field label="PPS Number">
+                  <div className="flex flex-wrap items-center gap-2">
                     <Lock
-                      className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600"
+                      className="h-3.5 w-3.5 shrink-0 text-amber-600"
                       aria-hidden
                     />
-                    {e.bankDetails ? (
+                    {e.ppsNumber ? (
                       <>
-                        {revealBank ? (
-                          <pre className="max-h-32 max-w-full overflow-auto rounded-md bg-muted p-2 text-xs text-gray-900">
-                            {bank.full || "—"}
-                          </pre>
-                        ) : (
-                          <span className="font-mono text-sm text-gray-900">
-                            •••••••••
-                          </span>
-                        )}
+                        <span className="font-mono text-sm text-gray-900">
+                          {revealPps ? e.ppsNumber : "•••••••••"}
+                        </span>
+                        <button
+                          type="button"
+                          className="text-xs text-blue-600 hover:underline"
+                          onClick={() => setRevealPps((v) => !v)}
+                        >
+                          {revealPps ? "Hide" : "Reveal"}
+                        </button>
+                      </>
+                    ) : (
+                      <span className="text-sm text-gray-400">—</span>
+                    )}
+                  </div>
+                </Field>
+                <Field label="Bank Account">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Lock
+                      className="h-3.5 w-3.5 shrink-0 text-amber-600"
+                      aria-hidden
+                    />
+                    {bankAccountDisplay ? (
+                      <>
+                        <span className="font-mono text-sm text-gray-900">
+                          {revealBank
+                            ? bankAccountDisplay
+                            : "•••••••••"}
+                        </span>
                         <button
                           type="button"
                           className="text-xs text-blue-600 hover:underline"
@@ -484,6 +516,49 @@ export function EmployeeProfileClient({ id }: { id: string }) {
                     )}
                   </div>
                 </Field>
+                <Field label="Sort Code">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Lock
+                      className="h-3.5 w-3.5 shrink-0 text-amber-600"
+                      aria-hidden
+                    />
+                    {bankSortDisplay ? (
+                      <span className="font-mono text-sm text-gray-900">
+                        {revealBank ? bankSortDisplay : "••••••••"}
+                      </span>
+                    ) : (
+                      <span className="text-sm text-gray-400">—</span>
+                    )}
+                  </div>
+                </Field>
+                {e.bankDetails &&
+                !bankAccountDisplay &&
+                !bankSortDisplay ? (
+                  <Field label="Bank details (legacy)" className="md:col-span-2">
+                    <div className="flex flex-wrap items-start gap-2">
+                      <Lock
+                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600"
+                        aria-hidden
+                      />
+                      {revealBank ? (
+                        <pre className="max-h-32 max-w-full overflow-auto rounded-md bg-muted p-2 text-xs text-gray-900">
+                          {bank.full || "—"}
+                        </pre>
+                      ) : (
+                        <span className="font-mono text-sm text-gray-900">
+                          •••••••••
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        className="text-xs text-blue-600 hover:underline"
+                        onClick={() => setRevealBank((v) => !v)}
+                      >
+                        {revealBank ? "Hide" : "Reveal"}
+                      </button>
+                    </div>
+                  </Field>
+                ) : null}
               </div>
             </div>
           ) : null}

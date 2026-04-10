@@ -189,8 +189,14 @@ export interface Employee {
   gender: string | null;
   address: Address | null;
   emergencyContact: EmergencyContact | null;
+  emergencyContactName: string | null;
+  emergencyContactPhone: string | null;
+  emergencyContactRelationship: string | null;
   nationalId: string | null;
+  ppsNumber: string | null;
   bankDetails: BankDetails | null;
+  bankAccountNumber: string | null;
+  bankSortCode: string | null;
   visaType: string | null;
   visaExpiry: Date | null;
   jobTitle: string;

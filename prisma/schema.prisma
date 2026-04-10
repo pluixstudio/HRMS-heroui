@@ -280,9 +280,15 @@ model Employee {
   dateOfBirth        DateTime?
   gender             String?
   address            Json?
-  emergencyContact   Json?
-  nationalId         String?
-  bankDetails        Json?
+  emergencyContact             Json?
+  emergencyContactName         String?
+  emergencyContactPhone        String?
+  emergencyContactRelationship String?
+  nationalId                   String?
+  ppsNumber                    String?
+  bankDetails                  Json?
+  bankAccountNumber            String?
+  bankSortCode                 String?
   visaType           String?
   visaExpiry         DateTime?
   jobTitle           String

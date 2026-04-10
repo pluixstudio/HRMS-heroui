@@ -48,6 +48,9 @@ const step1Schema = z.object({
   emergencyPhone: z.string().optional(),
   emergencyRelation: z.string().optional(),
   nationalId: z.string().optional(),
+  ppsNumber: z.string().optional(),
+  bankAccountNumber: z.string().optional(),
+  bankSortCode: z.string().optional(),
   visaType: z.string().optional(),
   visaExpiry: z.string().optional(),
 });
@@ -163,6 +166,9 @@ export function EmployeeNewWizard() {
         emergencyPhone: form.getValues("emergencyPhone"),
         emergencyRelation: form.getValues("emergencyRelation"),
         nationalId: form.getValues("nationalId"),
+        ppsNumber: form.getValues("ppsNumber"),
+        bankAccountNumber: form.getValues("bankAccountNumber"),
+        bankSortCode: form.getValues("bankSortCode"),
         visaType: form.getValues("visaType"),
         visaExpiry: form.getValues("visaExpiry"),
       });
@@ -234,15 +240,6 @@ export function EmployeeNewWizard() {
             country: v.addressCountry,
           }
         : undefined;
-    const emergency =
-      v.emergencyName || v.emergencyPhone
-        ? {
-            name: v.emergencyName,
-            phone: v.emergencyPhone,
-            relationship: v.emergencyRelation,
-          }
-        : undefined;
-
     create.mutate(
       {
         firstName: v.firstName,
@@ -255,9 +252,13 @@ export function EmployeeNewWizard() {
           : undefined,
         gender: v.gender || undefined,
         address,
-        emergencyContact: emergency,
+        emergencyContactName: v.emergencyName || undefined,
+        emergencyContactPhone: v.emergencyPhone || undefined,
+        emergencyContactRelationship: v.emergencyRelation || undefined,
         nationalId: isAdmin ? v.nationalId || undefined : undefined,
-        bankDetails: undefined,
+        ppsNumber: isAdmin ? v.ppsNumber || undefined : undefined,
+        bankAccountNumber: isAdmin ? v.bankAccountNumber || undefined : undefined,
+        bankSortCode: isAdmin ? v.bankSortCode || undefined : undefined,
         visaType: v.visaType || undefined,
         visaExpiry: v.visaExpiry ? new Date(v.visaExpiry) : undefined,
         jobTitle: v.jobTitle,
@@ -370,11 +371,11 @@ export function EmployeeNewWizard() {
             </div>
             <Separator className="md:col-span-2" />
             <div className="space-y-2">
-              <Label htmlFor="emName">Emergency contact name</Label>
+              <Label htmlFor="emName">Emergency Contact Name</Label>
               <Input id="emName" {...form.register("emergencyName")} />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="emPhone">Emergency phone</Label>
+              <Label htmlFor="emPhone">Emergency Contact Phone</Label>
               <Input id="emPhone" {...form.register("emergencyPhone")} />
             </div>
             <div className="space-y-2 md:col-span-2">
@@ -383,6 +384,18 @@ export function EmployeeNewWizard() {
             </div>
             {isAdmin ? (
               <>
+                <div className="space-y-2">
+                  <Label htmlFor="pps">PPS Number</Label>
+                  <Input id="pps" {...form.register("ppsNumber")} />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="bankAcct">Bank Account</Label>
+                  <Input id="bankAcct" {...form.register("bankAccountNumber")} />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="sortCode">Sort Code</Label>
+                  <Input id="sortCode" {...form.register("bankSortCode")} />
+                </div>
                 <div className="space-y-2">
                   <Label htmlFor="nid">National ID</Label>
                   <Input id="nid" {...form.register("nationalId")} />

@@ -57,6 +57,35 @@ const emergencySchema = z
 
 const bankSchema = z.record(z.string(), z.any()).optional();
 
+function emergencyJsonFromScalars(
+  name?: string | null,
+  phone?: string | null,
+  relationship?: string | null
+): Prisma.InputJsonValue | typeof Prisma.JsonNull {
+  const n = name?.trim() ?? "";
+  const p = phone?.trim() ?? "";
+  const r = relationship?.trim() ?? "";
+  if (!n && !p && !r) return Prisma.JsonNull;
+  return {
+    ...(n ? { name: n } : {}),
+    ...(p ? { phone: p } : {}),
+    ...(r ? { relationship: r } : {}),
+  };
+}
+
+function bankJsonFromScalars(
+  account?: string | null,
+  sort?: string | null
+): Prisma.InputJsonValue | typeof Prisma.JsonNull {
+  const a = account?.trim() ?? "";
+  const s = sort?.trim() ?? "";
+  if (!a && !s) return Prisma.JsonNull;
+  return {
+    ...(a ? { accountNumber: a } : {}),
+    ...(s ? { sortCode: s } : {}),
+  };
+}
+
 const createEmployeeSchema = z.object({
   firstName: z.string().min(1),
   lastName: z.string().min(1),
@@ -67,8 +96,13 @@ const createEmployeeSchema = z.object({
   dateOfBirth: z.coerce.date().optional(),
   gender: z.string().optional(),
   address: addressSchema,
-  emergencyContact: emergencySchema,
+  emergencyContactName: z.string().optional(),
+  emergencyContactPhone: z.string().optional(),
+  emergencyContactRelationship: z.string().optional(),
   nationalId: z.string().optional(),
+  ppsNumber: z.string().optional(),
+  bankAccountNumber: z.string().optional(),
+  bankSortCode: z.string().optional(),
   bankDetails: bankSchema,
   visaType: z.string().optional(),
   visaExpiry: z.coerce.date().optional(),
@@ -101,8 +135,13 @@ const updateEmployeeSchema = z.object({
       dateOfBirth: z.coerce.date().optional().nullable(),
       gender: z.string().optional().nullable(),
       address: addressSchema.nullable(),
-      emergencyContact: emergencySchema.nullable(),
+      emergencyContactName: z.string().optional().nullable(),
+      emergencyContactPhone: z.string().optional().nullable(),
+      emergencyContactRelationship: z.string().optional().nullable(),
       nationalId: z.string().optional().nullable(),
+      ppsNumber: z.string().optional().nullable(),
+      bankAccountNumber: z.string().optional().nullable(),
+      bankSortCode: z.string().optional().nullable(),
       bankDetails: bankSchema.nullable(),
       visaType: z.string().optional().nullable(),
       visaExpiry: z.coerce.date().optional().nullable(),
@@ -180,13 +219,42 @@ export async function getSelfServiceEmployeeProfile(userId: string) {
     salary: _salary,
     nationalId: _nationalId,
     bankDetails: _bankDetails,
-    ...safe
+    ppsNumber: _pps,
+    bankAccountNumber: _bac,
+    bankSortCode: _bsc,
+    ...rest
   } = e;
+  const jsonEm = e.emergencyContact as Record<string, string> | null;
+  const emergencyContact =
+    e.emergencyContactName ||
+    e.emergencyContactPhone ||
+    e.emergencyContactRelationship ||
+    jsonEm?.name ||
+    jsonEm?.phone ||
+    jsonEm?.relationship
+      ? {
+          name: e.emergencyContactName ?? jsonEm?.name ?? "",
+          phone: e.emergencyContactPhone ?? jsonEm?.phone ?? "",
+          relationship:
+            e.emergencyContactRelationship ?? jsonEm?.relationship ?? "",
+        }
+      : null;
+  const {
+    emergencyContactName: _ecn,
+    emergencyContactPhone: _ecp,
+    emergencyContactRelationship: _ecr,
+    emergencyContact: _ecj,
+    ...safe
+  } = rest;
   return {
     ...safe,
+    emergencyContact,
     salary: null as typeof e.salary | null,
     nationalId: null as typeof e.nationalId | null,
     bankDetails: null as typeof e.bankDetails | null,
+    ppsNumber: null as typeof e.ppsNumber | null,
+    bankAccountNumber: null as typeof e.bankAccountNumber | null,
+    bankSortCode: null as typeof e.bankSortCode | null,
   };
 }
 
@@ -223,10 +291,18 @@ export async function updateSelfServiceEmployeeProfile(
         : (input.address as Prisma.InputJsonValue);
   }
   if (input.emergencyContact !== undefined) {
-    data.emergencyContact =
-      input.emergencyContact === null
-        ? Prisma.JsonNull
-        : (input.emergencyContact as Prisma.InputJsonValue);
+    if (input.emergencyContact === null) {
+      data.emergencyContact = Prisma.JsonNull;
+      data.emergencyContactName = null;
+      data.emergencyContactPhone = null;
+      data.emergencyContactRelationship = null;
+    } else {
+      const ec = input.emergencyContact;
+      data.emergencyContact = ec as Prisma.InputJsonValue;
+      data.emergencyContactName = ec?.name?.trim() || null;
+      data.emergencyContactPhone = ec?.phone?.trim() || null;
+      data.emergencyContactRelationship = ec?.relationship?.trim() || null;
+    }
   }
 
   return prisma.employee.update({
@@ -447,12 +523,23 @@ export const employeesRouter = createTRPCRouter({
       );
 
       const isAdmin = ctx.user.role === "admin";
-      const { salary, nationalId, bankDetails, ...rest } = e;
+      const {
+        salary,
+        nationalId,
+        bankDetails,
+        ppsNumber,
+        bankAccountNumber,
+        bankSortCode,
+        ...rest
+      } = e;
       const shaped = {
         ...rest,
         salary: isAdmin ? salary : null,
         nationalId: isAdmin ? nationalId : null,
         bankDetails: isAdmin ? bankDetails : null,
+        ppsNumber: isAdmin ? ppsNumber : null,
+        bankAccountNumber: isAdmin ? bankAccountNumber : null,
+        bankSortCode: isAdmin ? bankSortCode : null,
         auditLogs,
         leaveBalances: balances,
       };
@@ -481,6 +568,7 @@ export const employeesRouter = createTRPCRouter({
       );
 
       const employeeCode = await nextEmployeeCode();
+      const isAdminCreate = ctx.user.role === "admin";
 
       const employee = await prisma.$transaction(async (tx) => {
         const resolvedWorkflowId = await resolveOnboardingWorkflowId(
@@ -498,6 +586,28 @@ export const employeesRouter = createTRPCRouter({
           },
         });
 
+        const emergJson = emergencyJsonFromScalars(
+          input.emergencyContactName,
+          input.emergencyContactPhone,
+          input.emergencyContactRelationship
+        );
+        let bankDetailsVal: Prisma.InputJsonValue | typeof Prisma.JsonNull =
+          Prisma.JsonNull;
+        if (isAdminCreate) {
+          if (
+            input.bankDetails &&
+            typeof input.bankDetails === "object" &&
+            Object.keys(input.bankDetails).length > 0
+          ) {
+            bankDetailsVal = input.bankDetails as Prisma.InputJsonValue;
+          } else {
+            bankDetailsVal = bankJsonFromScalars(
+              input.bankAccountNumber,
+              input.bankSortCode
+            );
+          }
+        }
+
         const emp = await tx.employee.create({
           data: {
             userId: user.id,
@@ -513,13 +623,25 @@ export const employeesRouter = createTRPCRouter({
             address: input.address
               ? (input.address as Prisma.InputJsonValue)
               : Prisma.JsonNull,
-            emergencyContact: input.emergencyContact
-              ? (input.emergencyContact as Prisma.InputJsonValue)
-              : Prisma.JsonNull,
-            nationalId: input.nationalId || null,
-            bankDetails: input.bankDetails
-              ? (input.bankDetails as Prisma.InputJsonValue)
-              : Prisma.JsonNull,
+            emergencyContactName:
+              input.emergencyContactName?.trim() || null,
+            emergencyContactPhone:
+              input.emergencyContactPhone?.trim() || null,
+            emergencyContactRelationship:
+              input.emergencyContactRelationship?.trim() || null,
+            emergencyContact:
+              emergJson === Prisma.JsonNull
+                ? Prisma.JsonNull
+                : (emergJson as Prisma.InputJsonValue),
+            nationalId: isAdminCreate ? input.nationalId?.trim() || null : null,
+            ppsNumber: isAdminCreate ? input.ppsNumber?.trim() || null : null,
+            bankAccountNumber: isAdminCreate
+              ? input.bankAccountNumber?.trim() || null
+              : null,
+            bankSortCode: isAdminCreate
+              ? input.bankSortCode?.trim() || null
+              : null,
+            bankDetails: bankDetailsVal,
             visaType: input.visaType || null,
             visaExpiry: input.visaExpiry ?? null,
             jobTitle: input.jobTitle,
@@ -530,7 +652,7 @@ export const employeesRouter = createTRPCRouter({
             employmentType: input.employmentType,
             hoursPerWeek: new Prisma.Decimal(input.hoursPerWeek),
             salary:
-              input.salary != null
+              isAdminCreate && input.salary != null
                 ? new Prisma.Decimal(input.salary)
                 : null,
             payFrequency: input.payFrequency,
@@ -631,6 +753,25 @@ export const employeesRouter = createTRPCRouter({
           message: "National ID updates are admin-only",
         });
       }
+      if (
+        data.ppsNumber !== undefined &&
+        ctx.user.role !== "admin"
+      ) {
+        throw new TRPCError({
+          code: "FORBIDDEN",
+          message: "PPS number updates are admin-only",
+        });
+      }
+      if (
+        (data.bankAccountNumber !== undefined ||
+          data.bankSortCode !== undefined) &&
+        ctx.user.role !== "admin"
+      ) {
+        throw new TRPCError({
+          code: "FORBIDDEN",
+          message: "Bank field updates are admin-only",
+        });
+      }
       const scalarKeys = [
         "firstName",
         "lastName",
@@ -640,6 +781,12 @@ export const employeesRouter = createTRPCRouter({
         "phone",
         "gender",
         "nationalId",
+        "ppsNumber",
+        "bankAccountNumber",
+        "bankSortCode",
+        "emergencyContactName",
+        "emergencyContactPhone",
+        "emergencyContactRelationship",
         "visaType",
         "noticePeriod",
         "jobTitle",
@@ -657,6 +804,15 @@ export const employeesRouter = createTRPCRouter({
         [];
 
       for (const key of scalarKeys) {
+        if (
+          (key === "nationalId" ||
+            key === "ppsNumber" ||
+            key === "bankAccountNumber" ||
+            key === "bankSortCode") &&
+          ctx.user.role !== "admin"
+        ) {
+          continue;
+        }
         if (key in data && data[key as keyof typeof data] !== undefined) {
           const nv = data[key as keyof typeof data];
           const ov = existing[key as keyof typeof existing];
@@ -727,15 +883,6 @@ export const employeesRouter = createTRPCRouter({
           });
         }
       }
-      if (data.emergencyContact !== undefined) {
-        if (!jsonEqual(existing.emergencyContact, data.emergencyContact)) {
-          changes.push({
-            field: "emergencyContact",
-            oldValue: existing.emergencyContact,
-            newValue: data.emergencyContact,
-          });
-        }
-      }
       if (data.bankDetails !== undefined) {
         if (ctx.user.role !== "admin") {
           throw new TRPCError({
@@ -763,8 +910,9 @@ export const employeesRouter = createTRPCRouter({
       if (data.dateOfBirth !== undefined)
         updateData.dateOfBirth = data.dateOfBirth;
       if (data.gender !== undefined) updateData.gender = data.gender;
-      if (data.nationalId !== undefined)
+      if (data.nationalId !== undefined && ctx.user.role === "admin") {
         updateData.nationalId = data.nationalId;
+      }
       if (data.visaType !== undefined) updateData.visaType = data.visaType;
       if (data.visaExpiry !== undefined)
         updateData.visaExpiry = data.visaExpiry;
@@ -796,17 +944,71 @@ export const employeesRouter = createTRPCRouter({
             ? Prisma.JsonNull
             : (data.address as Prisma.InputJsonValue);
       }
-      if (data.emergencyContact !== undefined) {
+      if (data.emergencyContactName !== undefined) {
+        updateData.emergencyContactName = data.emergencyContactName;
+      }
+      if (data.emergencyContactPhone !== undefined) {
+        updateData.emergencyContactPhone = data.emergencyContactPhone;
+      }
+      if (data.emergencyContactRelationship !== undefined) {
+        updateData.emergencyContactRelationship =
+          data.emergencyContactRelationship;
+      }
+      if (
+        data.emergencyContactName !== undefined ||
+        data.emergencyContactPhone !== undefined ||
+        data.emergencyContactRelationship !== undefined
+      ) {
+        const nextName =
+          data.emergencyContactName !== undefined
+            ? data.emergencyContactName
+            : existing.emergencyContactName;
+        const nextPhone =
+          data.emergencyContactPhone !== undefined
+            ? data.emergencyContactPhone
+            : existing.emergencyContactPhone;
+        const nextRel =
+          data.emergencyContactRelationship !== undefined
+            ? data.emergencyContactRelationship
+            : existing.emergencyContactRelationship;
+        const emergJson = emergencyJsonFromScalars(nextName, nextPhone, nextRel);
         updateData.emergencyContact =
-          data.emergencyContact === null
+          emergJson === Prisma.JsonNull
             ? Prisma.JsonNull
-            : (data.emergencyContact as Prisma.InputJsonValue);
+            : (emergJson as Prisma.InputJsonValue);
+      }
+      if (data.ppsNumber !== undefined && ctx.user.role === "admin") {
+        updateData.ppsNumber = data.ppsNumber;
+      }
+      if (data.bankAccountNumber !== undefined && ctx.user.role === "admin") {
+        updateData.bankAccountNumber = data.bankAccountNumber;
+      }
+      if (data.bankSortCode !== undefined && ctx.user.role === "admin") {
+        updateData.bankSortCode = data.bankSortCode;
       }
       if (data.bankDetails !== undefined && ctx.user.role === "admin") {
         updateData.bankDetails =
           data.bankDetails === null
             ? Prisma.JsonNull
             : (data.bankDetails as Prisma.InputJsonValue);
+      } else if (
+        ctx.user.role === "admin" &&
+        (data.bankAccountNumber !== undefined ||
+          data.bankSortCode !== undefined)
+      ) {
+        const nextAcct =
+          data.bankAccountNumber !== undefined
+            ? data.bankAccountNumber
+            : existing.bankAccountNumber;
+        const nextSort =
+          data.bankSortCode !== undefined
+            ? data.bankSortCode
+            : existing.bankSortCode;
+        const bankJ = bankJsonFromScalars(nextAcct, nextSort);
+        updateData.bankDetails =
+          bankJ === Prisma.JsonNull
+            ? Prisma.JsonNull
+            : (bankJ as Prisma.InputJsonValue);
       }
       if (data.departmentId !== undefined) {
         updateData.department = { connect: { id: data.departmentId } };
