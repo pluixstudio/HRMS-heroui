@@ -676,11 +676,6 @@ export function EmployeeProfileClient({ id }: { id: string }) {
                         {EMPLOYMENT_HISTORY_TYPE_LABEL[row.changeType] ??
                           row.changeType}
                       </Badge>
-                      {row.changer?.email ? (
-                        <span className="text-xs text-muted-foreground">
-                          by {row.changer.email}
-                        </span>
-                      ) : null}
                     </div>
                     <p className="mt-2 flex flex-wrap items-center gap-1 text-sm text-gray-900">
                       <span className="text-muted-foreground">

@@ -637,9 +637,6 @@ export const employeesRouter = createTRPCRouter({
       return prisma.employmentHistory.findMany({
         where: { employeeId: input.employeeId },
         orderBy: [{ effectiveDate: "desc" }, { createdAt: "desc" }],
-        include: {
-          changer: { select: { email: true } },
-        },
       });
     }),
 
@@ -1180,7 +1177,6 @@ export const employeesRouter = createTRPCRouter({
       }
 
       const effectiveDate = new Date();
-      const actorUserId = ctx.session?.user?.id ?? ctx.user.id ?? null;
 
       if (data.jobTitle !== undefined) {
         const oldJ = String(existingEmployee.jobTitle ?? "").trim();
@@ -1194,7 +1190,7 @@ export const employeesRouter = createTRPCRouter({
                 previousValue: oldJ.length > 0 ? oldJ : null,
                 newValue: newJ,
                 effectiveDate,
-                changedBy: actorUserId,
+                changedBy: null,
               },
             });
           } catch (err) {
@@ -1218,7 +1214,7 @@ export const employeesRouter = createTRPCRouter({
                 previousValue: formatSalaryForHistory(oldS),
                 newValue: formatSalaryForHistory(newS),
                 effectiveDate,
-                changedBy: actorUserId,
+                changedBy: null,
               },
             });
           } catch (err) {
@@ -1249,7 +1245,7 @@ export const employeesRouter = createTRPCRouter({
                   existingEmployee.department?.name ?? "—",
                 newValue: newDeptName,
                 effectiveDate,
-                changedBy: actorUserId,
+                changedBy: null,
               },
             });
           } catch (err) {
@@ -1268,7 +1264,7 @@ export const employeesRouter = createTRPCRouter({
                 previousValue: String(existingEmployee.status),
                 newValue: String(data.status),
                 effectiveDate,
-                changedBy: actorUserId,
+                changedBy: null,
               },
             });
           } catch (err) {
@@ -1305,7 +1301,7 @@ export const employeesRouter = createTRPCRouter({
             previousValue: existing.status,
             newValue: EmployeeStatus.INACTIVE,
             effectiveDate: new Date(),
-            changedBy: ctx.session?.user?.id ?? ctx.user.id,
+            changedBy: null,
           },
         });
       } catch (e) {
@@ -1368,7 +1364,7 @@ export const employeesRouter = createTRPCRouter({
             notes: input.terminationCategory
               ? `Termination: ${input.terminationCategory}`
               : null,
-            changedBy: ctx.session?.user?.id ?? ctx.user.id,
+            changedBy: null,
           },
         });
       } catch (e) {

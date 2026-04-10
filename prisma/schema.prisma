@@ -238,7 +238,6 @@ model User {
   auditLogs           AuditLog[]
   notifications       Notification[]
   notificationsAsActor Notification[] @relation("NotificationActor")
-  employmentHistoryChanges EmploymentHistory[] @relation("EmploymentHistoryChanger")
 
   @@index([role])
   @@index([status])
@@ -341,7 +340,6 @@ model EmploymentHistory {
   effectiveDate  DateTime
   notes          String?
   changedBy      String?
-  changer        User?     @relation("EmploymentHistoryChanger", fields: [changedBy], references: [id], onDelete: SetNull)
   createdAt      DateTime  @default(now())
 
   @@index([employeeId, effectiveDate])
