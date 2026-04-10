@@ -238,6 +238,7 @@ model User {
   auditLogs           AuditLog[]
   notifications       Notification[]
   notificationsAsActor Notification[] @relation("NotificationActor")
+  employmentHistoryChanges EmploymentHistory[] @relation("EmploymentHistoryChanger")
 
   @@index([role])
   @@index([status])
@@ -320,6 +321,7 @@ model Employee {
   performanceReviews       PerformanceReview[]
   goals                    Goal[]
   employeeOnboardingTasks  EmployeeOnboardingTask[]
+  employmentHistory        EmploymentHistory[]
 
   @@index([userId])
   @@index([departmentId])
@@ -327,6 +329,23 @@ model Employee {
   @@index([status])
   @@index([employmentType])
   @@map("employees")
+}
+
+model EmploymentHistory {
+  id             String    @id @default(cuid())
+  employeeId     String
+  employee       Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  changeType     String
+  previousValue  String?
+  newValue       String
+  effectiveDate  DateTime
+  notes          String?
+  changedBy      String?
+  changer        User?     @relation("EmploymentHistoryChanger", fields: [changedBy], references: [id], onDelete: SetNull)
+  createdAt      DateTime  @default(now())
+
+  @@index([employeeId, effectiveDate])
+  @@map("employment_history")
 }
 
 model Job {

@@ -26,6 +26,7 @@ import { sendTriggerEmail } from "@/lib/email/send-transactional";
 import { createNotification } from "@/lib/create-notification";
 import { NOTIFICATION_TYPES } from "@/lib/notification-types";
 import { activeAdminUserIds } from "@/lib/notify-recipients";
+import { employmentTypeLabel } from "@/lib/employee-format";
 
 const listInputSchema = z.object({
   search: z.string().optional(),
@@ -327,6 +328,128 @@ function jsonEqual(a: unknown, b: unknown): boolean {
   return JSON.stringify(a) === JSON.stringify(b);
 }
 
+function formatSalaryForHistory(v: unknown): string {
+  if (v == null || v === "") return "—";
+  const n = Number(v);
+  if (Number.isNaN(n)) return String(v);
+  return `€${n.toLocaleString()}`;
+}
+
+type AuditChangeRow = { field: string; oldValue: unknown; newValue: unknown };
+
+async function recordEmploymentHistoryFromChanges(params: {
+  employeeId: string;
+  changes: AuditChangeRow[];
+  existingDepartmentName: string;
+  newDepartmentDisplayName: string | null;
+  actorUserId: string | null;
+}) {
+  const {
+    employeeId,
+    changes,
+    existingDepartmentName,
+    newDepartmentDisplayName,
+    actorUserId,
+  } = params;
+
+  const effectiveDate = new Date();
+  const handled = new Set<string>();
+  const rows: Prisma.EmploymentHistoryCreateManyInput[] = [];
+
+  const jobCh = changes.find((c) => c.field === "jobTitle");
+  const salCh = changes.find((c) => c.field === "salary");
+  if (jobCh && salCh) {
+    const oldS =
+      salCh.oldValue == null ? null : Number(salCh.oldValue);
+    const newS =
+      salCh.newValue == null ? null : Number(salCh.newValue);
+    if (
+      oldS != null &&
+      newS != null &&
+      !Number.isNaN(oldS) &&
+      !Number.isNaN(newS) &&
+      newS > oldS
+    ) {
+      rows.push({
+        employeeId,
+        changeType: "promotion",
+        previousValue:
+          jobCh.oldValue != null ? String(jobCh.oldValue) : null,
+        newValue: String(jobCh.newValue),
+        effectiveDate,
+        notes: `Salary ${formatSalaryForHistory(oldS)} → ${formatSalaryForHistory(newS)}`,
+        changedBy: actorUserId,
+      });
+      handled.add("jobTitle");
+      handled.add("salary");
+    }
+  }
+
+  for (const c of changes) {
+    if (handled.has(c.field)) continue;
+    switch (c.field) {
+      case "jobTitle":
+        rows.push({
+          employeeId,
+          changeType: "role_change",
+          previousValue: c.oldValue != null ? String(c.oldValue) : null,
+          newValue: String(c.newValue),
+          effectiveDate,
+          changedBy: actorUserId,
+        });
+        break;
+      case "salary":
+        rows.push({
+          employeeId,
+          changeType: "salary_change",
+          previousValue: formatSalaryForHistory(c.oldValue),
+          newValue: formatSalaryForHistory(c.newValue),
+          effectiveDate,
+          changedBy: actorUserId,
+        });
+        break;
+      case "departmentId":
+        rows.push({
+          employeeId,
+          changeType: "department_change",
+          previousValue: existingDepartmentName,
+          newValue: newDepartmentDisplayName ?? String(c.newValue),
+          effectiveDate,
+          changedBy: actorUserId,
+        });
+        break;
+      case "status":
+        rows.push({
+          employeeId,
+          changeType: "status_change",
+          previousValue:
+            c.oldValue != null ? String(c.oldValue) : null,
+          newValue: String(c.newValue),
+          effectiveDate,
+          changedBy: actorUserId,
+        });
+        break;
+      case "employmentType":
+        rows.push({
+          employeeId,
+          changeType: "role_change",
+          previousValue: employmentTypeLabel(c.oldValue as EmploymentType),
+          newValue: employmentTypeLabel(c.newValue as EmploymentType),
+          effectiveDate,
+          notes: "Employment type",
+          changedBy: actorUserId,
+        });
+        break;
+      default:
+        break;
+    }
+  }
+
+  if (rows.length > 0) {
+    await prisma.employmentHistory.createMany({ data: rows });
+  }
+}
+
 export const employeesRouter = createTRPCRouter({
   onboardingWorkflows: managerProcedure.query(() =>
     prisma.onboardingWorkflow.findMany({
@@ -547,6 +670,41 @@ export const employeesRouter = createTRPCRouter({
       return shaped;
     }),
 
+  getHistory: managerProcedure
+    .input(z.object({ employeeId: z.string().uuid() }))
+    .query(async ({ ctx, input }) => {
+      const e = await prisma.employee.findUnique({
+        where: { id: input.employeeId },
+        select: { id: true, managerId: true },
+      });
+      if (!e) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Employee not found",
+        });
+      }
+      if (ctx.user.role === "manager") {
+        const me = await prisma.employee.findUnique({
+          where: { userId: ctx.user.id },
+          select: { id: true },
+        });
+        if (!me || e.managerId !== me.id) {
+          throw new TRPCError({
+            code: "FORBIDDEN",
+            message: "You can only view your direct reports.",
+          });
+        }
+      }
+
+      return prisma.employmentHistory.findMany({
+        where: { employeeId: input.employeeId },
+        orderBy: [{ effectiveDate: "desc" }, { createdAt: "desc" }],
+        include: {
+          changer: { select: { email: true } },
+        },
+      });
+    }),
+
   create: managerProcedure
     .input(createEmployeeSchema)
     .mutation(async ({ ctx, input }) => {
@@ -738,12 +896,27 @@ export const employeesRouter = createTRPCRouter({
     .mutation(async ({ ctx, input }) => {
       const existing = await prisma.employee.findUnique({
         where: { id: input.id },
+        include: {
+          department: { select: { name: true } },
+        },
       });
       if (!existing) {
         throw new TRPCError({ code: "NOT_FOUND" });
       }
 
       const { data } = input;
+
+      let newDepartmentDisplayName: string | null = null;
+      if (
+        data.departmentId !== undefined &&
+        data.departmentId !== existing.departmentId
+      ) {
+        const nd = await prisma.department.findUnique({
+          where: { id: data.departmentId },
+          select: { name: true },
+        });
+        newDepartmentDisplayName = nd?.name ?? data.departmentId;
+      }
       if (
         data.nationalId !== undefined &&
         ctx.user.role !== "admin"
@@ -1048,6 +1221,28 @@ export const employeesRouter = createTRPCRouter({
         }
       }
 
+      const historyTracked = new Set([
+        "jobTitle",
+        "salary",
+        "departmentId",
+        "status",
+        "employmentType",
+      ]);
+      const historyChanges = changes.filter((c) => historyTracked.has(c.field));
+      if (historyChanges.length > 0) {
+        try {
+          await recordEmploymentHistoryFromChanges({
+            employeeId: input.id,
+            changes: historyChanges,
+            existingDepartmentName: existing.department?.name ?? "—",
+            newDepartmentDisplayName,
+            actorUserId: ctx.session?.user?.id ?? ctx.user.id ?? null,
+          });
+        } catch (e) {
+          console.warn("Employment history skipped:", e);
+        }
+      }
+
       return updated;
     }),
 
@@ -1068,6 +1263,20 @@ export const employeesRouter = createTRPCRouter({
         where: { id: existing.userId },
         data: { status: "INACTIVE" },
       });
+      try {
+        await prisma.employmentHistory.create({
+          data: {
+            employeeId: input.id,
+            changeType: "status_change",
+            previousValue: existing.status,
+            newValue: EmployeeStatus.INACTIVE,
+            effectiveDate: new Date(),
+            changedBy: ctx.session?.user?.id ?? ctx.user.id,
+          },
+        });
+      } catch (e) {
+        console.warn("Employment history skipped:", e);
+      }
       try {
         await ctx.prisma.auditLog.create({
           data: {
@@ -1114,6 +1323,23 @@ export const employeesRouter = createTRPCRouter({
         where: { id: existing.userId },
         data: { status: "INACTIVE" },
       });
+      try {
+        await prisma.employmentHistory.create({
+          data: {
+            employeeId: input.id,
+            changeType: "status_change",
+            previousValue: existing.status,
+            newValue: EmployeeStatus.TERMINATED,
+            effectiveDate: new Date(),
+            notes: input.terminationCategory
+              ? `Termination: ${input.terminationCategory}`
+              : null,
+            changedBy: ctx.session?.user?.id ?? ctx.user.id,
+          },
+        });
+      } catch (e) {
+        console.warn("Employment history skipped:", e);
+      }
       try {
         await ctx.prisma.auditLog.create({
           data: {

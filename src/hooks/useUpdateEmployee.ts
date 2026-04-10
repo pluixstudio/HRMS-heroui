@@ -6,6 +6,7 @@ export function useUpdateEmployee() {
     onSuccess: async (_, v) => {
       await utils.employees.list.invalidate();
       await utils.employees.byId.invalidate({ id: v.id });
+      await utils.employees.getHistory.invalidate({ employeeId: v.id });
     },
   });
 }

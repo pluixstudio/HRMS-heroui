@@ -124,6 +124,30 @@ function parseAuditMetadata(raw: unknown): AuditChange[] {
   return Array.isArray(m.changes) ? m.changes : [];
 }
 
+const EMPLOYMENT_HISTORY_TYPE_LABEL: Record<string, string> = {
+  role_change: "Role change",
+  promotion: "Promotion",
+  salary_change: "Salary change",
+  department_change: "Department change",
+  status_change: "Status change",
+};
+
+function employmentHistoryBadgeClass(changeType: string): string {
+  switch (changeType) {
+    case "promotion":
+      return "border-amber-200 bg-amber-50 text-amber-900";
+    case "salary_change":
+      return "border-emerald-200 bg-emerald-50 text-emerald-900";
+    case "department_change":
+      return "border-violet-200 bg-violet-50 text-violet-900";
+    case "status_change":
+      return "border-rose-200 bg-rose-50 text-rose-900";
+    case "role_change":
+    default:
+      return "border-blue-200 bg-blue-50 text-blue-900";
+  }
+}
+
 function Field({
   label,
   children,
@@ -161,6 +185,11 @@ export function EmployeeProfileClient({ id }: { id: string }) {
     { employeeId: id },
     { enabled: !!id }
   );
+  const { data: employmentHistory, isLoading: employmentHistoryLoading } =
+    trpc.employees.getHistory.useQuery(
+      { employeeId: id },
+      { enabled: !!id }
+    );
   const addDoc = useAddEmployeeDocument();
   const delDoc = useDeleteEmployeeDocument();
   const deactivate = useDeactivateEmployee();
@@ -356,10 +385,16 @@ export function EmployeeProfileClient({ id }: { id: string }) {
             Employment
           </TabsTrigger>
           <TabsTrigger
+            value="employment-history"
+            className="relative rounded-none border-b-2 border-transparent bg-transparent px-4 py-2.5 text-sm font-medium text-gray-600 shadow-none transition-all duration-200 data-[state=active]:border-[#3B82F6] data-[state=active]:bg-transparent data-[state=active]:text-gray-900 data-[state=active]:shadow-none"
+          >
+            Employment history
+          </TabsTrigger>
+          <TabsTrigger
             value="history"
             className="relative rounded-none border-b-2 border-transparent bg-transparent px-4 py-2.5 text-sm font-medium text-gray-600 shadow-none transition-all duration-200 data-[state=active]:border-[#3B82F6] data-[state=active]:bg-transparent data-[state=active]:text-gray-900 data-[state=active]:shadow-none"
           >
-            History
+            Audit log
           </TabsTrigger>
           <TabsTrigger
             value="documents"
@@ -611,6 +646,59 @@ export function EmployeeProfileClient({ id }: { id: string }) {
               {e.noticePeriod ?? "—"}
             </Field>
           </div>
+        </TabsContent>
+
+        <TabsContent value="employment-history" className="space-y-4">
+          {employmentHistoryLoading ? (
+            <p className="text-sm text-muted-foreground">Loading…</p>
+          ) : !employmentHistory?.length ? (
+            <p className="text-sm text-muted-foreground">
+              No employment history recorded yet. Updates to role, salary,
+              department, or status will appear here.
+            </p>
+          ) : (
+            <div className="relative space-y-0 border-l border-border pl-6">
+              {employmentHistory.map((row) => (
+                <div key={row.id} className="relative pb-8 last:pb-0">
+                  <span className="absolute -left-[25px] mt-1.5 h-3 w-3 rounded-full border-2 border-[#1E40AF] bg-white" />
+                  <div className="rounded-lg border border-border bg-white p-4 shadow-sm">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <time className="text-xs text-muted-foreground">
+                        {format(row.effectiveDate, "PPp")}
+                      </time>
+                      <Badge
+                        variant="outline"
+                        className={cn(
+                          "text-xs font-medium",
+                          employmentHistoryBadgeClass(row.changeType)
+                        )}
+                      >
+                        {EMPLOYMENT_HISTORY_TYPE_LABEL[row.changeType] ??
+                          row.changeType}
+                      </Badge>
+                      {row.changer?.email ? (
+                        <span className="text-xs text-muted-foreground">
+                          by {row.changer.email}
+                        </span>
+                      ) : null}
+                    </div>
+                    <p className="mt-2 flex flex-wrap items-center gap-1 text-sm text-gray-900">
+                      <span className="text-muted-foreground">
+                        {row.previousValue ?? "—"}
+                      </span>
+                      <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                      <span className="font-medium">{row.newValue}</span>
+                    </p>
+                    {row.notes ? (
+                      <p className="mt-2 text-xs text-muted-foreground">
+                        {row.notes}
+                      </p>
+                    ) : null}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </TabsContent>
 
         <TabsContent value="history">
