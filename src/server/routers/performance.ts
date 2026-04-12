@@ -20,7 +20,9 @@ import {
   protectedProcedure,
 } from "@/server/trpc";
 import { prisma } from "@/lib/prisma";
+import { createNotification } from "@/lib/create-notification";
 import { averageScore, COMPETENCY_KEYS } from "@/lib/performance-constants";
+import { safeCreateAuditLog } from "@/lib/safe-audit-log";
 
 const scoresSchema = z.record(z.string(), z.number().min(1).max(5));
 
@@ -136,14 +138,12 @@ async function notifyHrProbationReviewSubmitted(
     select: { id: true },
   });
   for (const u of admins) {
-    await prisma.notification.create({
-      data: {
-        userId: u.id,
-        type: "PERFORMANCE",
-        title: "Probation review submitted",
-        body: `${employeeName}: manager submitted a probation review. Employee response may be pending.`,
-        linkUrl: `/performance/probation/${reviewId}`,
-      },
+    await createNotification({
+      userId: u.id,
+      type: "PERFORMANCE",
+      title: "Probation review submitted",
+      message: `${employeeName}: manager submitted a probation review. Employee response may be pending.`,
+      linkUrl: `/performance/probation/${reviewId}`,
     });
   }
 }
@@ -237,14 +237,12 @@ async function launchAppraisalCycleInternal(cycleId: string, actorUserId: string
     },
   });
 
-  await prisma.auditLog.create({
-    data: {
-      userId: actorUserId,
-      action: AuditAction.SEND,
-      entityType: "AppraisalCycle",
-      entityId: cycleId,
-      metadata: { participants: employees.length },
-    },
+  await safeCreateAuditLog({
+    userId: actorUserId,
+    action: AuditAction.SEND,
+    entityType: "AppraisalCycle",
+    entityId: cycleId,
+    metadata: { participants: employees.length },
   });
 
   return { participants: employees.length };
@@ -419,14 +417,12 @@ export const performanceRouter = createTRPCRouter({
         created += 1;
       }
     }
-    await prisma.auditLog.create({
-      data: {
-        userId: ctx.user.id,
-        action: AuditAction.OTHER,
-        entityType: "PerformanceReview",
-        entityId: "bulk-sync",
-        metadata: { created },
-      },
+    await safeCreateAuditLog({
+      userId: ctx.user.id,
+      action: AuditAction.OTHER,
+      entityType: "PerformanceReview",
+      entityId: "bulk-sync",
+      metadata: { created },
     });
     return { created };
   }),
@@ -495,14 +491,12 @@ export const performanceRouter = createTRPCRouter({
         },
       });
 
-      await prisma.auditLog.create({
-        data: {
-          userId: ctx.user.id,
-          action: AuditAction.CREATE,
-          entityType: "PerformanceReview",
-          entityId: row.id,
-          metadata: { type: row.type },
-        },
+      await safeCreateAuditLog({
+        userId: ctx.user.id,
+        action: AuditAction.CREATE,
+        entityType: "PerformanceReview",
+        entityId: row.id,
+        metadata: { type: row.type },
       });
 
       return row;
@@ -592,14 +586,12 @@ export const performanceRouter = createTRPCRouter({
         },
       });
 
-      await prisma.auditLog.create({
-        data: {
-          userId: ctx.user.id,
-          action: AuditAction.CREATE,
-          entityType: "PerformanceReview",
-          entityId: row.id,
-          metadata: { type: row.type, scope: "manager" },
-        },
+      await safeCreateAuditLog({
+        userId: ctx.user.id,
+        action: AuditAction.CREATE,
+        entityType: "PerformanceReview",
+        entityId: row.id,
+        metadata: { type: row.type, scope: "manager" },
       });
 
       return row;
@@ -642,14 +634,12 @@ export const performanceRouter = createTRPCRouter({
         },
       });
 
-      await prisma.auditLog.create({
-        data: {
-          userId: ctx.user.id,
-          action: AuditAction.APPROVE,
-          entityType: "PerformanceReview",
-          entityId: input.id,
-          metadata: { markComplete: true },
-        },
+      await safeCreateAuditLog({
+        userId: ctx.user.id,
+        action: AuditAction.APPROVE,
+        entityType: "PerformanceReview",
+        entityId: input.id,
+        metadata: { markComplete: true },
       });
 
       return { ok: true as const };
@@ -812,14 +802,12 @@ export const performanceRouter = createTRPCRouter({
         },
       });
 
-      await prisma.auditLog.create({
-        data: {
-          userId: ctx.user.id,
-          action: input.submit ? AuditAction.APPROVE : AuditAction.UPDATE,
-          entityType: "PerformanceReview",
-          entityId: input.id,
-          metadata: { submit: input.submit },
-        },
+      await safeCreateAuditLog({
+        userId: ctx.user.id,
+        action: input.submit ? AuditAction.APPROVE : AuditAction.UPDATE,
+        entityType: "PerformanceReview",
+        entityId: input.id,
+        metadata: { submit: input.submit },
       });
 
       if (
@@ -967,14 +955,12 @@ export const performanceRouter = createTRPCRouter({
         },
       });
 
-      await prisma.auditLog.create({
-        data: {
-          userId: ctx.user.id,
-          action: AuditAction.UPDATE,
-          entityType: "PerformanceReview",
-          entityId: input.id,
-          metadata: { employeeSubmit: input.submit },
-        },
+      await safeCreateAuditLog({
+        userId: ctx.user.id,
+        action: AuditAction.UPDATE,
+        entityType: "PerformanceReview",
+        entityId: input.id,
+        metadata: { employeeSubmit: input.submit },
       });
 
       return updated;
@@ -1081,14 +1067,12 @@ export const performanceRouter = createTRPCRouter({
           status: AppraisalCycleStatus.DRAFT,
         },
       });
-      await prisma.auditLog.create({
-        data: {
-          userId: ctx.user.id,
-          action: AuditAction.CREATE,
-          entityType: "AppraisalCycle",
-          entityId: row.id,
-          metadata: {},
-        },
+      await safeCreateAuditLog({
+        userId: ctx.user.id,
+        action: AuditAction.CREATE,
+        entityType: "AppraisalCycle",
+        entityId: row.id,
+        metadata: {},
       });
       if (input.launchImmediately) {
         await launchAppraisalCycleInternal(row.id, ctx.user.id);
@@ -1182,14 +1166,12 @@ export const performanceRouter = createTRPCRouter({
         where: { id: input.id },
         data: { status: AppraisalCycleStatus.CLOSED },
       });
-      await prisma.auditLog.create({
-        data: {
-          userId: ctx.user.id,
-          action: AuditAction.UPDATE,
-          entityType: "AppraisalCycle",
-          entityId: input.id,
-          metadata: { closed: true },
-        },
+      await safeCreateAuditLog({
+        userId: ctx.user.id,
+        action: AuditAction.UPDATE,
+        entityType: "AppraisalCycle",
+        entityId: input.id,
+        metadata: { closed: true },
       });
       return { ok: true as const };
     }),
@@ -1210,14 +1192,12 @@ export const performanceRouter = createTRPCRouter({
         where: { appraisalCycleId: input.id },
       });
       await prisma.appraisalCycle.delete({ where: { id: input.id } });
-      await prisma.auditLog.create({
-        data: {
-          userId: ctx.user.id,
-          action: AuditAction.DELETE,
-          entityType: "AppraisalCycle",
-          entityId: input.id,
-          metadata: {},
-        },
+      await safeCreateAuditLog({
+        userId: ctx.user.id,
+        action: AuditAction.DELETE,
+        entityType: "AppraisalCycle",
+        entityId: input.id,
+        metadata: {},
       });
       return { ok: true as const };
     }),
@@ -1247,25 +1227,23 @@ export const performanceRouter = createTRPCRouter({
       let n = 0;
       for (const r of c.reviews) {
         const uid = r.employee.userId;
-        await prisma.notification.create({
-          data: {
+        if (uid) {
+          await createNotification({
             userId: uid,
             type: "PERFORMANCE",
             title: "Appraisal reminder",
-            body: `Please complete your tasks for appraisal cycle "${c.name}".`,
+            message: `Please complete your tasks for appraisal cycle "${c.name}".`,
             linkUrl: "/me/performance",
-          },
-        });
-        n += 1;
+          });
+          n += 1;
+        }
       }
-      await prisma.auditLog.create({
-        data: {
-          userId: ctx.user.id,
-          action: AuditAction.SEND,
-          entityType: "AppraisalCycle",
-          entityId: input.id,
-          metadata: { reminders: n },
-        },
+      await safeCreateAuditLog({
+        userId: ctx.user.id,
+        action: AuditAction.SEND,
+        entityType: "AppraisalCycle",
+        entityId: input.id,
+        metadata: { reminders: n },
       });
       return { reminded: n };
     }),
@@ -1407,14 +1385,12 @@ export const performanceRouter = createTRPCRouter({
         },
       });
 
-      await prisma.auditLog.create({
-        data: {
-          userId: ctx.user.id,
-          action: AuditAction.CREATE,
-          entityType: "Goal",
-          entityId: row.id,
-          metadata: {},
-        },
+      await safeCreateAuditLog({
+        userId: ctx.user.id,
+        action: AuditAction.CREATE,
+        entityType: "Goal",
+        entityId: row.id,
+        metadata: {},
       });
 
       return row;
@@ -1490,14 +1466,12 @@ export const performanceRouter = createTRPCRouter({
         throw new TRPCError({ code: "FORBIDDEN" });
       }
       await prisma.goal.delete({ where: { id: input.id } });
-      await prisma.auditLog.create({
-        data: {
-          userId: ctx.user.id,
-          action: AuditAction.DELETE,
-          entityType: "Goal",
-          entityId: input.id,
-          metadata: {},
-        },
+      await safeCreateAuditLog({
+        userId: ctx.user.id,
+        action: AuditAction.DELETE,
+        entityType: "Goal",
+        entityId: input.id,
+        metadata: {},
       });
       return { ok: true as const };
     }),

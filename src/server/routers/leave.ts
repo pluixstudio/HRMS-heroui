@@ -21,6 +21,10 @@ import {
 import { format, isSaturday, isSunday } from "date-fns";
 import { createNotification } from "@/lib/create-notification";
 import { NOTIFICATION_TYPES } from "@/lib/notification-types";
+import {
+  safeCreateAuditLog,
+  safeCreateAuditLogInTransaction,
+} from "@/lib/safe-audit-log";
 
 async function requireEmployee(userId: string) {
   const emp = await prisma.employee.findUnique({
@@ -221,14 +225,12 @@ export const leaveRouter = createTRPCRouter({
           visibleToEmployee: input.visibleToEmployee,
         },
       });
-      await prisma.auditLog.create({
-        data: {
-          userId: ctx.user.id,
-          action: AuditAction.CREATE,
-          entityType: "LeaveType",
-          entityId: row.id,
-          metadata: { name: row.name },
-        },
+      await safeCreateAuditLog({
+        userId: ctx.user.id,
+        action: AuditAction.CREATE,
+        entityType: "LeaveType",
+        entityId: row.id,
+        metadata: { name: row.name },
       });
       return row;
     }),
@@ -259,14 +261,12 @@ export const leaveRouter = createTRPCRouter({
         where: { id },
         data,
       });
-      await prisma.auditLog.create({
-        data: {
-          userId: ctx.user.id,
-          action: AuditAction.UPDATE,
-          entityType: "LeaveType",
-          entityId: row.id,
-          metadata: {},
-        },
+      await safeCreateAuditLog({
+        userId: ctx.user.id,
+        action: AuditAction.UPDATE,
+        entityType: "LeaveType",
+        entityId: row.id,
+        metadata: {},
       });
       return row;
     }),
@@ -292,14 +292,12 @@ export const leaveRouter = createTRPCRouter({
         });
       }
       await prisma.leaveType.delete({ where: { id: input.id } });
-      await prisma.auditLog.create({
-        data: {
-          userId: ctx.user.id,
-          action: AuditAction.DELETE,
-          entityType: "LeaveType",
-          entityId: input.id,
-          metadata: {},
-        },
+      await safeCreateAuditLog({
+        userId: ctx.user.id,
+        action: AuditAction.DELETE,
+        entityType: "LeaveType",
+        entityId: input.id,
+        metadata: {},
       });
       return { ok: true as const };
     }),
@@ -485,14 +483,12 @@ export const leaveRouter = createTRPCRouter({
         },
         include: { leaveType: { select: { name: true } } },
       });
-      await prisma.auditLog.create({
-        data: {
-          userId: ctx.user.id,
-          action: AuditAction.APPROVE,
-          entityType: "LeaveRequest",
-          entityId: input.id,
-          metadata: {},
-        },
+      await safeCreateAuditLog({
+        userId: ctx.user.id,
+        action: AuditAction.APPROVE,
+        entityType: "LeaveRequest",
+        entityId: input.id,
+        metadata: {},
       });
       await notifyLeaveEmployee(row.employeeId, {
         type: NOTIFICATION_TYPES.LEAVE_APPROVED,
@@ -534,14 +530,12 @@ export const leaveRouter = createTRPCRouter({
         },
         include: { leaveType: { select: { name: true } } },
       });
-      await prisma.auditLog.create({
-        data: {
-          userId: ctx.user.id,
-          action: AuditAction.REJECT,
-          entityType: "LeaveRequest",
-          entityId: input.id,
-          metadata: {},
-        },
+      await safeCreateAuditLog({
+        userId: ctx.user.id,
+        action: AuditAction.REJECT,
+        entityType: "LeaveRequest",
+        entityId: input.id,
+        metadata: {},
       });
       await notifyLeaveEmployee(row.employeeId, {
         type: NOTIFICATION_TYPES.LEAVE_REJECTED,
@@ -590,14 +584,12 @@ export const leaveRouter = createTRPCRouter({
           },
         });
         for (const id of ids) {
-          await tx.auditLog.create({
-            data: {
-              userId: ctx.user.id,
-              action: AuditAction.APPROVE,
-              entityType: "LeaveRequest",
-              entityId: id,
-              metadata: { bulk: true },
-            },
+          await safeCreateAuditLogInTransaction(tx, {
+            userId: ctx.user.id,
+            action: AuditAction.APPROVE,
+            entityType: "LeaveRequest",
+            entityId: id,
+            metadata: { bulk: true },
           });
         }
       });
@@ -651,14 +643,12 @@ export const leaveRouter = createTRPCRouter({
           },
         });
         for (const id of ids) {
-          await tx.auditLog.create({
-            data: {
-              userId: ctx.user.id,
-              action: AuditAction.REJECT,
-              entityType: "LeaveRequest",
-              entityId: id,
-              metadata: { bulk: true },
-            },
+          await safeCreateAuditLogInTransaction(tx, {
+            userId: ctx.user.id,
+            action: AuditAction.REJECT,
+            entityType: "LeaveRequest",
+            entityId: id,
+            metadata: { bulk: true },
           });
         }
       });
@@ -921,14 +911,12 @@ export const leaveRouter = createTRPCRouter({
         },
       });
 
-      await prisma.auditLog.create({
-        data: {
-          userId: ctx.user.id,
-          action: AuditAction.CREATE,
-          entityType: "LeaveRequest",
-          entityId: row.id,
-          metadata: {},
-        },
+      await safeCreateAuditLog({
+        userId: ctx.user.id,
+        action: AuditAction.CREATE,
+        entityType: "LeaveRequest",
+        entityId: row.id,
+        metadata: {},
       });
 
       if (row.status === LeaveRequestStatus.PENDING && leaveType.requiresApproval) {
@@ -990,14 +978,12 @@ export const leaveRouter = createTRPCRouter({
         where: { id: input.id },
         data: { status: LeaveRequestStatus.CANCELLED },
       });
-      await prisma.auditLog.create({
-        data: {
-          userId: ctx.user.id,
-          action: AuditAction.UPDATE,
-          entityType: "LeaveRequest",
-          entityId: input.id,
-          metadata: { status: "CANCELLED" },
-        },
+      await safeCreateAuditLog({
+        userId: ctx.user.id,
+        action: AuditAction.UPDATE,
+        entityType: "LeaveRequest",
+        entityId: input.id,
+        metadata: { status: "CANCELLED" },
       });
 
       if (row.employee.managerId) {
@@ -1180,14 +1166,12 @@ export const leaveRouter = createTRPCRouter({
         },
       });
 
-      await prisma.auditLog.create({
-        data: {
-          userId: ctx.user.id,
-          action: AuditAction.UPDATE,
-          entityType: "AttendanceRecord",
-          entityId: row.id,
-          metadata: {},
-        },
+      await safeCreateAuditLog({
+        userId: ctx.user.id,
+        action: AuditAction.UPDATE,
+        entityType: "AttendanceRecord",
+        entityId: row.id,
+        metadata: {},
       });
 
       return row;
@@ -1250,14 +1234,12 @@ export const leaveRouter = createTRPCRouter({
         },
         include: { leaveType: { select: { name: true } } },
       });
-      await prisma.auditLog.create({
-        data: {
-          userId: ctx.user.id,
-          action: AuditAction.APPROVE,
-          entityType: "LeaveRequest",
-          entityId: input.id,
-          metadata: { scope: "team" },
-        },
+      await safeCreateAuditLog({
+        userId: ctx.user.id,
+        action: AuditAction.APPROVE,
+        entityType: "LeaveRequest",
+        entityId: input.id,
+        metadata: { scope: "team" },
       });
       await notifyLeaveEmployee(row.employeeId, {
         type: NOTIFICATION_TYPES.LEAVE_APPROVED,
@@ -1304,14 +1286,12 @@ export const leaveRouter = createTRPCRouter({
         },
         include: { leaveType: { select: { name: true } } },
       });
-      await prisma.auditLog.create({
-        data: {
-          userId: ctx.user.id,
-          action: AuditAction.REJECT,
-          entityType: "LeaveRequest",
-          entityId: input.id,
-          metadata: { scope: "team" },
-        },
+      await safeCreateAuditLog({
+        userId: ctx.user.id,
+        action: AuditAction.REJECT,
+        entityType: "LeaveRequest",
+        entityId: input.id,
+        metadata: { scope: "team" },
       });
       await notifyLeaveEmployee(row.employeeId, {
         type: NOTIFICATION_TYPES.LEAVE_REJECTED,
@@ -1360,14 +1340,12 @@ export const leaveRouter = createTRPCRouter({
           },
         });
         for (const id of ids) {
-          await tx.auditLog.create({
-            data: {
-              userId: ctx.user.id,
-              action: AuditAction.APPROVE,
-              entityType: "LeaveRequest",
-              entityId: id,
-              metadata: { bulk: true, scope: "team" },
-            },
+          await safeCreateAuditLogInTransaction(tx, {
+            userId: ctx.user.id,
+            action: AuditAction.APPROVE,
+            entityType: "LeaveRequest",
+            entityId: id,
+            metadata: { bulk: true, scope: "team" },
           });
         }
       });

@@ -15,19 +15,9 @@ import { prisma } from "@/lib/prisma";
 import { createNotification } from "@/lib/create-notification";
 import { NOTIFICATION_TYPES } from "@/lib/notification-types";
 import { activeAdminUserIds } from "@/lib/notify-recipients";
+import { safeCreateAuditLog } from "@/lib/safe-audit-log";
 
 const recruitmentProcedure = managerProcedure;
-
-/** Best-effort audit row; never fails the caller (e.g. missing user FK / P2003). */
-async function safeCreateAuditLog(
-  data: Prisma.AuditLogUncheckedCreateInput
-): Promise<void> {
-  try {
-    await prisma.auditLog.create({ data });
-  } catch (e) {
-    console.warn("Audit log skipped:", e);
-  }
-}
 
 function parseTags(raw: unknown): string[] {
   if (!Array.isArray(raw)) return [];

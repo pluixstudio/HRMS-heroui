@@ -78,32 +78,43 @@ export type CreateNotificationInput = {
   metadata?: Record<string, unknown> | null;
 };
 
-/** Inserts a notification row and pushes it to the user SSE channel. */
-export async function createNotification(input: CreateNotificationInput) {
-  const row = await prisma.notification.create({
-    data: {
-      userId: input.userId,
-      type: input.type,
-      title: input.title,
-      body: input.message,
-      linkUrl: input.linkUrl ?? null,
-      entityType: input.entityType ?? null,
-      entityId: input.entityId ?? null,
-      actorUserId: input.actorId ?? null,
-      metadata:
-        input.metadata === undefined || input.metadata === null
-          ? undefined
-          : (input.metadata as Prisma.InputJsonValue),
-    },
-    include: notificationActorInclude,
-  });
+/** Inserts a notification row and pushes it to the user SSE channel. Never throws. */
+export async function createNotification(
+  input: CreateNotificationInput
+): Promise<NotificationRowWithActor | null> {
+  try {
+    const row = await prisma.notification.create({
+      data: {
+        userId: input.userId,
+        type: input.type,
+        title: input.title,
+        body: input.message,
+        linkUrl: input.linkUrl ?? null,
+        entityType: input.entityType ?? null,
+        entityId: input.entityId ?? null,
+        actorUserId: input.actorId ?? null,
+        metadata:
+          input.metadata === undefined || input.metadata === null
+            ? undefined
+            : (input.metadata as Prisma.InputJsonValue),
+      },
+      include: notificationActorInclude,
+    });
 
-  notificationBus.publish(input.userId, {
-    type: "notification",
-    notification: toNotificationPayload(row),
-  });
+    try {
+      notificationBus.publish(input.userId, {
+        type: "notification",
+        notification: toNotificationPayload(row),
+      });
+    } catch (e) {
+      console.warn("Notification SSE publish skipped:", e);
+    }
 
-  return row;
+    return row;
+  } catch (e) {
+    console.warn("Notification skipped:", e);
+    return null;
+  }
 }
 
 /** @deprecated Use createNotification({ message }) instead. */

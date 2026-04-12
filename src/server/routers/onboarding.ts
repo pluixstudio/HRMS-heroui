@@ -15,7 +15,9 @@ import {
   employeeProcedure,
 } from "@/server/trpc";
 import { prisma } from "@/lib/prisma";
+import { createNotification } from "@/lib/create-notification";
 import { materializeEmployeeOnboardingTasks } from "@/lib/onboarding-materialize";
+import { safeCreateAuditLog } from "@/lib/safe-audit-log";
 import { sendTriggerEmail } from "@/lib/email/send-transactional";
 
 const metaSchema = z.record(z.string(), z.unknown()).optional().nullable();
@@ -692,16 +694,14 @@ const onboardingEmployeeRouter = createTRPCRouter({
         );
       });
 
-      await prisma.auditLog.create({
-        data: {
-          userId: ctx.user.id,
-          action: AuditAction.UPDATE,
-          entityType: "Employee",
-          entityId: input.employeeId,
-          metadata: {
-            onboardingWorkflowAssigned: input.workflowId,
-          } as Prisma.InputJsonValue,
-        },
+      await safeCreateAuditLog({
+        userId: ctx.user.id,
+        action: AuditAction.UPDATE,
+        entityType: "Employee",
+        entityId: input.employeeId,
+        metadata: {
+          onboardingWorkflowAssigned: input.workflowId,
+        } as Prisma.InputJsonValue,
       });
 
       return { ok: true as const };
@@ -742,14 +742,12 @@ const onboardingEmployeeRouter = createTRPCRouter({
         });
       }
       const base = appBaseUrl();
-      await prisma.notification.create({
-        data: {
-          userId: e.userId,
-          type: "ONBOARDING",
-          title: "Onboarding reminder",
-          body: "Please complete your remaining onboarding tasks.",
-          linkUrl: "/onboarding",
-        },
+      await createNotification({
+        userId: e.userId,
+        type: "ONBOARDING",
+        title: "Onboarding reminder",
+        message: "Please complete your remaining onboarding tasks.",
+        linkUrl: "/onboarding",
       });
       await sendTriggerEmail({
         trigger: "onboarding_task_overdue",
@@ -788,14 +786,12 @@ const onboardingEmployeeRouter = createTRPCRouter({
       }
       const base = appBaseUrl();
       if (t.employee.userId) {
-        await prisma.notification.create({
-          data: {
-            userId: t.employee.userId,
-            type: "ONBOARDING",
-            title: "Task reminder",
-            body: `Please complete: ${t.taskName}`,
-            linkUrl: "/onboarding",
-          },
+        await createNotification({
+          userId: t.employee.userId,
+          type: "ONBOARDING",
+          title: "Task reminder",
+          message: `Please complete: ${t.taskName}`,
+          linkUrl: "/onboarding",
         });
       }
       await sendTriggerEmail({
