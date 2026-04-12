@@ -53,19 +53,54 @@ import {
 } from "@/components/ui/table";
 import { FileUpload, FileUploadButton } from "@/components/ui/file-upload";
 import { EmptyState } from "@/components/ui/empty-state";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { toast } from "sonner";
 import type { PayFrequency } from "@prisma/client";
 import { trpc } from "@/lib/trpc/react";
 import { GoalList } from "@/components/goals/GoalList";
 
-const DOC_TABS = [
+const LOCKER_DOC_TABS = [
   { id: "all", label: "All" },
-  { id: "Contracts", label: "Contracts" },
-  { id: "ID & Visas", label: "ID & Visas" },
-  { id: "Policies", label: "Policies" },
-  { id: "Payroll", label: "Payroll" },
-  { id: "Other", label: "Other" },
+  { id: "contract", label: "Contract" },
+  { id: "id", label: "ID" },
+  { id: "certification", label: "Certification" },
+  { id: "policy", label: "Policy" },
+  { id: "payroll", label: "Payroll" },
+  { id: "sick_cert", label: "Sick cert" },
+  { id: "cv", label: "CV" },
+  { id: "other", label: "Other" },
 ] as const;
+
+const LOCKER_CATEGORY_LABEL: Record<string, string> = {
+  contract: "Contract",
+  id: "ID",
+  certification: "Certification",
+  policy: "Policy",
+  payroll: "Payroll",
+  sick_cert: "Sick cert",
+  cv: "CV",
+  other: "Other",
+};
+
+type LockerCategory = (typeof LOCKER_DOC_TABS)[number]["id"];
+const LOCKER_UPLOAD_CATEGORIES = LOCKER_DOC_TABS.filter(
+  (t) => t.id !== "all"
+) as { id: Exclude<LockerCategory, "all">; label: string }[];
 
 function payFrequencyLabel(p: PayFrequency): string {
   switch (p) {
@@ -190,6 +225,11 @@ export function EmployeeProfileClient({ id }: { id: string }) {
       { employeeId: id },
       { enabled: !!id }
     );
+  const { data: lockerDocs, isLoading: lockerDocsLoading } =
+    trpc.employeeDocuments.list.useQuery(
+      { employeeId: id },
+      { enabled: !!id }
+    );
   const addDoc = useAddEmployeeDocument();
   const delDoc = useDeleteEmployeeDocument();
   const deactivate = useDeactivateEmployee();
@@ -199,23 +239,27 @@ export function EmployeeProfileClient({ id }: { id: string }) {
   const [revealPps, setRevealPps] = React.useState(false);
   const [revealBank, setRevealBank] = React.useState(false);
   const [docTab, setDocTab] = React.useState<string>("all");
+  const [uploadOpen, setUploadOpen] = React.useState(false);
+  const [uploadName, setUploadName] = React.useState("");
+  const [uploadCategory, setUploadCategory] =
+    React.useState<Exclude<LockerCategory, "all">>("other");
   const [uploadFile, setUploadFile] = React.useState<File | null>(null);
 
-  const filteredDocs = React.useMemo(() => {
-    if (!e?.generatedDocuments) return [];
-    if (docTab === "all") return e.generatedDocuments;
-    return e.generatedDocuments.filter((d) => {
-      if (docTab === "Contracts")
-        return /contract/i.test(d.category) || d.category === "Contracts";
-      if (docTab === "ID & Visas")
-        return /id|visa/i.test(d.category) || d.category === "ID & Visas";
-      if (docTab === "Policies")
-        return /policy/i.test(d.category) || d.category === "Policies";
-      if (docTab === "Payroll")
-        return /payroll/i.test(d.category) || d.category === "Payroll";
-      return d.category === docTab || d.category === "Other";
-    });
-  }, [e?.generatedDocuments, docTab]);
+  const canUploadLocker =
+    session?.user?.role === "admin" || session?.user?.role === "manager";
+
+  const filteredLockerDocs = React.useMemo(() => {
+    if (!lockerDocs?.length) return [];
+    if (docTab === "all") return lockerDocs;
+    return lockerDocs.filter((d) => d.category === docTab);
+  }, [lockerDocs, docTab]);
+
+  React.useEffect(() => {
+    if (!uploadOpen) return;
+    setUploadName("");
+    setUploadCategory("other");
+    setUploadFile(null);
+  }, [uploadOpen]);
 
   if (isLoading) {
     return (
@@ -745,14 +789,113 @@ export function EmployeeProfileClient({ id }: { id: string }) {
         </TabsContent>
 
         <TabsContent value="documents" className="space-y-6">
-          <FileUpload
-            id="emp-doc-upload"
-            label="Upload document"
-            value={uploadFile}
-            onFileChange={setUploadFile}
-          />
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-muted-foreground">
+              Stored files for this employee (file locker). Downloads are served
+              securely from the app.
+            </p>
+            {canUploadLocker ? (
+              <Dialog open={uploadOpen} onOpenChange={setUploadOpen}>
+                <Button type="button" onClick={() => setUploadOpen(true)}>
+                  Upload document
+                </Button>
+                <DialogContent className="sm:max-w-md">
+                  <DialogHeader>
+                    <DialogTitle>Upload document</DialogTitle>
+                  </DialogHeader>
+                  <div className="grid gap-4 py-2">
+                    <div className="space-y-2">
+                      <Label htmlFor="locker-doc-name">Document name</Label>
+                      <Input
+                        id="locker-doc-name"
+                        value={uploadName}
+                        onChange={(ev) => setUploadName(ev.target.value)}
+                        placeholder="e.g. Signed contract 2026"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Category</Label>
+                      <Select
+                        value={uploadCategory}
+                        onValueChange={(v) =>
+                          setUploadCategory(v as Exclude<LockerCategory, "all">)
+                        }
+                      >
+                        <SelectTrigger aria-label="Document category">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {LOCKER_UPLOAD_CATEGORIES.map((c) => (
+                            <SelectItem key={c.id} value={c.id}>
+                              {c.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <FileUpload
+                      id="locker-doc-file"
+                      label="File"
+                      value={uploadFile}
+                      onFileChange={setUploadFile}
+                    />
+                  </div>
+                  <DialogFooter>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setUploadOpen(false)}
+                    >
+                      Cancel
+                    </Button>
+                    <Button
+                      type="button"
+                      disabled={!uploadFile || addDoc.isPending}
+                      onClick={() => {
+                        if (!uploadFile) return;
+                        const reader = new FileReader();
+                        reader.onload = () => {
+                          const fileUrl = reader.result;
+                          if (typeof fileUrl !== "string") {
+                            toast.error("Could not read file");
+                            return;
+                          }
+                          const name =
+                            uploadName.trim() || uploadFile.name || "Document";
+                          addDoc.mutate(
+                            {
+                              employeeId: id,
+                              name,
+                              category: uploadCategory,
+                              fileUrl,
+                              fileSize: uploadFile.size,
+                              mimeType: uploadFile.type || undefined,
+                            },
+                            {
+                              onSuccess: () => {
+                                toast.success("Document uploaded");
+                                setUploadOpen(false);
+                              },
+                              onError: (err) =>
+                                toast.error(err.message ?? "Upload failed"),
+                            }
+                          );
+                        };
+                        reader.onerror = () =>
+                          toast.error("Could not read file");
+                        reader.readAsDataURL(uploadFile);
+                      }}
+                    >
+                      {addDoc.isPending ? "Uploading…" : "Save"}
+                    </Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+            ) : null}
+          </div>
+
           <div className="flex flex-wrap gap-2">
-            {DOC_TABS.map((t) => (
+            {LOCKER_DOC_TABS.map((t) => (
               <Button
                 key={t.id}
                 type="button"
@@ -764,26 +907,31 @@ export function EmployeeProfileClient({ id }: { id: string }) {
               </Button>
             ))}
           </div>
-          <div className="rounded-xl border border-border bg-white">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Name</TableHead>
-                  <TableHead>Category</TableHead>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="w-[100px]" />
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredDocs.length === 0 ? (
+
+          {lockerDocsLoading ? (
+            <div className="h-24 animate-pulse rounded-xl bg-muted" />
+          ) : !lockerDocs?.length ? (
+            <EmptyState
+              title="No documents yet"
+              description="Upload contracts, ID copies, certifications, and other files for this employee."
+            />
+          ) : filteredLockerDocs.length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              No documents in this category.
+            </p>
+          ) : (
+            <div className="rounded-xl border border-border bg-white">
+              <Table>
+                <TableHeader>
                   <TableRow>
-                    <TableCell colSpan={5} className="text-center text-sm text-muted-foreground">
-                      No documents in this category.
-                    </TableCell>
+                    <TableHead>Name</TableHead>
+                    <TableHead>Category</TableHead>
+                    <TableHead>Uploaded</TableHead>
+                    <TableHead className="w-[120px]" />
                   </TableRow>
-                ) : (
-                  filteredDocs.map((d) => (
+                </TableHeader>
+                <TableBody>
+                  {filteredLockerDocs.map((d) => (
                     <TableRow key={d.id}>
                       <TableCell className="font-medium">
                         <div className="flex items-center gap-2">
@@ -792,18 +940,22 @@ export function EmployeeProfileClient({ id }: { id: string }) {
                         </div>
                       </TableCell>
                       <TableCell>
-                        <Badge variant="outline">{d.category}</Badge>
+                        <Badge variant="outline">
+                          {LOCKER_CATEGORY_LABEL[d.category] ?? d.category}
+                        </Badge>
                       </TableCell>
                       <TableCell>
                         {format(d.createdAt, "MMM d, yyyy")}
                       </TableCell>
                       <TableCell>
-                        <Badge variant="secondary">{d.signatureStatus}</Badge>
-                      </TableCell>
-                      <TableCell>
                         <div className="flex gap-1">
                           <Button variant="ghost" size="icon" asChild>
-                            <a href={d.fileUrl} download target="_blank" rel="noreferrer">
+                            <a
+                              href={`/api/employee/document/${d.id}`}
+                              download
+                              target="_blank"
+                              rel="noreferrer"
+                            >
                               <Download className="h-4 w-4" />
                             </a>
                           </Button>
@@ -818,6 +970,10 @@ export function EmployeeProfileClient({ id }: { id: string }) {
                                   {
                                     onSuccess: () =>
                                       toast.success("Document removed"),
+                                    onError: (err) =>
+                                      toast.error(
+                                        err.message ?? "Could not remove"
+                                      ),
                                   }
                                 )
                               }
@@ -828,37 +984,11 @@ export function EmployeeProfileClient({ id }: { id: string }) {
                         </div>
                       </TableCell>
                     </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
-          </div>
-          {uploadFile ? (
-            <Button
-              onClick={() => {
-                const url =
-                  typeof window !== "undefined"
-                    ? URL.createObjectURL(uploadFile)
-                    : "";
-                addDoc.mutate(
-                  {
-                    employeeId: id,
-                    name: uploadFile.name,
-                    category: "Other",
-                    fileUrl: url || "https://example.com/placeholder",
-                  },
-                  {
-                    onSuccess: () => {
-                      toast.success("Document added");
-                      setUploadFile(null);
-                    },
-                  }
-                );
-              }}
-            >
-              Save upload
-            </Button>
-          ) : null}
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          )}
         </TabsContent>
 
         <TabsContent value="leave" className="space-y-8">

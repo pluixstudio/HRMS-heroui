@@ -18,6 +18,7 @@ import { notificationsRouter } from "@/server/routers/notifications";
 import { analyticsRouter } from "@/server/routers/analytics";
 import { employeePortalRouter } from "@/server/routers/employee";
 import { candidatesRouter } from "@/server/routers/candidates";
+import { employeeDocumentsRouter } from "@/server/routers/employee-documents";
 
 export const appRouter = createTRPCRouter({
   health: publicProcedure.query(() => ({ ok: true as const })),
@@ -35,6 +36,7 @@ export const appRouter = createTRPCRouter({
   analytics: analyticsRouter,
   employee: employeePortalRouter,
   candidates: candidatesRouter,
+  employeeDocuments: employeeDocumentsRouter,
 
   whoami: protectedProcedure.query(({ ctx }) => ({
     id: ctx.user.id,

@@ -2,18 +2,22 @@ import { trpc } from "@/lib/trpc/react";
 
 export function useAddEmployeeDocument() {
   const utils = trpc.useUtils();
-  return trpc.employees.addDocument.useMutation({
-    onSuccess: async (_, v) => {
-      await utils.employees.byId.invalidate({ id: v.employeeId });
+  return trpc.employeeDocuments.upload.useMutation({
+    onSuccess: async (_, input) => {
+      await utils.employeeDocuments.list.invalidate({
+        employeeId: input.employeeId,
+      });
     },
   });
 }
 
 export function useDeleteEmployeeDocument() {
   const utils = trpc.useUtils();
-  return trpc.employees.deleteDocument.useMutation({
-    onSuccess: async () => {
-      await utils.employees.byId.invalidate();
+  return trpc.employeeDocuments.delete.useMutation({
+    onSuccess: async (data) => {
+      await utils.employeeDocuments.list.invalidate({
+        employeeId: data.employeeId,
+      });
     },
   });
 }

@@ -317,6 +317,7 @@ model Employee {
   leaveRequests       LeaveRequest[]
   attendanceRecords   AttendanceRecord[]
   generatedDocuments  GeneratedDocument[]
+  employeeDocuments   EmployeeDocument[]
   performanceReviews       PerformanceReview[]
   goals                    Goal[]
   employeeOnboardingTasks  EmployeeOnboardingTask[]
@@ -328,6 +329,25 @@ model Employee {
   @@index([status])
   @@index([employmentType])
   @@map("employees")
+}
+
+model EmployeeDocument {
+  id           String    @id @default(cuid())
+  employeeId   String
+  employee     Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  name         String
+  category     String
+  fileUrl      String    @db.Text
+  fileSize     Int?
+  mimeType     String?
+  uploadedById String?
+  deletedAt    DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([employeeId])
+  @@index([employeeId, deletedAt])
+  @@map("employee_documents")
 }
 
 model EmploymentHistory {
