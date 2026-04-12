@@ -64,15 +64,15 @@ function SelectSearchable({
           aria-label={ariaLabel}
           disabled={disabled}
           className={cn(
-            "h-9 w-full justify-between rounded-lg border-gray-200 font-normal shadow-sm focus-visible:ring-1 focus-visible:ring-blue-500 focus-visible:ring-offset-0",
+            "h-9 w-full justify-between gap-2 rounded-lg border-gray-200 px-3 font-normal shadow-sm focus-visible:ring-1 focus-visible:ring-blue-500 focus-visible:ring-offset-0",
             !value && "text-muted-foreground",
             className
           )}
         >
-          <span className="truncate">
+          <span className="min-w-0 flex-1 truncate text-left">
             {selected ? selected.label : placeholder}
           </span>
-          <ChevronsUpDown className="ml-2 size-4 shrink-0 opacity-50" aria-hidden />
+          <ChevronsUpDown className="size-4 shrink-0 opacity-50" aria-hidden />
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0" align="start">

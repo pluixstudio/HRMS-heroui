@@ -85,7 +85,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     const rightIcon = showIcon && iconPosition === "right";
 
     const inner = (
-      <span className="inline-flex flex-row items-center justify-center gap-2">
+      <span className="contents min-w-0 [&>*]:min-w-0">
         {loading ? (
           <Loader2
             className="size-4 shrink-0 animate-spin motion-reduce:animate-none"
@@ -93,17 +93,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
           />
         ) : null}
         {leftIcon ? <Icon className="shrink-0" aria-hidden /> : null}
-        {children != null && children !== false ? (
-          <span
-            className={cn(
-              "inline-flex min-w-0 flex-row items-center gap-2",
-              loading && "sr-only"
-            )}
-            aria-hidden={loading || undefined}
-          >
-            {children}
-          </span>
-        ) : null}
+        {!loading && children != null && children !== false ? children : null}
         {rightIcon ? <Icon className="shrink-0" aria-hidden /> : null}
       </span>
     );
