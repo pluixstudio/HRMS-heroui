@@ -391,41 +391,48 @@ export function PipelineBoard() {
     );
   }
 
-  async function handleDragEnd(event: DragEndEvent) {
-    const { active, over } = event;
-    if (!over || !jobId || !pipeline) return;
-    const newStage = resolveTargetStage(over.id, pipeline.applications);
-    if (!newStage) return;
-    const applicationId = String(active.id);
-    const app = pipeline.applications.find((a) => a.id === applicationId);
-    if (!app || app.stage === newStage) return;
+  const handleDragEnd = React.useCallback(
+    async (event: DragEndEvent) => {
+      const { active, over } = event;
+      if (!over || !jobId) return;
+      const snap = utils.recruitment.pipelineByJob.getData({ jobId });
+      if (!snap) return;
 
-    if (newStage === "HIRED") {
-      try {
-        await updateStageMut.mutateAsync({ applicationId, stage: "HIRED" });
-        setConversion({
-          applicationId,
-          candidateId: app.candidate.id,
-          firstName: app.candidate.firstName,
-          lastName: app.candidate.lastName,
-          email: app.candidate.email,
-          phone: app.candidate.phone,
-          jobDepartmentId: app.job.departmentId,
-          jobTitle: app.job.title,
-        });
-      } catch {
-        /* onError toast handled by mutation */
-      }
-      return;
-    }
+      const newStage = resolveTargetStage(over.id, snap.applications);
+      if (!newStage) return;
 
-    updateStageMut.mutate(
-      { applicationId, stage: newStage },
-      {
-        onSuccess: () => toast.success("Stage updated"),
+      const applicationId = String(active.id);
+      const app = snap.applications.find((a) => a.id === applicationId);
+      if (!app || app.stage === newStage) return;
+
+      if (newStage === "HIRED") {
+        try {
+          await updateStageMut.mutateAsync({ applicationId, stage: "HIRED" });
+          setConversion({
+            applicationId,
+            candidateId: app.candidate.id,
+            firstName: app.candidate.firstName,
+            lastName: app.candidate.lastName,
+            email: app.candidate.email,
+            phone: app.candidate.phone,
+            jobDepartmentId: app.job.departmentId,
+            jobTitle: app.job.title,
+          });
+        } catch {
+          /* onError toast handled by mutation */
+        }
+        return;
       }
-    );
-  }
+
+      updateStageMut.mutate(
+        { applicationId, stage: newStage },
+        {
+          onSuccess: () => toast.success("Stage updated"),
+        }
+      );
+    },
+    [jobId, utils.recruitment.pipelineByJob, updateStageMut]
+  );
 
   function openConvertToEmployee() {
     if (!conversion) return;

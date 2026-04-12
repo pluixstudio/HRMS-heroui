@@ -18,6 +18,17 @@ import { activeAdminUserIds } from "@/lib/notify-recipients";
 
 const recruitmentProcedure = managerProcedure;
 
+/** Best-effort audit row; never fails the caller (e.g. missing user FK / P2003). */
+async function safeCreateAuditLog(
+  data: Prisma.AuditLogUncheckedCreateInput
+): Promise<void> {
+  try {
+    await prisma.auditLog.create({ data });
+  } catch (e) {
+    console.warn("Audit log skipped:", e);
+  }
+}
+
 function parseTags(raw: unknown): string[] {
   if (!Array.isArray(raw)) return [];
   return raw.filter((x): x is string => typeof x === "string");
@@ -433,25 +444,22 @@ export const recruitmentRouter = createTRPCRouter({
         throw new TRPCError({ code: "NOT_FOUND", message: "Application not found" });
       }
       const prev = app.stage;
-      await prisma.$transaction([
-        prisma.application.update({
-          where: { id: input.applicationId },
-          data: { stage: input.stage },
-        }),
-        prisma.auditLog.create({
-          data: {
-            userId: ctx.user.id,
-            action: AuditAction.UPDATE,
-            entityType: "Application",
-            entityId: input.applicationId,
-            metadata: {
-              field: "stage",
-              from: prev,
-              to: input.stage,
-            },
-          },
-        }),
-      ]);
+      await prisma.application.update({
+        where: { id: input.applicationId },
+        data: { stage: input.stage },
+      });
+
+      await safeCreateAuditLog({
+        userId: ctx.user.id,
+        action: AuditAction.UPDATE,
+        entityType: "Application",
+        entityId: input.applicationId,
+        metadata: {
+          field: "stage",
+          from: prev,
+          to: input.stage,
+        },
+      });
 
       const adminIds = await activeAdminUserIds();
       const targets = new Set<string>([
@@ -490,21 +498,18 @@ export const recruitmentRouter = createTRPCRouter({
         throw new TRPCError({ code: "NOT_FOUND", message: "Application not found" });
       }
       const prev = app.stage;
-      await prisma.$transaction([
-        prisma.application.update({
-          where: { id: input.applicationId },
-          data: { stage: PipelineStage.REJECTED },
-        }),
-        prisma.auditLog.create({
-          data: {
-            userId: ctx.user.id,
-            action: AuditAction.UPDATE,
-            entityType: "Application",
-            entityId: input.applicationId,
-            metadata: { field: "stage", from: prev, to: PipelineStage.REJECTED },
-          },
-        }),
-      ]);
+      await prisma.application.update({
+        where: { id: input.applicationId },
+        data: { stage: PipelineStage.REJECTED },
+      });
+
+      await safeCreateAuditLog({
+        userId: ctx.user.id,
+        action: AuditAction.UPDATE,
+        entityType: "Application",
+        entityId: input.applicationId,
+        metadata: { field: "stage", from: prev, to: PipelineStage.REJECTED },
+      });
 
       const adminIds = await activeAdminUserIds();
       const targets = new Set<string>([
