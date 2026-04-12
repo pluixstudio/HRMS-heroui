@@ -6,7 +6,7 @@ import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] motion-reduce:active:scale-100 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex flex-row items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] motion-reduce:active:scale-100 [&_svg]:pointer-events-none [&_svg]:inline-block [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:align-middle",
   {
     variants: {
       variant: {
@@ -85,7 +85,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     const rightIcon = showIcon && iconPosition === "right";
 
     const inner = (
-      <span className="inline-flex items-center justify-center gap-2">
+      <span className="inline-flex flex-row items-center justify-center gap-2">
         {loading ? (
           <Loader2
             className="size-4 shrink-0 animate-spin motion-reduce:animate-none"
@@ -95,7 +95,10 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         {leftIcon ? <Icon className="shrink-0" aria-hidden /> : null}
         {children != null && children !== false ? (
           <span
-            className={cn(loading && "sr-only")}
+            className={cn(
+              "inline-flex min-w-0 flex-row items-center gap-2",
+              loading && "sr-only"
+            )}
             aria-hidden={loading || undefined}
           >
             {children}
