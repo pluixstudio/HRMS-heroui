@@ -127,7 +127,9 @@ export function DepartmentsPageClient() {
         actions={
           isAdmin ? (
             <Button
-              className="h-9 bg-[#1E40AF] px-4 text-sm hover:bg-[#1E3A8A]"
+              type="button"
+              variant="primary"
+              className="h-9 px-4 text-sm"
               onClick={openCreate}
             >
               <Plus className="mr-2 h-4 w-4" aria-hidden />

@@ -31,7 +31,13 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { DatePickerString } from "@/components/ui/date-picker";
 import { toast } from "sonner";
-import { employmentTypeLabel } from "@/lib/employee-format";
+import {
+  employmentTypeLabel,
+  payFrequencyLabel,
+  workLocationLabel,
+  probationDaysLabel,
+  userRoleLabel,
+} from "@/lib/employee-format";
 
 const step1Schema = z.object({
   firstName: z.string().min(1, "Required"),
@@ -580,7 +586,7 @@ export function EmployeeNewWizard() {
                 <SelectContent>
                   {Object.values(PayFrequency).map((p) => (
                     <SelectItem key={p} value={p}>
-                      {p}
+                      {payFrequencyLabel(p)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -600,7 +606,7 @@ export function EmployeeNewWizard() {
                 <SelectContent>
                   {Object.values(EmployeeWorkLocation).map((w) => (
                     <SelectItem key={w} value={w}>
-                      {w}
+                      {workLocationLabel(w)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -620,7 +626,7 @@ export function EmployeeNewWizard() {
                 <SelectContent>
                   {Object.values(ProbationDays).map((p) => (
                     <SelectItem key={p} value={p}>
-                      {p.replace("_", " ")}
+                      {probationDaysLabel(p)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -732,8 +738,11 @@ export function EmployeeNewWizard() {
               <div>
                 <h3 className="text-sm font-medium">Access</h3>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Role: {values?.userRole} · Invite:{" "}
-                  {values?.sendInvite ? "Yes" : "No"}
+                  Role:{" "}
+                  {values?.userRole
+                    ? userRoleLabel(values.userRole as UserRole)
+                    : "—"}{" "}
+                  · Invite: {values?.sendInvite ? "Yes" : "No"}
                 </p>
               </div>
               <Button variant="outline" size="sm" type="button" onClick={() => setStep(2)}>
@@ -742,7 +751,8 @@ export function EmployeeNewWizard() {
             </div>
             <Button
               type="button"
-              className="w-full bg-[#1E40AF] hover:bg-[#1E3A8A]"
+              variant="primary"
+              className="w-full"
               disabled={create.isPending}
               onClick={submit}
             >

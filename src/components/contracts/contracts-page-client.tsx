@@ -52,6 +52,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { FileUpload } from "@/components/ui/file-upload";
+import { DatePickerString } from "@/components/ui/date-picker";
 import { EmptyState } from "@/components/ui/empty-state";
 import { toast } from "sonner";
 import {
@@ -204,7 +205,11 @@ export function ContractsPageClient() {
         title="Contracts"
         description="Track employment contracts, send for signature, and archive signed copies."
         actions={
-          <Button type="button" onClick={() => setModalOpen(true)}>
+          <Button
+            type="button"
+            variant="primary"
+            onClick={() => setModalOpen(true)}
+          >
             <Plus className="mr-2 h-4 w-4" />
             New contract
           </Button>
@@ -400,20 +405,22 @@ export function ContractsPageClient() {
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="c-start">Start date</Label>
-                <Input
+                <DatePickerString
                   id="c-start"
-                  type="date"
+                  placeholder="Start date (optional)"
+                  className="max-w-full"
                   value={startDate}
-                  onChange={(e) => setStartDate(e.target.value)}
+                  onChange={setStartDate}
                 />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="c-end">End date</Label>
-                <Input
+                <DatePickerString
                   id="c-end"
-                  type="date"
+                  placeholder="End date (optional)"
+                  className="max-w-full"
                   value={endDate}
-                  onChange={(e) => setEndDate(e.target.value)}
+                  onChange={setEndDate}
                 />
               </div>
             </div>
@@ -444,6 +451,7 @@ export function ContractsPageClient() {
             </Button>
             <Button
               type="button"
+              variant="primary"
               disabled={createMut.isPending}
               onClick={() => submitCreate()}
             >

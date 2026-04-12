@@ -77,8 +77,21 @@ function assigneeLabel(t: OnboardingTaskAssigneeType) {
   }
 }
 
-function taskTypeLabel(t: OnboardingTaskType) {
-  return t.replace(/_/g, " ");
+function taskTypeLabel(t: OnboardingTaskType): string {
+  switch (t) {
+    case "FORM_FILL":
+      return "Form to complete";
+    case "DOC_SIGN":
+      return "Document signature";
+    case "FILE_UPLOAD":
+      return "File upload";
+    case "MANUAL":
+      return "Manual task";
+    case "SYSTEM":
+      return "System task";
+    default:
+      return String(t).replace(/_/g, " ");
+  }
 }
 
 const ASSIGNEE_OPTIONS = Object.values(OnboardingTaskAssigneeType);

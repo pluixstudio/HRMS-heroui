@@ -316,8 +316,8 @@ function TaskActions({
           {!formOpen ? (
             <Button
               type="button"
+              variant="primary"
               size="sm"
-              className="bg-[#1E40AF] hover:bg-[#1E3A8A]"
               onClick={() => setFormOpen(true)}
             >
               Fill out form
@@ -337,8 +337,8 @@ function TaskActions({
               <div className="flex flex-wrap gap-2">
                 <Button
                   type="button"
+                  variant="primary"
                   size="sm"
-                  className="bg-[#1E40AF] hover:bg-[#1E3A8A]"
                   disabled={completeTask.isPending || !notes.trim()}
                   onClick={() =>
                     completeTask.mutate({
@@ -371,7 +371,7 @@ function TaskActions({
       return (
         <div className="flex w-full flex-col gap-2 sm:items-end">
           {task.signUrl ? (
-            <Button type="button" size="sm" className="bg-[#1E40AF] hover:bg-[#1E3A8A]" asChild>
+            <Button type="button" variant="primary" size="sm" asChild>
               <a href={task.signUrl} target="_blank" rel="noopener noreferrer">
                 <ExternalLink className="mr-2 size-4" />
                 Sign document
@@ -417,6 +417,7 @@ function TaskActions({
           />
           <Button
             type="button"
+            variant="primary"
             size="sm"
             disabled={completeTask.isPending}
             onClick={() => {

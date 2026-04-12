@@ -35,6 +35,9 @@ import {
   employeeStatusBadgeStatus,
   employeeStatusLabel,
   maskBankDetails,
+  payFrequencyLabel,
+  workLocationLabel,
+  probationDaysLabel,
 } from "@/lib/employee-format";
 import { avatarFallbackClassName } from "@/lib/avatar-fallback";
 import { cn } from "@/lib/utils";
@@ -76,7 +79,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
-import type { PayFrequency } from "@prisma/client";
 import { trpc } from "@/lib/trpc/react";
 import { GoalList } from "@/components/goals/GoalList";
 
@@ -107,51 +109,6 @@ type LockerCategory = (typeof LOCKER_DOC_TABS)[number]["id"];
 const LOCKER_UPLOAD_CATEGORIES = LOCKER_DOC_TABS.filter(
   (t) => t.id !== "all"
 ) as { id: Exclude<LockerCategory, "all">; label: string }[];
-
-function payFrequencyLabel(p: PayFrequency): string {
-  switch (p) {
-    case "MONTHLY":
-      return "Monthly";
-    case "WEEKLY":
-      return "Weekly";
-    case "BIWEEKLY":
-      return "Bi-weekly";
-    default:
-      return p;
-  }
-}
-
-function probationLabel(
-  d: "ZERO" | "THIRTY" | "SIXTY" | "NINETY"
-): string {
-  switch (d) {
-    case "ZERO":
-      return "None";
-    case "THIRTY":
-      return "30 days";
-    case "SIXTY":
-      return "60 days";
-    case "NINETY":
-      return "90 days";
-    default:
-      return d;
-  }
-}
-
-function workLocationLabel(
-  w: "OFFICE" | "REMOTE" | "HYBRID"
-): string {
-  switch (w) {
-    case "OFFICE":
-      return "Office";
-    case "REMOTE":
-      return "Remote";
-    case "HYBRID":
-      return "Hybrid";
-    default:
-      return w;
-  }
-}
 
 type AuditChange = {
   field: string;
@@ -719,7 +676,7 @@ export function EmployeeProfileClient({ id }: { id: string }) {
               {workLocationLabel(e.workLocation)}
             </Field>
             <Field label="Probation">
-              {probationLabel(e.probationDays)}
+              {probationDaysLabel(e.probationDays)}
             </Field>
             <Field label="Notice period">
               {e.noticePeriod ?? "—"}

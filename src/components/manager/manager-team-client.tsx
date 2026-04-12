@@ -4,13 +4,13 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { format } from "date-fns";
-import { ProbationDays } from "@prisma/client";
 import { useDebounce } from "@/hooks/use-debounce";
 import { trpc } from "@/lib/trpc/react";
 import {
   employmentTypeLabel,
   employeeStatusBadgeStatus,
   employeeStatusLabel,
+  probationDaysLabel,
 } from "@/lib/employee-format";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -34,7 +34,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { PerformanceReviewType } from "@prisma/client";
+import { PerformanceReviewType, ProbationDays } from "@prisma/client";
 import {
   Dialog,
   DialogContent,
@@ -53,21 +53,6 @@ import {
 import { MoreHorizontal, Users } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/layout/PageHeader";
-
-function probationLabel(days: ProbationDays): string {
-  switch (days) {
-    case ProbationDays.ZERO:
-      return "—";
-    case ProbationDays.THIRTY:
-      return "30 days";
-    case ProbationDays.SIXTY:
-      return "60 days";
-    case ProbationDays.NINETY:
-      return "90 days";
-    default:
-      return "—";
-  }
-}
 
 const PROBATION_REVIEW_OPTIONS: {
   value: PerformanceReviewType;
@@ -198,7 +183,9 @@ export function ManagerTeamClient() {
                     </TableCell>
                     <TableCell className="text-muted-foreground">
                       <span className="text-xs">
-                        {probationLabel(row.probationDays)}
+                        {row.probationDays === ProbationDays.ZERO
+                          ? "—"
+                          : probationDaysLabel(row.probationDays)}
                       </span>
                     </TableCell>
                     <TableCell className="text-muted-foreground">

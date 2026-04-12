@@ -16,7 +16,13 @@ import { useEmployee } from "@/hooks/useEmployee";
 import { useUpdateEmployee } from "@/hooks/useUpdateEmployee";
 import { useDepartments } from "@/hooks/useDepartments";
 import { trpc } from "@/lib/trpc/react";
-import { employmentTypeLabel } from "@/lib/employee-format";
+import {
+  employmentTypeLabel,
+  employeeStatusLabel,
+  payFrequencyLabel,
+  workLocationLabel,
+  probationDaysLabel,
+} from "@/lib/employee-format";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -547,7 +553,7 @@ export function EmployeeEditClient({ id }: { id: string }) {
                 <SelectContent>
                   {Object.values(PayFrequency).map((p) => (
                     <SelectItem key={p} value={p}>
-                      {p}
+                      {payFrequencyLabel(p)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -567,7 +573,7 @@ export function EmployeeEditClient({ id }: { id: string }) {
                 <SelectContent>
                   {Object.values(EmployeeWorkLocation).map((w) => (
                     <SelectItem key={w} value={w}>
-                      {w}
+                      {workLocationLabel(w)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -587,7 +593,7 @@ export function EmployeeEditClient({ id }: { id: string }) {
                 <SelectContent>
                   {Object.values(ProbationDays).map((p) => (
                     <SelectItem key={p} value={p}>
-                      {p.replace("_", " ")}
+                      {probationDaysLabel(p)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -612,7 +618,7 @@ export function EmployeeEditClient({ id }: { id: string }) {
                   <SelectContent>
                     {Object.values(EmployeeStatus).map((s) => (
                       <SelectItem key={s} value={s}>
-                        {s.replace("_", " ")}
+                        {employeeStatusLabel(s)}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -623,11 +629,7 @@ export function EmployeeEditClient({ id }: { id: string }) {
         </Card>
 
         <div className="flex flex-wrap gap-3">
-          <Button
-            type="submit"
-            className="bg-[#1E40AF] hover:bg-[#1E3A8A]"
-            disabled={update.isPending}
-          >
+          <Button type="submit" variant="primary" disabled={update.isPending}>
             {update.isPending ? "Saving…" : "Save changes"}
           </Button>
           <Button type="button" variant="outline" asChild>

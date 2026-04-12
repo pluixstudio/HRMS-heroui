@@ -98,11 +98,13 @@ export function FileUpload({
           <Button
             type="button"
             size="sm"
-            variant="secondary"
+            variant="outline"
             disabled={disabled}
+            className="gap-2"
             onClick={() => inputRef.current?.click()}
           >
-            Choose file
+            <Upload className="size-4 shrink-0" aria-hidden />
+            Browse files
           </Button>
         ) : (
           <div className="flex flex-wrap items-center justify-center gap-2">
@@ -111,9 +113,11 @@ export function FileUpload({
               size="sm"
               variant="outline"
               disabled={disabled}
+              className="gap-2"
               onClick={() => inputRef.current?.click()}
             >
-              Replace
+              <Upload className="size-4 shrink-0" aria-hidden />
+              Replace file
             </Button>
             <Button
               type="button"

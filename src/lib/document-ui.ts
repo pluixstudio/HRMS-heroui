@@ -13,7 +13,14 @@ export function docCategoryLabel(c: DocumentTemplateCategory): string {
 }
 
 export function docFormatLabel(f: DocumentFileFormat): string {
-  return f;
+  switch (f) {
+    case "PDF":
+      return "PDF";
+    case "DOCX":
+      return "Word (DOCX)";
+    default:
+      return f;
+  }
 }
 
 export function signatureStatusBadge(s: SignatureStatus): BadgeStatus {
