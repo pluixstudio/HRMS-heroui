@@ -23,7 +23,7 @@ import {
 import { useDebounce } from "@/hooks/use-debounce";
 import { useEmployees } from "@/hooks/useEmployees";
 import { trpc } from "@/lib/trpc/react";
-import { cn } from "@/lib/utils";
+import { cn, formControlIconSvg } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -321,7 +321,7 @@ export function GenerateWizardClient() {
 
       {step === 0 && (
         <section className="space-y-4">
-          <div className="relative max-w-md">
+          <div className={cn("relative max-w-md", formControlIconSvg)}>
             <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#6B7280]" />
             <Input
               className="h-10 pl-9"

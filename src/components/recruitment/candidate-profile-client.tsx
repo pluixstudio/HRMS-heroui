@@ -30,7 +30,7 @@ import {
   pipelineStageLabel,
 } from "@/lib/recruitment-format";
 import { trpc } from "@/lib/trpc/react";
-import { cn } from "@/lib/utils";
+import { cn, formControlIconSvg } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -630,7 +630,12 @@ export function CandidateProfileClient({ candidateId }: { candidateId: string })
                     onChange={setNoteDateStr}
                     className="min-w-[200px] flex-1"
                   />
-                  <div className="relative min-w-[7.5rem] flex-1">
+                  <div
+                    className={cn(
+                      "relative min-w-[7.5rem] flex-1",
+                      formControlIconSvg
+                    )}
+                  >
                     <Clock
                       className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-gray-400"
                       aria-hidden
@@ -819,7 +824,12 @@ export function CandidateProfileClient({ candidateId }: { candidateId: string })
                   onChange={setNoteDateStr}
                   className="min-w-[200px] flex-1"
                 />
-                <div className="relative min-w-[7.5rem] flex-1">
+                <div
+                  className={cn(
+                    "relative min-w-[7.5rem] flex-1",
+                    formControlIconSvg
+                  )}
+                >
                   <Clock
                     className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-gray-400"
                     aria-hidden

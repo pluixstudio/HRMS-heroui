@@ -22,6 +22,7 @@ import { useEmployees } from "@/hooks/useEmployees";
 import { useDebounce } from "@/hooks/use-debounce";
 import { signatureStatusBadge, signatureStatusLabel } from "@/lib/document-ui";
 import { trpc } from "@/lib/trpc/react";
+import { cn, formControlIconSvg } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -129,7 +130,12 @@ export function DocumentLogClient() {
       />
 
       <div className="flex flex-wrap items-end gap-3 rounded-xl border border-[#E2E8F0] bg-white p-4 shadow-sm">
-        <div className="relative min-w-[200px] flex-1 max-w-md">
+        <div
+          className={cn(
+            "relative min-w-[200px] flex-1 max-w-md",
+            formControlIconSvg
+          )}
+        >
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#6B7280]" />
           <Input
             className="h-10 pl-9"

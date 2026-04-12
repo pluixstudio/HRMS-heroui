@@ -28,7 +28,7 @@ import {
   pipelineStageBadgeStatus,
   pipelineStageLabel,
 } from "@/lib/recruitment-format";
-import { cn } from "@/lib/utils";
+import { cn, formControlIconSvg } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -214,7 +214,7 @@ export function CandidatesListClient() {
 
       <div className="space-y-3 rounded-xl border border-[#E2E8F0] bg-white p-4 shadow-sm">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="relative min-w-[200px] flex-1">
+          <div className={cn("relative min-w-[200px] flex-1", formControlIconSvg)}>
             <Search
               className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#6B7280]"
               aria-hidden

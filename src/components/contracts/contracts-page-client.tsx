@@ -61,6 +61,7 @@ import {
   CONTRACT_TYPE_LABEL,
   contractStatusBadgeCn,
 } from "@/lib/contract-ui";
+import { cn, formControlIconSvg } from "@/lib/utils";
 
 type ContractRow = inferRouterOutputs<AppRouter>["contracts"]["list"][number];
 
@@ -326,7 +327,7 @@ export function ContractsPageClient() {
                 </div>
               ) : (
                 <>
-                  <div className="relative">
+                  <div className={cn("relative", formControlIconSvg)}>
                     <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                     <Input
                       className="pl-9"

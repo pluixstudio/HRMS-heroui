@@ -1,10 +1,10 @@
 import * as React from "react";
 import type { LucideIcon } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn, formControlIconSvg } from "@/lib/utils";
 import { Label } from "@/components/ui/label";
 
 const inputBase =
-  "flex h-9 w-full rounded-md border bg-background px-3 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6] focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none";
+  "flex h-9 min-w-0 w-full flex-row items-center rounded-md border bg-background px-3 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6] focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none";
 
 const inputVariants = {
   default:
@@ -127,10 +127,10 @@ const InputWithIcon = React.forwardRef<HTMLInputElement, InputWithIconProps>(
     const pad =
       iconPosition === "left" ? "pl-10" : "pr-10";
     return (
-      <div className="relative w-full">
+      <div className={cn("relative w-full", formControlIconSvg)}>
         <span
           className={cn(
-            "pointer-events-none absolute top-1/2 z-[1] -translate-y-1/2 text-muted-foreground",
+            "pointer-events-none absolute top-1/2 z-[1] inline-flex -translate-y-1/2 items-center justify-center text-muted-foreground",
             iconPosition === "left" ? "left-3" : "right-3"
           )}
           aria-hidden

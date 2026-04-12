@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { cn } from "@/lib/utils";
+import { cn, formControlIconSvg } from "@/lib/utils";
 
 export function SearchInput({
   className,
@@ -11,6 +11,7 @@ export function SearchInput({
     <div
       className={cn(
         "relative min-w-0 max-w-full shrink-0 w-[280px]",
+        formControlIconSvg,
         className
       )}
     >

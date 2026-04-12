@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
-import { cn } from "@/lib/utils";
+import { cn, formControlIconSvg } from "@/lib/utils";
 import {
   buildSearchIndex,
   filterSearchResults,
@@ -99,7 +99,7 @@ export function SearchDropdown() {
         onOpenAutoFocus={(e) => e.preventDefault()}
       >
         <div className="border-b border-border p-3">
-          <div className="relative">
+          <div className={cn("relative", formControlIconSvg)}>
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               ref={inputRef}
