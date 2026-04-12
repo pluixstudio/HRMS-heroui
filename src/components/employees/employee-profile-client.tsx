@@ -15,6 +15,12 @@ import {
   MoreHorizontal,
   Trash2,
 } from "lucide-react";
+import {
+  CONTRACT_NEXT_STATUS,
+  CONTRACT_STATUS_LABEL,
+  CONTRACT_TYPE_LABEL,
+  contractStatusBadgeCn,
+} from "@/lib/contract-ui";
 import { useEmployee } from "@/hooks/useEmployee";
 import {
   useAddEmployeeDocument,
@@ -214,6 +220,8 @@ export function EmployeeProfileClient({ id }: { id: string }) {
   const router = useRouter();
   const { data: session } = useSession();
   const isAdmin = session?.user?.role === "admin";
+  const canManageContracts =
+    session?.user?.role === "admin" || session?.user?.role === "manager";
 
   const { data: e, isLoading, error } = useEmployee(id);
   const { data: goalPerm } = trpc.performance.canEditGoalsFor.useQuery(
@@ -230,6 +238,27 @@ export function EmployeeProfileClient({ id }: { id: string }) {
       { employeeId: id },
       { enabled: !!id }
     );
+  const { data: employeeContracts, isLoading: contractsLoading } =
+    trpc.contracts.byEmployee.useQuery(
+      { employeeId: id },
+      { enabled: !!id }
+    );
+  const utils = trpc.useUtils();
+  const updateContractStatus = trpc.contracts.updateStatus.useMutation({
+    onSuccess: async () => {
+      await utils.contracts.byEmployee.invalidate({ employeeId: id });
+      await utils.contracts.list.invalidate();
+    },
+    onError: (e) => toast.error(e.message ?? "Could not update status"),
+  });
+  const deleteContract = trpc.contracts.delete.useMutation({
+    onSuccess: async () => {
+      await utils.contracts.byEmployee.invalidate({ employeeId: id });
+      await utils.contracts.list.invalidate();
+      toast.success("Contract deleted");
+    },
+    onError: (e) => toast.error(e.message ?? "Could not delete"),
+  });
   const addDoc = useAddEmployeeDocument();
   const delDoc = useDeleteEmployeeDocument();
   const deactivate = useDeactivateEmployee();
@@ -445,6 +474,12 @@ export function EmployeeProfileClient({ id }: { id: string }) {
             className="relative rounded-none border-b-2 border-transparent bg-transparent px-4 py-2.5 text-sm font-medium text-gray-600 shadow-none transition-all duration-200 data-[state=active]:border-[#3B82F6] data-[state=active]:bg-transparent data-[state=active]:text-gray-900 data-[state=active]:shadow-none"
           >
             Documents
+          </TabsTrigger>
+          <TabsTrigger
+            value="contracts"
+            className="relative rounded-none border-b-2 border-transparent bg-transparent px-4 py-2.5 text-sm font-medium text-gray-600 shadow-none transition-all duration-200 data-[state=active]:border-[#3B82F6] data-[state=active]:bg-transparent data-[state=active]:text-gray-900 data-[state=active]:shadow-none"
+          >
+            Contracts
           </TabsTrigger>
           <TabsTrigger
             value="leave"
@@ -985,6 +1020,143 @@ export function EmployeeProfileClient({ id }: { id: string }) {
                       </TableCell>
                     </TableRow>
                   ))}
+                </TableBody>
+              </Table>
+            </div>
+          )}
+        </TabsContent>
+
+        <TabsContent value="contracts" className="space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-muted-foreground">
+              Employment contracts for this person. Manage lifecycle on the{" "}
+              <Link
+                href="/people/contracts"
+                className="font-medium text-[#1E40AF] hover:underline"
+              >
+                Contracts
+              </Link>{" "}
+              page.
+            </p>
+          </div>
+          {contractsLoading ? (
+            <div className="h-24 animate-pulse rounded-xl bg-muted" />
+          ) : !employeeContracts?.length ? (
+            <EmptyState
+              title="No contracts"
+              description="Create a contract from the Contracts page under People."
+            />
+          ) : (
+            <div className="rounded-xl border border-border bg-white">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Title</TableHead>
+                    <TableHead>Type</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Start</TableHead>
+                    <TableHead>Sent</TableHead>
+                    <TableHead className="w-[100px]" />
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {employeeContracts.map((c) => {
+                    const next = CONTRACT_NEXT_STATUS[c.status];
+                    return (
+                      <TableRow key={c.id}>
+                        <TableCell className="font-medium">
+                          <div className="flex items-center gap-2">
+                            <FileText className="h-4 w-4 text-muted-foreground" />
+                            {c.title}
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          {CONTRACT_TYPE_LABEL[c.contractType] ??
+                            c.contractType}
+                        </TableCell>
+                        <TableCell>
+                          <Badge
+                            variant="outline"
+                            className={contractStatusBadgeCn(c.status)}
+                          >
+                            {CONTRACT_STATUS_LABEL[c.status] ?? c.status}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="text-sm text-muted-foreground">
+                          {c.startDate
+                            ? format(c.startDate, "MMM d, yyyy")
+                            : "—"}
+                        </TableCell>
+                        <TableCell className="text-sm text-muted-foreground">
+                          {c.sentAt ? format(c.sentAt, "MMM d, yyyy") : "—"}
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex justify-end gap-1">
+                            {c.hasFile ? (
+                              <Button variant="ghost" size="icon" asChild>
+                                <a
+                                  href={`/api/contracts/${c.id}`}
+                                  download
+                                  target="_blank"
+                                  rel="noreferrer"
+                                >
+                                  <Download className="h-4 w-4" />
+                                </a>
+                              </Button>
+                            ) : null}
+                            {canManageContracts ? (
+                              <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    aria-label="Contract actions"
+                                  >
+                                    <MoreHorizontal className="h-4 w-4" />
+                                  </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end">
+                                  {next && canManageContracts ? (
+                                    <DropdownMenuItem
+                                      disabled={updateContractStatus.isPending}
+                                      onClick={() =>
+                                        updateContractStatus.mutate({
+                                          id: c.id,
+                                          status: next as
+                                            | "sent"
+                                            | "partially_signed"
+                                            | "signed"
+                                            | "draft",
+                                        })
+                                      }
+                                    >
+                                      Move to{" "}
+                                      {CONTRACT_STATUS_LABEL[next] ?? next}
+                                    </DropdownMenuItem>
+                                  ) : null}
+                                  {isAdmin ? (
+                                    <>
+                                      <DropdownMenuSeparator />
+                                      <DropdownMenuItem
+                                        className="text-destructive focus:text-destructive"
+                                        disabled={deleteContract.isPending}
+                                        onClick={() =>
+                                          deleteContract.mutate({ id: c.id })
+                                        }
+                                      >
+                                        <Trash2 className="mr-2 h-4 w-4" />
+                                        Delete
+                                      </DropdownMenuItem>
+                                    </>
+                                  ) : null}
+                                </DropdownMenuContent>
+                              </DropdownMenu>
+                            ) : null}
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
                 </TableBody>
               </Table>
             </div>

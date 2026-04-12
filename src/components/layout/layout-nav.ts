@@ -96,6 +96,12 @@ export const layoutNavGroups: LayoutNavGroup[] = [
         roles: ["admin", "manager"],
       },
       {
+        href: "/people/contracts",
+        label: "Contracts",
+        icon: FileCheck,
+        roles: ["admin", "manager"],
+      },
+      {
         href: "/people/org-chart",
         label: "Org Chart",
         icon: GitFork,

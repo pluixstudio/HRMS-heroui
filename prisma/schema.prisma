@@ -318,6 +318,7 @@ model Employee {
   attendanceRecords   AttendanceRecord[]
   generatedDocuments  GeneratedDocument[]
   employeeDocuments   EmployeeDocument[]
+  contracts           Contract[]
   performanceReviews       PerformanceReview[]
   goals                    Goal[]
   employeeOnboardingTasks  EmployeeOnboardingTask[]
@@ -348,6 +349,29 @@ model EmployeeDocument {
   @@index([employeeId])
   @@index([employeeId, deletedAt])
   @@map("employee_documents")
+}
+
+model Contract {
+  id           String    @id @default(cuid())
+  employeeId   String
+  employee     Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  title        String
+  contractType String
+  status       String    @default("draft")
+  fileUrl      String?   @db.Text
+  sentAt       DateTime?
+  signedAt     DateTime?
+  startDate    DateTime?
+  endDate      DateTime?
+  notes        String?   @db.Text
+  createdById  String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([employeeId])
+  @@index([status])
+  @@index([contractType])
+  @@map("contracts")
 }
 
 model EmploymentHistory {
