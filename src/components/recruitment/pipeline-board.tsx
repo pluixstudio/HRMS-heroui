@@ -460,7 +460,7 @@ export function PipelineBoard() {
   const byStage = pipeline?.byStage;
 
   return (
-    <div className="mx-auto max-w-screen-xl space-y-6">
+    <div className="mx-auto max-w-screen-xl min-w-0 space-y-6">
       <PageHeader
         title="Recruitment pipeline"
         description="Drag candidates between stages."

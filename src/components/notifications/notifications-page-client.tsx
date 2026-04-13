@@ -91,7 +91,7 @@ export function NotificationsPageClient() {
   };
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6 p-4 md:p-6">
+    <div className="mx-auto max-w-3xl min-w-0 space-y-6">
       <PageHeader
         title="Notifications"
         description="Stay on top of leave, documents, hiring, and reviews."

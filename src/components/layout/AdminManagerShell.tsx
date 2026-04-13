@@ -45,7 +45,7 @@ export function AdminManagerShell({
         <main
           id="main-content"
           tabIndex={-1}
-          className="flex-1 overflow-auto p-6 outline-none"
+          className="flex-1 overflow-auto px-8 py-8 outline-none"
         >
           <div className="mx-auto w-full max-w-screen-2xl">
             <PageTransition>{children}</PageTransition>

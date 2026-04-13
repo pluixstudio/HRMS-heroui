@@ -3,7 +3,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 export default function DashboardLoading() {
   return (
     <div
-      className="mx-auto max-w-screen-xl space-y-8 px-4 py-6 md:px-6"
+      className="mx-auto max-w-screen-xl min-w-0 space-y-8"
       aria-busy="true"
       aria-live="polite"
     >

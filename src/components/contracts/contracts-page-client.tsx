@@ -201,7 +201,7 @@ export function ContractsPageClient() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-6">
       <PageHeader
         title="Contracts"
         description="Track employment contracts, send for signature, and archive signed copies."

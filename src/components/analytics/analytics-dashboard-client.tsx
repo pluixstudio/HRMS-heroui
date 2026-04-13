@@ -402,7 +402,7 @@ export function AnalyticsDashboardClient() {
   }));
 
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-6">
       <PageHeader
         title="Analytics"
         description="Workforce and HR metrics for the selected period."

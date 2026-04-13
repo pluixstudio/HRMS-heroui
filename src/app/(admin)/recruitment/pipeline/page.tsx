@@ -5,7 +5,7 @@ export default function RecruitmentPipelinePage() {
   return (
     <Suspense
       fallback={
-        <div className="p-6 text-sm text-gray-500" aria-busy="true">
+        <div className="text-sm text-gray-500" aria-busy="true">
           Loading pipeline…
         </div>
       }
