@@ -7,6 +7,7 @@ import { Sidebar } from "@/components/layout/Sidebar";
 import { TopBar } from "@/components/layout/TopBar";
 import { CommandPalette } from "@/components/layout/CommandPalette";
 import { PageTransition } from "@/components/layout/page-transition";
+import { PageWrapper } from "@/components/layout/PageWrapper";
 import { useSidebar } from "@/context/sidebar-context";
 
 export function AdminManagerShell({
@@ -45,10 +46,10 @@ export function AdminManagerShell({
         <main
           id="main-content"
           tabIndex={-1}
-          className="flex w-full min-w-0 flex-1 overflow-x-hidden overflow-y-auto px-[100px] py-8 outline-none"
+          className="flex w-full min-w-0 flex-1 overflow-x-hidden overflow-y-auto outline-none"
         >
           <PageTransition className="min-w-0 w-full">
-            {children}
+            <PageWrapper>{children}</PageWrapper>
           </PageTransition>
         </main>
       </div>
