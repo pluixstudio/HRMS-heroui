@@ -7,8 +7,6 @@ import { useSession } from "next-auth/react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   Tooltip,
@@ -21,21 +19,6 @@ import {
   navItemIsActive,
 } from "@/components/layout/layout-nav";
 import type { AppRole } from "@/types/next-auth";
-import { trpc } from "@/lib/trpc/react";
-
-function portalRoleLabel(role: AppRole) {
-  if (role === "manager") return "Manager";
-  if (role === "employee") return "Employee";
-  return "User";
-}
-
-function initialsFromDisplayName(name: string) {
-  const parts = name.split(/\s+/).filter(Boolean);
-  if (parts.length >= 2) {
-    return `${parts[0][0] ?? ""}${parts[1][0] ?? ""}`.toUpperCase();
-  }
-  return name.slice(0, 2).toUpperCase() || "U";
-}
 
 type SidebarNavProps = {
   collapsed: boolean;
@@ -119,44 +102,16 @@ type SidebarFrameProps = {
 
 export function Sidebar({ variant = "desktop", onNavigate }: SidebarFrameProps) {
   const { collapsed, toggleCollapsed } = useSidebar();
-  const { data: session, status: sessionStatus } = useSession();
+  const { data: session } = useSession();
   const role = (session?.user?.role ?? "admin") as AppRole;
-  const isPortalUser = role === "employee" || role === "manager";
   const showBrandText = !collapsed || variant === "drawer";
   const navCollapsed = variant === "drawer" ? false : collapsed;
-
-  const profileQuery = trpc.employees.getMyProfile.useQuery(undefined, {
-    enabled: isPortalUser && sessionStatus === "authenticated",
-  });
-
-  const displayName = React.useMemo(() => {
-    if (!isPortalUser) return "";
-    if (profileQuery.data) {
-      const { firstName, lastName, preferredName } = profileQuery.data;
-      const legal = [firstName, lastName].filter(Boolean).join(" ").trim();
-      return (
-        (preferredName?.trim() || legal) ||
-        session?.user?.name ||
-        session?.user?.email ||
-        "User"
-      );
-    }
-    return session?.user?.name ?? session?.user?.email ?? "User";
-  }, [
-    isPortalUser,
-    profileQuery.data,
-    session?.user?.email,
-    session?.user?.name,
-  ]);
-
-  const avatarUrl =
-    profileQuery.data?.avatarUrl ?? session?.user?.image ?? undefined;
 
   const inner = (
     <>
       <div
         className={cn(
-          "flex h-16 shrink-0 items-center gap-3 border-b border-gray-100 px-4",
+          "flex h-16 shrink-0 items-center gap-3 border-b px-4",
           collapsed && variant !== "drawer" && "justify-center px-2"
         )}
       >
@@ -164,42 +119,14 @@ export function Sidebar({ variant = "desktop", onNavigate }: SidebarFrameProps) 
           <span className="text-sm font-bold text-white">HR</span>
         </div>
         {showBrandText ? (
-          isPortalUser ? (
-            <div className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden">
-              <Avatar className="h-8 w-8 shrink-0 border border-gray-200">
-                {avatarUrl ? (
-                  <AvatarImage src={avatarUrl} alt="" />
-                ) : null}
-                <AvatarFallback className="bg-blue-600 text-[10px] font-semibold text-white">
-                  {initialsFromDisplayName(displayName)}
-                </AvatarFallback>
-              </Avatar>
-              <div className="min-w-0 flex-1 leading-tight">
-                <p className="truncate text-xs font-semibold text-gray-900">
-                  {profileQuery.isLoading ? (
-                    <span className="inline-block h-3.5 w-[6rem] max-w-full animate-pulse rounded bg-muted" />
-                  ) : (
-                    displayName
-                  )}
-                </p>
-                <Badge
-                  variant="secondary"
-                  className="mt-0.5 h-4 border-0 bg-gray-100 px-1.5 py-0 text-[9px] font-semibold uppercase tracking-wide text-gray-600"
-                >
-                  {portalRoleLabel(role)}
-                </Badge>
-              </div>
-            </div>
-          ) : (
-            <div className="flex min-w-0 flex-col justify-center gap-0.5 overflow-hidden">
-              <p className="truncate text-sm font-semibold leading-tight text-gray-900">
-                HRMS Core
-              </p>
-              <p className="truncate text-[11px] leading-tight text-gray-500">
-                People operations
-              </p>
-            </div>
-          )
+          <div className="flex min-w-0 flex-col justify-center gap-0.5 overflow-hidden">
+            <p className="truncate text-sm font-semibold leading-tight text-gray-900">
+              HRMS Core
+            </p>
+            <p className="truncate text-[11px] leading-tight text-gray-500">
+              People operations
+            </p>
+          </div>
         ) : null}
       </div>
 

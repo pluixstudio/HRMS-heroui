@@ -44,7 +44,7 @@ export function TopBar({ onOpenMobileNav }: TopBarProps) {
   return (
     <header
       role="banner"
-      className="flex h-14 flex-shrink-0 items-center justify-between border-b border-gray-200 bg-white"
+      className="flex h-16 shrink-0 items-center justify-between border-b bg-white"
       style={{ paddingLeft: "100px", paddingRight: "100px" }}
     >
       <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
