@@ -194,8 +194,8 @@ export function EmployeeSelfProfileClient() {
         description="View and update your personal information."
       />
 
-      <Tabs defaultValue="personal" className="flex min-h-0 flex-1 flex-col space-y-6">
-        <TabsList className="grid h-auto w-full max-w-md grid-cols-2 gap-0 rounded-none border-0 bg-transparent p-0 md:inline-flex md:w-auto">
+      <Tabs defaultValue="personal" className="flex min-h-0 flex-1 flex-col gap-6">
+        <TabsList className="mb-6 inline-flex h-auto w-auto justify-start gap-0 rounded-none border-0 bg-transparent p-0">
           <TabsTrigger
             value="personal"
             className="rounded-none border-b-2 border-transparent pb-2 pt-1 text-gray-500 shadow-none data-[state=active]:border-blue-600 data-[state=active]:font-medium data-[state=active]:text-blue-600 data-[state=active]:shadow-none"
