@@ -294,19 +294,9 @@ export function EmployeeLeaveClient() {
       </section>
 
       <Tabs defaultValue="request" className="space-y-6">
-        <TabsList className="grid h-auto w-full max-w-md grid-cols-2 gap-0 rounded-none border-0 bg-transparent p-0 md:inline-flex md:w-auto">
-          <TabsTrigger
-            value="request"
-            className="rounded-none border-b-2 border-transparent pb-2 pt-1 text-gray-500 shadow-none data-[state=active]:border-blue-600 data-[state=active]:font-medium data-[state=active]:text-blue-600 data-[state=active]:shadow-none"
-          >
-            Request leave
-          </TabsTrigger>
-          <TabsTrigger
-            value="history"
-            className="rounded-none border-b-2 border-transparent pb-2 pt-1 text-gray-500 shadow-none hover:text-gray-700 data-[state=active]:border-blue-600 data-[state=active]:font-medium data-[state=active]:text-blue-600 data-[state=active]:shadow-none"
-          >
-            My leave history
-          </TabsTrigger>
+        <TabsList>
+          <TabsTrigger value="request">Request leave</TabsTrigger>
+          <TabsTrigger value="history">My leave history</TabsTrigger>
         </TabsList>
 
         <TabsContent value="request" className="mt-0 space-y-4 outline-none">

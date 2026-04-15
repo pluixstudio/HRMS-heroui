@@ -120,13 +120,9 @@ export function NotificationsPageClient() {
         onValueChange={(v) => setFilter(v as Filter)}
         className="w-full"
       >
-        <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1 bg-muted/60 p-1">
+        <TabsList className="flex-wrap">
           {FILTERS.map((f) => (
-            <TabsTrigger
-              key={f}
-              value={f}
-              className="text-xs sm:text-sm"
-            >
+            <TabsTrigger key={f} value={f}>
               {FILTER_LABEL[f]}
             </TabsTrigger>
           ))}

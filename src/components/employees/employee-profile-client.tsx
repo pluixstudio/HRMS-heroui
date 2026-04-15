@@ -401,55 +401,15 @@ export function EmployeeProfileClient({ id }: { id: string }) {
       </div>
 
       <Tabs defaultValue="personal" className="space-y-6">
-        <TabsList className="flex h-auto w-full flex-wrap justify-start gap-0 rounded-none border-b border-gray-200 bg-transparent p-0">
-          <TabsTrigger
-            value="personal"
-            className="relative rounded-none border-b-2 border-transparent bg-transparent px-4 py-2.5 text-sm font-medium text-gray-600 shadow-none transition-all duration-200 data-[state=active]:border-[#3B82F6] data-[state=active]:bg-transparent data-[state=active]:text-gray-900 data-[state=active]:shadow-none"
-          >
-            Personal Info
-          </TabsTrigger>
-          <TabsTrigger
-            value="employment"
-            className="relative rounded-none border-b-2 border-transparent bg-transparent px-4 py-2.5 text-sm font-medium text-gray-600 shadow-none transition-all duration-200 data-[state=active]:border-[#3B82F6] data-[state=active]:bg-transparent data-[state=active]:text-gray-900 data-[state=active]:shadow-none"
-          >
-            Employment
-          </TabsTrigger>
-          <TabsTrigger
-            value="employment-history"
-            className="relative rounded-none border-b-2 border-transparent bg-transparent px-4 py-2.5 text-sm font-medium text-gray-600 shadow-none transition-all duration-200 data-[state=active]:border-[#3B82F6] data-[state=active]:bg-transparent data-[state=active]:text-gray-900 data-[state=active]:shadow-none"
-          >
-            Employment history
-          </TabsTrigger>
-          <TabsTrigger
-            value="history"
-            className="relative rounded-none border-b-2 border-transparent bg-transparent px-4 py-2.5 text-sm font-medium text-gray-600 shadow-none transition-all duration-200 data-[state=active]:border-[#3B82F6] data-[state=active]:bg-transparent data-[state=active]:text-gray-900 data-[state=active]:shadow-none"
-          >
-            Audit log
-          </TabsTrigger>
-          <TabsTrigger
-            value="documents"
-            className="relative rounded-none border-b-2 border-transparent bg-transparent px-4 py-2.5 text-sm font-medium text-gray-600 shadow-none transition-all duration-200 data-[state=active]:border-[#3B82F6] data-[state=active]:bg-transparent data-[state=active]:text-gray-900 data-[state=active]:shadow-none"
-          >
-            Documents
-          </TabsTrigger>
-          <TabsTrigger
-            value="contracts"
-            className="relative rounded-none border-b-2 border-transparent bg-transparent px-4 py-2.5 text-sm font-medium text-gray-600 shadow-none transition-all duration-200 data-[state=active]:border-[#3B82F6] data-[state=active]:bg-transparent data-[state=active]:text-gray-900 data-[state=active]:shadow-none"
-          >
-            Contracts
-          </TabsTrigger>
-          <TabsTrigger
-            value="leave"
-            className="relative rounded-none border-b-2 border-transparent bg-transparent px-4 py-2.5 text-sm font-medium text-gray-600 shadow-none transition-all duration-200 data-[state=active]:border-[#3B82F6] data-[state=active]:bg-transparent data-[state=active]:text-gray-900 data-[state=active]:shadow-none"
-          >
-            Leave & Attendance
-          </TabsTrigger>
-          <TabsTrigger
-            value="performance"
-            className="relative rounded-none border-b-2 border-transparent bg-transparent px-4 py-2.5 text-sm font-medium text-gray-600 shadow-none transition-all duration-200 data-[state=active]:border-[#3B82F6] data-[state=active]:bg-transparent data-[state=active]:text-gray-900 data-[state=active]:shadow-none"
-          >
-            Performance
-          </TabsTrigger>
+        <TabsList className="flex-wrap">
+          <TabsTrigger value="personal">Personal Info</TabsTrigger>
+          <TabsTrigger value="employment">Employment</TabsTrigger>
+          <TabsTrigger value="employment-history">Employment history</TabsTrigger>
+          <TabsTrigger value="history">Audit log</TabsTrigger>
+          <TabsTrigger value="documents">Documents</TabsTrigger>
+          <TabsTrigger value="contracts">Contracts</TabsTrigger>
+          <TabsTrigger value="leave">Leave & Attendance</TabsTrigger>
+          <TabsTrigger value="performance">Performance</TabsTrigger>
         </TabsList>
 
         <TabsContent value="personal" className="space-y-6">

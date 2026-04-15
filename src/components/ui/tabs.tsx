@@ -6,16 +6,19 @@ import { cn } from "@/lib/utils";
 
 const Tabs = TabsPrimitive.Root;
 
+const tabsListDefault =
+  "flex gap-0 border-b border-border bg-transparent p-0 h-auto rounded-none w-full";
+
+const tabsTriggerDefault =
+  "inline-flex items-center justify-center whitespace-nowrap px-4 pb-3 pt-0 text-sm font-medium text-muted-foreground rounded-none border-b-2 border-transparent bg-transparent transition-colors hover:text-foreground data-[state=active]:border-blue-600 data-[state=active]:text-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50";
+
 const TabsList = React.forwardRef<
   React.ComponentRef<typeof TabsPrimitive.List>,
   React.ComponentPropsWithoutRef<typeof TabsPrimitive.List>
 >(({ className, ...props }, ref) => (
   <TabsPrimitive.List
     ref={ref}
-    className={cn(
-      "inline-flex h-10 items-center justify-center rounded-md bg-muted p-1 text-muted-foreground",
-      className
-    )}
+    className={cn(tabsListDefault, className)}
     {...props}
   />
 ));
@@ -27,10 +30,7 @@ const TabsTrigger = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <TabsPrimitive.Trigger
     ref={ref}
-    className={cn(
-      "inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm",
-      className
-    )}
+    className={cn(tabsTriggerDefault, className)}
     {...props}
   />
 ));

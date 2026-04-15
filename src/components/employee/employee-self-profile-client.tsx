@@ -195,19 +195,9 @@ export function EmployeeSelfProfileClient() {
       />
 
       <Tabs defaultValue="personal" className="flex min-h-0 flex-1 flex-col gap-6">
-        <TabsList className="mb-6 inline-flex h-auto w-auto justify-start gap-0 rounded-none border-0 bg-transparent p-0">
-          <TabsTrigger
-            value="personal"
-            className="rounded-none border-b-2 border-transparent pb-2 pt-1 text-gray-500 shadow-none data-[state=active]:border-blue-600 data-[state=active]:font-medium data-[state=active]:text-blue-600 data-[state=active]:shadow-none"
-          >
-            Personal information
-          </TabsTrigger>
-          <TabsTrigger
-            value="employment"
-            className="rounded-none border-b-2 border-transparent pb-2 pt-1 text-gray-500 shadow-none hover:text-gray-700 data-[state=active]:border-blue-600 data-[state=active]:font-medium data-[state=active]:text-blue-600 data-[state=active]:shadow-none"
-          >
-            Employment information
-          </TabsTrigger>
+        <TabsList className="mb-6">
+          <TabsTrigger value="personal">Personal information</TabsTrigger>
+          <TabsTrigger value="employment">Employment information</TabsTrigger>
         </TabsList>
 
         <TabsContent

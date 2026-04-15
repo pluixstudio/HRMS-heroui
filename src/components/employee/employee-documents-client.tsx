@@ -237,13 +237,9 @@ export function EmployeeDocumentsClient() {
       />
 
       <Tabs value={tab} onValueChange={(v) => setTab(v as DocTab)}>
-        <TabsList className="mb-4 flex h-auto w-full flex-wrap gap-0 rounded-none border-0 border-b border-gray-200 bg-transparent p-0">
+        <TabsList className="mb-4 flex-wrap">
           {TAB_DEFS.map((t) => (
-            <TabsTrigger
-              key={t.id}
-              value={t.id}
-              className="-mb-px rounded-none border-b-2 border-transparent px-4 py-2 text-sm text-gray-500 shadow-none ring-offset-0 transition-none data-[state=active]:border-blue-600 data-[state=active]:bg-transparent data-[state=active]:font-medium data-[state=active]:text-blue-600 data-[state=active]:shadow-none hover:text-gray-700"
-            >
+            <TabsTrigger key={t.id} value={t.id}>
               {t.label}
             </TabsTrigger>
           ))}
