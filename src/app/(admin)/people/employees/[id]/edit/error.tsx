@@ -15,7 +15,7 @@ export default function RouteError({
   }, [error]);
 
   return (
-    <div className="space-y-4 p-6">
+    <div className="space-y-4">
       <h1 className="text-2xl font-semibold tracking-tight text-destructive">
         Something went wrong
       </h1>

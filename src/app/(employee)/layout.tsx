@@ -2,7 +2,10 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { AdminManagerShell } from "@/components/layout/AdminManagerShell";
 
-/** Same shell, topbar, and spacing as the admin app; nav comes from `getLayoutNavForRole("employee")`. */
+/**
+ * Same `AdminManagerShell` as admin/manager: one `<main>` with `px-[100px] py-6`
+ * — no separate employee padding layer.
+ */
 export default async function EmployeeLayout({
   children,
 }: {

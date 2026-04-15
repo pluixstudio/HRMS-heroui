@@ -150,7 +150,7 @@ export function AppraisalCyclesClient() {
   }
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="space-y-6">
       <PageHeader
         title="Appraisal cycles"
         description="Create and manage performance review cycles."

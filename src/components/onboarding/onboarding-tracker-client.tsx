@@ -154,7 +154,7 @@ export function OnboardingTrackerClient() {
   const trackerItems = listQuery.data?.items ?? [];
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="space-y-6">
       <PageHeader
         title="Active onboarding"
         description="Employees currently completing onboarding."

@@ -15,7 +15,7 @@ export default function AppraisalCycleDetailError({
   }, [error]);
 
   return (
-    <div className="flex min-h-[40vh] flex-col items-center justify-center gap-4 p-6">
+    <div className="flex min-h-[40vh] flex-col items-center justify-center gap-4">
       <p className="text-center text-sm text-muted-foreground">
         {error.message || "Something went wrong loading this cycle."}
       </p>

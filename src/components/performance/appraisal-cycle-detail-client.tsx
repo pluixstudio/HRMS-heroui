@@ -99,13 +99,13 @@ export function AppraisalCycleDetailClient() {
 
   if (!id) {
     return (
-      <div className="p-6 text-sm text-muted-foreground">Invalid cycle.</div>
+      <div className="text-sm text-muted-foreground">Invalid cycle.</div>
     );
   }
 
   if (isLoading || !data) {
     return (
-      <div className="space-y-6 p-6">
+      <div className="space-y-6">
         <Skeleton className="h-10 w-64" />
         <div className="grid gap-4 sm:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => (
@@ -127,7 +127,7 @@ export function AppraisalCycleDetailClient() {
   }
 
   return (
-    <div className="space-y-8 p-6">
+    <div className="space-y-8">
       <div>
         <Button type="button" variant="ghost" size="sm" className="-ml-2 mb-2" asChild>
           <Link href="/performance/appraisals">← Back to cycles</Link>

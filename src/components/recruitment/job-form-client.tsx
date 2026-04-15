@@ -214,7 +214,7 @@ export function JobFormClient({ jobId }: { jobId?: string }) {
 
   if (jobId && jobLoading) {
     return (
-      <div className="animate-pulse space-y-4 p-6">
+      <div className="animate-pulse space-y-4">
         <div className="h-8 w-64 rounded bg-[#E2E8F0]" />
         <div className="h-96 rounded-xl bg-[#F8FAFC]" />
       </div>
@@ -222,7 +222,7 @@ export function JobFormClient({ jobId }: { jobId?: string }) {
   }
 
   if (jobId && !job) {
-    return <p className="p-6 text-sm text-gray-500">Job not found.</p>;
+    return <p className="text-sm text-gray-500">Job not found.</p>;
   }
 
   const deptName =

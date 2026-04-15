@@ -190,7 +190,7 @@ export function AttendanceLogClient() {
   }
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="space-y-6">
       <PageHeader
         title="Attendance"
         description="Clock-in and clock-out records."

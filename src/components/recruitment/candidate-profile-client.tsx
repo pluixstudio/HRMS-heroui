@@ -247,7 +247,7 @@ export function CandidateProfileClient({ candidateId }: { candidateId: string })
 
   if (isError) {
     return (
-      <div className="p-6">
+      <div>
         <p className="text-sm text-destructive">
           {error?.message ?? "Could not load candidate."}
         </p>

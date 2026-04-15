@@ -93,7 +93,7 @@ export function ManagerReportProfileClient({ id }: { id: string }) {
   const name = `${data.firstName} ${data.lastName}`;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="w-full min-w-0 space-y-6">
       <Button variant="ghost" size="sm" className="-ml-2 gap-1" asChild>
         <Link href="/manager/team">
           <ArrowLeft className="h-4 w-4" />

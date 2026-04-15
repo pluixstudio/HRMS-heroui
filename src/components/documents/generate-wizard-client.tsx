@@ -230,7 +230,7 @@ export function GenerateWizardClient() {
 
   if (complete) {
     return (
-      <div className="w-full min-w-0 space-y-6 py-8 text-center">
+      <div className="w-full min-w-0 space-y-6 text-center">
         <div className="mx-auto flex size-16 items-center justify-center rounded-full bg-[#D1FAE5] text-[#065F46]">
           <Check className="size-8" aria-hidden />
         </div>

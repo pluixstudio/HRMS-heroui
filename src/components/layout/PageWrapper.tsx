@@ -1,12 +1,12 @@
 import * as React from "react";
 
 /**
- * Constrains portal page content width and padding for admin, manager, and
- * employee shells (`AdminManagerShell`).
+ * Max-width column inside `AdminManagerShell` `<main>`.
+ * Horizontal and vertical padding live only on `<main>` (single source of truth).
  */
 export function PageWrapper({ children }: { children: React.ReactNode }) {
   return (
-    <div className="max-w-screen-xl mx-auto px-6 py-6 w-full">
+    <div className="mx-auto w-full min-w-0 max-w-screen-xl">
       {children}
     </div>
   );

@@ -227,13 +227,13 @@ export function ProbationReviewFormClient() {
 
   if (!id) {
     return (
-      <div className="p-6 text-sm text-muted-foreground">Invalid review.</div>
+      <div className="text-sm text-muted-foreground">Invalid review.</div>
     );
   }
 
   if (isLoading || !r) {
     return (
-      <div className="p-6 text-sm text-muted-foreground" aria-busy="true">
+      <div className="text-sm text-muted-foreground" aria-busy="true">
         Loading review…
       </div>
     );
@@ -269,7 +269,7 @@ export function ProbationReviewFormClient() {
   }
 
   return (
-    <div className="space-y-8 p-6">
+    <div className="space-y-8">
       <div>
         <Button type="button" variant="ghost" size="sm" className="mb-2 -ml-2" asChild>
           <Link href="/performance/probation">← Back</Link>

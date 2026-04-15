@@ -15,7 +15,7 @@ export default function OnboardingSettingsError({
   }, [error]);
 
   return (
-    <div className="flex min-h-[40vh] flex-col items-center justify-center gap-4 p-6">
+    <div className="flex min-h-[40vh] flex-col items-center justify-center gap-4">
       <p className="text-center text-sm text-muted-foreground">
         {error.message || "Could not load onboarding settings."}
       </p>

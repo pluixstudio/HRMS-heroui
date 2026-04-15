@@ -5,7 +5,7 @@ export default function LeaveRequestsPage() {
   return (
     <Suspense
       fallback={
-        <div className="p-6 text-sm text-muted-foreground" aria-busy="true">
+        <div className="text-sm text-muted-foreground" aria-busy="true">
           Loading leave requests…
         </div>
       }

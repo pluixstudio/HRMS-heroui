@@ -268,7 +268,7 @@ export function EmployeeEditClient({ id }: { id: string }) {
 
   if (isLoading) {
     return (
-      <div className="mx-auto max-w-3xl space-y-6 p-6">
+      <div className="w-full min-w-0 space-y-6">
         <Skeleton className="h-10 w-64" />
         <Skeleton className="h-96 w-full rounded-xl" />
       </div>
@@ -277,7 +277,7 @@ export function EmployeeEditClient({ id }: { id: string }) {
 
   if (error || !e) {
     return (
-      <div className="p-6">
+      <div>
         <p className="text-sm text-destructive">Could not load employee.</p>
         <Button asChild variant="outline" className="mt-4">
           <Link href="/people/employees">Back to list</Link>
@@ -287,7 +287,7 @@ export function EmployeeEditClient({ id }: { id: string }) {
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-8 p-6">
+    <div className="w-full min-w-0 space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-[#111827]">
