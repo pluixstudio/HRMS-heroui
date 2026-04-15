@@ -188,13 +188,13 @@ export function EmployeeSelfProfileClient() {
   const inputClass = "h-9 px-3 text-sm";
 
   return (
-    <div className="space-y-8">
+    <div className="flex min-h-0 flex-1 flex-col space-y-8">
       <PageHeader
         title="My profile"
         description="View and update your personal information."
       />
 
-      <Tabs defaultValue="personal" className="space-y-6">
+      <Tabs defaultValue="personal" className="flex min-h-0 flex-1 flex-col space-y-6">
         <TabsList className="grid h-auto w-full max-w-md grid-cols-2 gap-0 rounded-none border-0 bg-transparent p-0 md:inline-flex md:w-auto">
           <TabsTrigger
             value="personal"
@@ -210,10 +210,17 @@ export function EmployeeSelfProfileClient() {
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="personal" className="mt-0 space-y-6 outline-none">
+        <TabsContent
+          value="personal"
+          className="mt-0 flex min-h-0 flex-1 flex-col outline-none"
+        >
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-              <div className="space-y-6">
+            <form
+              onSubmit={form.handleSubmit(onSubmit)}
+              className="flex h-full min-h-0 flex-1 flex-col"
+            >
+              <div className="flex min-h-0 flex-1 flex-col">
+                <div className="min-h-0 flex-1 space-y-6 overflow-y-auto">
                 <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
                   <Avatar className="h-20 w-20 border border-gray-200">
                     <AvatarImage src={form.watch("avatarUrl") || undefined} />
@@ -314,7 +321,6 @@ export function EmployeeSelfProfileClient() {
                     </FormItem>
                   )}
                 />
-              </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <FormField
@@ -462,21 +468,26 @@ export function EmployeeSelfProfileClient() {
                   )}
                 />
               </div>
+                </div>
 
-              <div className="sticky bottom-0 z-10 border-t border-gray-200 bg-[var(--portal-canvas,#F8FAFC)]/95 py-4 backdrop-blur supports-[backdrop-filter]:bg-[var(--portal-canvas,#F8FAFC)]/80">
-                <Button
-                  type="submit"
-                  className="h-9 rounded-lg bg-blue-600 px-6 text-sm font-medium text-white hover:bg-blue-700"
-                  disabled={update.isPending}
+                <div
+                  className="flex h-12 shrink-0 items-center border-t bg-background"
+                  style={{ borderTop: "1px solid var(--border)" }}
                 >
-                  Save changes
-                </Button>
+                  <Button
+                    type="submit"
+                    className="h-9 rounded-lg bg-blue-600 px-6 text-sm font-medium text-white hover:bg-blue-700"
+                    disabled={update.isPending}
+                  >
+                    Save changes
+                  </Button>
+                </div>
               </div>
             </form>
           </Form>
         </TabsContent>
 
-        <TabsContent value="employment" className="mt-0 outline-none">
+        <TabsContent value="employment" className="mt-0 pb-12 outline-none">
           <div className="space-y-4">
             <p className="text-sm text-muted-foreground">
               Read-only reference. Salary is not shown in the employee portal.

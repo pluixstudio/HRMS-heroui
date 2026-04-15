@@ -142,13 +142,13 @@ export function Sidebar({ variant = "desktop", onNavigate }: SidebarFrameProps) 
       </ScrollArea>
 
       {variant !== "drawer" ? (
-        <div className="shrink-0 border-t border-border p-2">
+        <div className="flex h-12 shrink-0 items-center border-t border-border px-2">
           <Button
             type="button"
             variant="ghost"
             size="sm"
             className={cn(
-              "w-full gap-2 text-muted-foreground hover:text-foreground",
+              "h-9 w-full gap-2 text-muted-foreground hover:text-foreground",
               collapsed ? "justify-center px-0" : "justify-start"
             )}
             onClick={toggleCollapsed}

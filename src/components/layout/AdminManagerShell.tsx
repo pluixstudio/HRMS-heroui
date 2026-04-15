@@ -47,15 +47,15 @@ export function AdminManagerShell({
         <main
           id="main-content"
           tabIndex={-1}
-          className="min-w-0 flex-1 overflow-y-auto outline-none"
+          className="flex min-h-0 flex-1 flex-col overflow-y-auto outline-none"
           style={{
             paddingLeft: "100px",
             paddingRight: "100px",
             paddingTop: "24px",
-            paddingBottom: "24px",
+            paddingBottom: "0",
           }}
         >
-          <PageTransition className="min-w-0 w-full">
+          <PageTransition className="flex min-h-0 w-full min-w-0 flex-1 flex-col">
             <PageWrapper>{children}</PageWrapper>
           </PageTransition>
         </main>
