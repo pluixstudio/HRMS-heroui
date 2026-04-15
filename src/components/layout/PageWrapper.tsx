@@ -2,7 +2,7 @@ import * as React from "react";
 
 /**
  * Max-width column inside `AdminManagerShell` `<main>`.
- * Horizontal and vertical padding live only on `<main>` (single source of truth).
+ * Page padding is only on `<main>` (`style={{ padding: "24px 100px" }}`).
  */
 export function PageWrapper({ children }: { children: React.ReactNode }) {
   return (

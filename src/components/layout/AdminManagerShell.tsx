@@ -50,7 +50,8 @@ export function AdminManagerShell({
         <main
           id="main-content"
           tabIndex={-1}
-          className="flex w-full min-w-0 flex-1 overflow-x-hidden overflow-y-auto px-[100px] py-6 outline-none"
+          className="min-w-0 w-full flex-1 overflow-y-auto overflow-x-hidden outline-none"
+          style={{ padding: "24px 100px" }}
         >
           <PageTransition className="min-w-0 w-full">
             <PageWrapper>{children}</PageWrapper>
