@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { useSession } from "next-auth/react";
+import { useEffectivePreviewRole } from "@/hooks/use-effective-preview-role";
 import {
   CommandDialog,
   CommandEmpty,
@@ -13,13 +13,11 @@ import {
 } from "@/components/ui/command";
 import { useSearchMenu } from "@/context/search-menu-context";
 import { getLayoutNavForRole } from "@/components/layout/layout-nav";
-import type { AppRole } from "@/types/next-auth";
 
 export function CommandPalette() {
   const { open, setOpen } = useSearchMenu();
   const router = useRouter();
-  const { data: session } = useSession();
-  const role = (session?.user?.role ?? "admin") as AppRole;
+  const role = useEffectivePreviewRole("admin");
 
   const groups = React.useMemo(() => getLayoutNavForRole(role), [role]);
 

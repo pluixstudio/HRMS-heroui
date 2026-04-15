@@ -6,6 +6,8 @@ import type { AppRole } from "@/types/next-auth";
 import {
   PREVIEW_ROLE_COOKIE,
   PREVIEW_ROLE_HEADER,
+  PREVIEW_SEED_EMAIL_BY_ROLE,
+  ROLE_QUERY_PARAM,
   effectivePreviewRoleFromRequest,
   parsePreviewRole,
 } from "@/lib/preview-role";
@@ -31,9 +33,31 @@ function previewCookieOptions(req: NextRequest) {
   };
 }
 
-/** Forwards preview role to RSC / `auth()` via request header; refreshes cookie when URL has `?preview=`. */
+function isDevPreviewRoleEnv(): boolean {
+  return (
+    process.env.NODE_ENV === "development" &&
+    Boolean(parsePreviewRole(process.env.PREVIEW_ROLE))
+  );
+}
+
+function needsDevPreviewBootstrap(req: NextAuthRequest): boolean {
+  if (!isDevPreviewRoleEnv()) return false;
+  const role = parsePreviewRole(process.env.PREVIEW_ROLE)!;
+  const expected = PREVIEW_SEED_EMAIL_BY_ROLE[role].toLowerCase();
+  const email = req.auth?.user?.email?.toLowerCase();
+  if (!email) return true;
+  return email !== expected;
+}
+
+/** Forwards preview role to RSC / `auth()` via request header; sets HttpOnly cookie only for `?preview=` (legacy). */
 function portalNext(req: NextRequest): NextResponse {
-  const urlRole = parsePreviewRole(req.nextUrl.searchParams.get("preview"));
+  const fromPreviewParam = parsePreviewRole(
+    req.nextUrl.searchParams.get("preview")
+  );
+  const fromRoleParam = parsePreviewRole(
+    req.nextUrl.searchParams.get(ROLE_QUERY_PARAM)
+  );
+  const urlRole = fromPreviewParam ?? fromRoleParam;
   const cookieRole = parsePreviewRole(req.cookies.get(PREVIEW_ROLE_COOKIE)?.value);
   const effective = urlRole ?? cookieRole;
 
@@ -46,25 +70,43 @@ function portalNext(req: NextRequest): NextResponse {
 
   const res = NextResponse.next({ request: { headers: requestHeaders } });
 
-  if (urlRole) {
-    res.cookies.set(PREVIEW_ROLE_COOKIE, urlRole, previewCookieOptions(req));
+  if (fromPreviewParam) {
+    res.cookies.set(
+      PREVIEW_ROLE_COOKIE,
+      fromPreviewParam,
+      previewCookieOptions(req)
+    );
+  } else if (fromRoleParam) {
+    res.cookies.delete(PREVIEW_ROLE_COOKIE);
   }
 
   return res;
 }
 
 function copyPreviewToUrl(req: NextRequest, url: URL) {
-  const keep = effectivePreviewRoleFromRequest(req);
-  if (keep) url.searchParams.set("preview", keep);
+  const p = parsePreviewRole(req.nextUrl.searchParams.get("preview"));
+  const r = parsePreviewRole(req.nextUrl.searchParams.get(ROLE_QUERY_PARAM));
+  if (p) url.searchParams.set("preview", p);
+  if (r) url.searchParams.set(ROLE_QUERY_PARAM, r);
+  if (!p && !r) {
+    const c = parsePreviewRole(req.cookies.get(PREVIEW_ROLE_COOKIE)?.value);
+    if (c) url.searchParams.set("preview", c);
+  }
 }
 
 function portalRedirect(req: NextRequest, to: string | URL): NextResponse {
   const dest = typeof to === "string" ? new URL(to, req.nextUrl) : new URL(to);
   copyPreviewToUrl(req, dest);
   const res = NextResponse.redirect(dest);
-  const urlRole = parsePreviewRole(req.nextUrl.searchParams.get("preview"));
-  if (urlRole) {
-    res.cookies.set(PREVIEW_ROLE_COOKIE, urlRole, previewCookieOptions(req));
+  const fromPreviewParam = parsePreviewRole(
+    req.nextUrl.searchParams.get("preview")
+  );
+  if (fromPreviewParam) {
+    res.cookies.set(
+      PREVIEW_ROLE_COOKIE,
+      fromPreviewParam,
+      previewCookieOptions(req)
+    );
   }
   return res;
 }
@@ -81,7 +123,8 @@ export const proxy = auth((req) => {
   if (
     pathname.startsWith("/api/auth") ||
     pathname.startsWith("/api/trpc") ||
-    pathname.startsWith("/api/email/send")
+    pathname.startsWith("/api/email/send") ||
+    pathname.startsWith("/api/dev/preview-auth")
   ) {
     return portalNext(req);
   }
@@ -109,6 +152,15 @@ export const proxy = auth((req) => {
 
   if (isPublic) {
     return portalNext(req);
+  }
+
+  if (needsDevPreviewBootstrap(req)) {
+    const dest = new URL("/api/dev/preview-auth", req.nextUrl);
+    dest.searchParams.set(
+      "callbackUrl",
+      req.nextUrl.pathname + req.nextUrl.search
+    );
+    return portalRedirect(req, dest);
   }
 
   if (!req.auth?.user) {

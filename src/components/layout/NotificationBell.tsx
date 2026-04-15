@@ -13,19 +13,17 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
-import { useSession } from "next-auth/react";
+import { useEffectivePreviewRole } from "@/hooks/use-effective-preview-role";
 import { trpc } from "@/lib/trpc/react";
 import { NotificationTypeGlyph } from "@/components/notifications/notification-type-icon";
 
 export function NotificationBell({ className }: { className?: string }) {
   const router = useRouter();
-  const { data: session } = useSession();
+  const effectiveRole = useEffectivePreviewRole("employee");
   const utils = trpc.useUtils();
   const [open, setOpen] = React.useState(false);
   const allNotificationsHref =
-    session?.user?.role === "employee"
-      ? "/me/notifications"
-      : "/notifications";
+    effectiveRole === "employee" ? "/me/notifications" : "/notifications";
 
   const { data: unreadCount = 0 } = trpc.notifications.unreadCount.useQuery(
     undefined,

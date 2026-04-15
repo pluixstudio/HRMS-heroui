@@ -6,9 +6,12 @@ import { useSession } from "next-auth/react";
 import { cn } from "@/lib/utils";
 import type { AppRole } from "@/types/next-auth";
 import {
-  PREVIEW_SESSION_STORAGE_KEY,
+  PREVIEW_ROLE_SESSION_STORAGE_KEY,
+  ROLE_QUERY_PARAM,
+  dispatchTabPreviewRoleChanged,
   parsePreviewRole,
 } from "@/lib/preview-role";
+import { useEffectivePreviewRole } from "@/hooks/use-effective-preview-role";
 
 const ROLES: AppRole[] = ["admin", "manager", "employee"];
 
@@ -17,8 +20,9 @@ function label(role: AppRole) {
 }
 
 /**
- * Re-applies `?preview=` from sessionStorage after in-app navigations so each
- * browser tab keeps its own role while sharing one HttpOnly cookie name.
+ * If `?role=` or legacy `?preview=` is present, persist to sessionStorage and
+ * strip the param so the URL is clean; PreviewRoleSync then re-applies `?role=`
+ * from storage for server-side preview headers.
  */
 export function PreviewRoleSync() {
   const pathname = usePathname();
@@ -27,19 +31,28 @@ export function PreviewRoleSync() {
   const qs = searchParams.toString();
 
   React.useLayoutEffect(() => {
-    const urlRole = parsePreviewRole(searchParams.get("preview"));
+    const urlRole =
+      parsePreviewRole(searchParams.get(ROLE_QUERY_PARAM)) ??
+      parsePreviewRole(searchParams.get("preview"));
     if (urlRole) {
-      sessionStorage.setItem(PREVIEW_SESSION_STORAGE_KEY, urlRole);
+      sessionStorage.setItem(PREVIEW_ROLE_SESSION_STORAGE_KEY, urlRole);
+      dispatchTabPreviewRoleChanged();
+      const next = new URLSearchParams(searchParams.toString());
+      next.delete(ROLE_QUERY_PARAM);
+      next.delete("preview");
+      const tail = next.toString();
+      router.replace(tail ? `${pathname}?${tail}` : pathname, { scroll: false });
       return;
     }
 
     const stored = parsePreviewRole(
-      sessionStorage.getItem(PREVIEW_SESSION_STORAGE_KEY)
+      sessionStorage.getItem(PREVIEW_ROLE_SESSION_STORAGE_KEY)
     );
     if (!stored) return;
 
     const next = new URLSearchParams(searchParams.toString());
-    next.set("preview", stored);
+    next.delete("preview");
+    next.set(ROLE_QUERY_PARAM, stored);
     const tail = next.toString();
     router.replace(tail ? `${pathname}?${tail}` : pathname, { scroll: false });
   }, [pathname, qs, router, searchParams]);
@@ -48,23 +61,43 @@ export function PreviewRoleSync() {
 }
 
 export function RoleSwitcher() {
-  const { data: session, status } = useSession();
+  const pathname = usePathname();
+  const { status } = useSession();
   const searchParams = useSearchParams();
+  const effective = useEffectivePreviewRole("employee");
 
+  const hasRoleParam = searchParams.has(ROLE_QUERY_PARAM);
   const hasPreviewParam = searchParams.has("preview");
+  const [persistedTab, setPersistedTab] = React.useState(false);
+
+  React.useLayoutEffect(() => {
+    setPersistedTab(
+      Boolean(
+        typeof window !== "undefined" &&
+          parsePreviewRole(
+            sessionStorage.getItem(PREVIEW_ROLE_SESSION_STORAGE_KEY)
+          )
+      )
+    );
+  }, [pathname, searchParams]);
 
   const visible =
-    process.env.NODE_ENV !== "production" || hasPreviewParam;
+    process.env.NODE_ENV !== "production" ||
+    hasPreviewParam ||
+    hasRoleParam ||
+    persistedTab;
 
   if (!visible) return null;
   if (status === "unauthenticated") return null;
 
-  const active = (session?.user?.role ?? "employee") as AppRole;
+  const active = effective;
 
   function apply(role: AppRole) {
-    sessionStorage.setItem(PREVIEW_SESSION_STORAGE_KEY, role);
+    sessionStorage.setItem(PREVIEW_ROLE_SESSION_STORAGE_KEY, role);
+    dispatchTabPreviewRoleChanged();
     const u = new URL(window.location.href);
-    u.searchParams.set("preview", role);
+    u.searchParams.delete("preview");
+    u.searchParams.set(ROLE_QUERY_PARAM, role);
     window.location.assign(u.toString());
   }
 

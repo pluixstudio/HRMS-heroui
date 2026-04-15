@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { signOut, useSession } from "next-auth/react";
+import { useEffectivePreviewRole } from "@/hooks/use-effective-preview-role";
 import { ChevronDown, LogOut, Settings, User } from "lucide-react";
 import {
   DropdownMenu,
@@ -39,6 +40,7 @@ type UserMenuProps = {
 
 export function UserMenu({ className }: UserMenuProps) {
   const { data: session } = useSession();
+  const effectiveRole = useEffectivePreviewRole("employee");
   const user = session?.user;
 
   if (!user) {
@@ -56,9 +58,9 @@ export function UserMenu({ className }: UserMenuProps) {
   }
 
   const label = initials(user.name, user.email);
-  const showSettings = user.role === "admin";
+  const showSettings = effectiveRole === "admin";
   const profileHref =
-    user.role === "employee" || user.role === "manager"
+    effectiveRole === "employee" || effectiveRole === "manager"
       ? "/me/profile"
       : "/people/employees";
 
@@ -85,7 +87,9 @@ export function UserMenu({ className }: UserMenuProps) {
             <p className="truncate text-sm font-medium text-gray-900">
               {user.name ?? user.email}
             </p>
-            <p className="truncate text-xs text-gray-500">{roleLabel(user.role)}</p>
+            <p className="truncate text-xs text-gray-500">
+              {roleLabel(effectiveRole)}
+            </p>
           </div>
           <ChevronDown size={14} className="ml-1 shrink-0 text-gray-400" aria-hidden />
         </button>

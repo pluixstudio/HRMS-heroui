@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useSession } from "next-auth/react";
+import { useEffectivePreviewRole } from "@/hooks/use-effective-preview-role";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -102,8 +102,7 @@ type SidebarFrameProps = {
 
 export function Sidebar({ variant = "desktop", onNavigate }: SidebarFrameProps) {
   const { collapsed, toggleCollapsed } = useSidebar();
-  const { data: session } = useSession();
-  const role = (session?.user?.role ?? "admin") as AppRole;
+  const role = useEffectivePreviewRole("admin");
   const showBrandText = !collapsed || variant === "drawer";
   const navCollapsed = variant === "drawer" ? false : collapsed;
 
