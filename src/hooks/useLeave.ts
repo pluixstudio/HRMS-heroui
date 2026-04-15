@@ -10,7 +10,12 @@ export {
   useLeaveBalance,
   useLeaveBalanceByEmployee,
 } from "@/hooks/useLeaveBalance";
-export { useCalendarEvents, type CalendarEventsInput } from "@/hooks/useCalendarEvents";
+export {
+  useCalendarEvents,
+  useMyCalendarEvents,
+  type CalendarEventsInput,
+  type MyCalendarEventsInput,
+} from "@/hooks/useCalendarEvents";
 export {
   useLeaveTypes,
   useLeaveTypesVisible,

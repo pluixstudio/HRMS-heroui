@@ -1,10 +1,5 @@
-import { PageHeader } from "@/components/layout/PageHeader";
+import { TeamCalendarClient } from "@/components/leave/team-calendar-client";
 
 export default function Page() {
-  return (
-    <PageHeader
-      title="My calendar"
-      description="Your leave and team visibility in one view."
-    />
-  );
+  return <TeamCalendarClient scope="employee" />;
 }

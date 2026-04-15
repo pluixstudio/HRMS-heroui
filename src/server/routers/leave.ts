@@ -77,6 +77,110 @@ async function loadHolidayDateSet() {
   return holidaySetFromList(rows);
 }
 
+const calendarRangeFieldsSchema = z.object({
+  rangeStart: z.coerce.date(),
+  rangeEnd: z.coerce.date(),
+  leaveTypeId: z.string().uuid().optional(),
+  leaveTypeIds: z.array(z.string().uuid()).optional(),
+});
+
+function leaveTypeIdsWhere(input: {
+  leaveTypeId?: string;
+  leaveTypeIds?: string[];
+}): Prisma.LeaveRequestWhereInput {
+  if (input.leaveTypeIds && input.leaveTypeIds.length > 0) {
+    return { leaveTypeId: { in: input.leaveTypeIds } };
+  }
+  if (input.leaveTypeId) {
+    return { leaveTypeId: input.leaveTypeId };
+  }
+  return {};
+}
+
+async function loadCalendarLeaveAndHolidays(
+  input: z.infer<typeof calendarRangeFieldsSchema>,
+  leaveScope: Prisma.LeaveRequestWhereInput,
+  titleMode: "team" | "self"
+) {
+  const where: Prisma.LeaveRequestWhereInput = {
+    ...leaveScope,
+    status: {
+      in: [LeaveRequestStatus.APPROVED, LeaveRequestStatus.PENDING],
+    },
+    startDate: { lte: input.rangeEnd },
+    endDate: { gte: input.rangeStart },
+    ...leaveTypeIdsWhere(input),
+  };
+
+  const [requests, holidays] = await Promise.all([
+    prisma.leaveRequest.findMany({
+      where,
+      include: {
+        employee: {
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            avatarUrl: true,
+          },
+        },
+        leaveType: true,
+        approvedBy: {
+          select: {
+            email: true,
+            employee: {
+              select: { firstName: true, lastName: true },
+            },
+          },
+        },
+      },
+    }),
+    prisma.publicHoliday.findMany({
+      where: {
+        date: { gte: input.rangeStart, lte: input.rangeEnd },
+      },
+    }),
+  ]);
+
+  const leaveEvents = requests.map((r) => {
+    const approverName = r.approvedBy?.employee
+      ? `${r.approvedBy.employee.firstName} ${r.approvedBy.employee.lastName}`
+      : r.approvedBy?.email ?? "—";
+    const title =
+      titleMode === "team"
+        ? `${r.employee.firstName} · ${r.leaveType.name}`
+        : r.leaveType.name;
+    return {
+      id: r.id,
+      kind: "leave" as const,
+      title,
+      start: r.startDate,
+      end: r.endDate,
+      allDay: true as const,
+      status: r.status,
+      workingDays: Number(r.workingDays),
+      employee: r.employee,
+      leaveType: {
+        id: r.leaveType.id,
+        name: r.leaveType.name,
+        colorHex: r.leaveType.colorHex,
+      },
+      approverName,
+    };
+  });
+
+  const holidayEvents = holidays.map((h) => ({
+    id: `holiday-${h.id}`,
+    kind: "holiday" as const,
+    title: h.name,
+    start: h.date,
+    end: h.date,
+    allDay: true as const,
+  }));
+
+  return { leaveEvents, holidayEvents };
+}
+
 function validateRangeNoBlockedEndpoints(
   start: Date,
   end: Date,
@@ -672,101 +776,36 @@ export const leaveRouter = createTRPCRouter({
 
   calendarEvents: adminProcedure
     .input(
-      z.object({
-        rangeStart: z.coerce.date(),
-        rangeEnd: z.coerce.date(),
+      calendarRangeFieldsSchema.extend({
         departmentId: z.string().uuid().optional(),
         managerId: z.string().uuid().optional(),
-        leaveTypeId: z.string().uuid().optional(),
-        leaveTypeIds: z.array(z.string().uuid()).optional(),
       })
     )
     .query(async ({ input }) => {
-      const typeFilter =
-        input.leaveTypeIds && input.leaveTypeIds.length > 0
-          ? { leaveTypeId: { in: input.leaveTypeIds } }
-          : input.leaveTypeId
-            ? { leaveTypeId: input.leaveTypeId }
-            : {};
-
-      const where: Prisma.LeaveRequestWhereInput = {
-        status: {
-          in: [LeaveRequestStatus.APPROVED, LeaveRequestStatus.PENDING],
+      return loadCalendarLeaveAndHolidays(
+        input,
+        {
+          employee: {
+            ...(input.departmentId
+              ? { departmentId: input.departmentId }
+              : {}),
+            ...(input.managerId ? { managerId: input.managerId } : {}),
+          },
         },
-        startDate: { lte: input.rangeEnd },
-        endDate: { gte: input.rangeStart },
-        ...typeFilter,
-        employee: {
-          ...(input.departmentId
-            ? { departmentId: input.departmentId }
-            : {}),
-          ...(input.managerId ? { managerId: input.managerId } : {}),
-        },
-      };
+        "team"
+      );
+    }),
 
-      const [requests, holidays] = await Promise.all([
-        prisma.leaveRequest.findMany({
-          where,
-          include: {
-            employee: {
-              select: {
-                id: true,
-                firstName: true,
-                lastName: true,
-                avatarUrl: true,
-              },
-            },
-            leaveType: true,
-            approvedBy: {
-              select: {
-                email: true,
-                employee: {
-                  select: { firstName: true, lastName: true },
-                },
-              },
-            },
-          },
-        }),
-        prisma.publicHoliday.findMany({
-          where: {
-            date: { gte: input.rangeStart, lte: input.rangeEnd },
-          },
-        }),
-      ]);
-
-      const leaveEvents = requests.map((r) => {
-        const approverName = r.approvedBy?.employee
-          ? `${r.approvedBy.employee.firstName} ${r.approvedBy.employee.lastName}`
-          : r.approvedBy?.email ?? "—";
-        return {
-          id: r.id,
-          kind: "leave" as const,
-          title: `${r.employee.firstName} · ${r.leaveType.name}`,
-          start: r.startDate,
-          end: r.endDate,
-          allDay: true as const,
-          status: r.status,
-          workingDays: Number(r.workingDays),
-          employee: r.employee,
-          leaveType: {
-            id: r.leaveType.id,
-            name: r.leaveType.name,
-            colorHex: r.leaveType.colorHex,
-          },
-          approverName,
-        };
-      });
-
-      const holidayEvents = holidays.map((h) => ({
-        id: `holiday-${h.id}`,
-        kind: "holiday" as const,
-        title: h.name,
-        start: h.date,
-        end: h.date,
-        allDay: true as const,
-      }));
-
-      return { leaveEvents, holidayEvents };
+  /** Employee portal: same shape as calendarEvents, scoped to the signed-in employee. */
+  myCalendarEvents: protectedProcedure
+    .input(calendarRangeFieldsSchema)
+    .query(async ({ ctx, input }) => {
+      const emp = await requireEmployee(ctx.user.id);
+      return loadCalendarLeaveAndHolidays(
+        input,
+        { employeeId: emp.id },
+        "self"
+      );
     }),
 
   listManagersForFilter: adminProcedure.query(async () => {

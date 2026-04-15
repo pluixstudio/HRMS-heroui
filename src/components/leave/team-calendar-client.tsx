@@ -24,8 +24,8 @@ import { enUS } from "date-fns/locale";
 import "react-big-calendar/lib/css/react-big-calendar.css";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 
-import { useCalendarEvents } from "@/hooks/useCalendarEvents";
-import { useLeaveTypes } from "@/hooks/useLeaveTypes";
+import { useCalendarEvents, useMyCalendarEvents } from "@/hooks/useCalendarEvents";
+import { useLeaveTypes, useLeaveTypesVisible } from "@/hooks/useLeaveTypes";
 import { useDepartments } from "@/hooks/useDepartments";
 import { contrastTextOnHex } from "@/lib/calendar-colors";
 import { Button } from "@/components/ui/button";
@@ -83,7 +83,17 @@ function navigateDate(view: View, date: Date, dir: "prev" | "next" | "today") {
   return addWeeks(date, m);
 }
 
-export function TeamCalendarClient() {
+export type TeamCalendarScope = "team" | "employee";
+
+export type TeamCalendarClientProps = {
+  /** `team` = admin team calendar; `employee` = current user's leave only. */
+  scope?: TeamCalendarScope;
+};
+
+export function TeamCalendarClient({
+  scope = "team",
+}: TeamCalendarClientProps) {
+  const isTeam = scope === "team";
   const [currentDate, setCurrentDate] = React.useState(() => new Date());
   const [view, setView] = React.useState<View>(Views.MONTH);
   const [range, setRange] = React.useState({
@@ -95,16 +105,38 @@ export function TeamCalendarClient() {
   /** "all" or a single leave type id */
   const [leaveTypeFilter, setLeaveTypeFilter] = React.useState<string>("all");
 
-  const { data: departments } = useDepartments();
-  const { data: leaveTypes } = useLeaveTypes();
-
-  const { data, isLoading } = useCalendarEvents({
-    rangeStart: range.start,
-    rangeEnd: range.end,
-    departmentId: departmentId === "all" ? undefined : departmentId,
-    leaveTypeIds:
-      leaveTypeFilter === "all" ? undefined : [leaveTypeFilter],
+  const { data: departments } = useDepartments({ enabled: isTeam });
+  const { data: leaveTypesAdmin } = useLeaveTypes({ enabled: isTeam });
+  const { data: leaveTypesEmployee } = useLeaveTypesVisible({
+    enabled: !isTeam,
   });
+  const leaveTypes = isTeam ? leaveTypesAdmin : leaveTypesEmployee;
+
+  const teamCalendarQuery = useCalendarEvents(
+    {
+      rangeStart: range.start,
+      rangeEnd: range.end,
+      departmentId: departmentId === "all" ? undefined : departmentId,
+      leaveTypeIds:
+        leaveTypeFilter === "all" ? undefined : [leaveTypeFilter],
+    },
+    { enabled: isTeam }
+  );
+
+  const myCalendarQuery = useMyCalendarEvents(
+    {
+      rangeStart: range.start,
+      rangeEnd: range.end,
+      leaveTypeIds:
+        leaveTypeFilter === "all" ? undefined : [leaveTypeFilter],
+    },
+    { enabled: !isTeam }
+  );
+
+  const data = isTeam ? teamCalendarQuery.data : myCalendarQuery.data;
+  const isLoading = isTeam
+    ? teamCalendarQuery.isLoading
+    : myCalendarQuery.isLoading;
 
   const events = React.useMemo((): CalEvent[] => {
     if (!data) return [];
@@ -199,11 +231,19 @@ export function TeamCalendarClient() {
     [view, currentDate]
   );
 
+  const emptyHint = isTeam
+    ? "No leave events in this period"
+    : "No leave booked in this period";
+
   return (
     <div className="space-y-4">
       <PageHeader
-        title="Team calendar"
-        description="Approved leave and public holidays."
+        title={isTeam ? "Team calendar" : "My calendar"}
+        description={
+          isTeam
+            ? "Approved leave and public holidays."
+            : "Your approved and pending leave, plus company holidays. Pending requests appear slightly faded."
+        }
       />
 
       <div className="mb-4 flex flex-col gap-4 rounded-xl border border-gray-200 bg-white p-4 lg:flex-row lg:items-center lg:justify-between">
@@ -275,19 +315,21 @@ export function TeamCalendarClient() {
       </div>
 
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <Select value={departmentId} onValueChange={setDepartmentId}>
-          <SelectTrigger className="h-9 w-44 border-gray-200">
-            <SelectValue placeholder="All departments" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All departments</SelectItem>
-            {(departments ?? []).map((d) => (
-              <SelectItem key={d.id} value={d.id}>
-                {d.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        {isTeam ? (
+          <Select value={departmentId} onValueChange={setDepartmentId}>
+            <SelectTrigger className="h-9 w-44 border-gray-200">
+              <SelectValue placeholder="All departments" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All departments</SelectItem>
+              {(departments ?? []).map((d) => (
+                <SelectItem key={d.id} value={d.id}>
+                  {d.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        ) : null}
         <Select value={leaveTypeFilter} onValueChange={setLeaveTypeFilter}>
           <SelectTrigger className="h-9 w-56 border-gray-200">
             <SelectValue placeholder="Leave type" />
@@ -341,7 +383,7 @@ export function TeamCalendarClient() {
               <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-background/40">
                 <div className="flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-3 text-sm text-muted-foreground shadow-sm">
                   <CalendarDays className="size-4" aria-hidden />
-                  No leave events in this period
+                  {emptyHint}
                 </div>
               </div>
             ) : null}
@@ -355,7 +397,9 @@ export function TeamCalendarClient() {
       >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Leave details</DialogTitle>
+            <DialogTitle>
+              {isTeam ? "Leave details" : "Your leave"}
+            </DialogTitle>
           </DialogHeader>
           {selected?.resource?.kind === "leave" ? (
             <div className="flex gap-3">
