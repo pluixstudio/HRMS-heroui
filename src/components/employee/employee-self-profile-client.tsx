@@ -12,7 +12,7 @@ import {
 } from "@/lib/employee-format";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Form,
   FormControl,
@@ -194,337 +194,335 @@ export function EmployeeSelfProfileClient() {
         description="View and update your personal information."
       />
 
-      <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-          <Card>
-            <CardHeader className="mb-4 border-b border-gray-100 pb-3">
-              <CardTitle className="text-base font-semibold">
-                Personal information
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
-                <Avatar className="h-20 w-20 border border-gray-200">
-                  <AvatarImage src={form.watch("avatarUrl") || undefined} />
-                  <AvatarFallback className="text-lg">
-                    {data.firstName[0]}
-                    {data.lastName[0]}
-                  </AvatarFallback>
-                </Avatar>
-                <div className="space-y-2">
-                  <p className="text-sm font-medium text-foreground">
-                    {displayName}
-                  </p>
-                  <FileUploadButton
-                    id="self-profile-avatar"
-                    label="Change photo"
-                    accept="image/jpeg,image/png,image/webp,image/gif"
-                    disabled={avatarBusy}
-                    onFileChange={(f) => void onAvatarFile(f)}
-                  />
-                  <p className="text-xs text-muted-foreground">
-                    JPEG, PNG, WebP or GIF · max 2MB
-                  </p>
-                </div>
-              </div>
-
-              <div className="divide-y divide-gray-100">
-                <ReadRow
-                  label="Legal name"
-                  value={`${data.firstName} ${data.lastName}`}
-                />
-                <ReadRow label="Work email" value={data.email} />
-                <ReadRow
-                  label="Employee code"
-                  value={data.employeeCode}
-                  monospace
-                />
-                <ReadRow
-                  label="Date of birth"
-                  value={
-                    data.dateOfBirth
-                      ? format(data.dateOfBirth, "d MMMM yyyy")
-                      : "—"
-                  }
-                />
-                <ReadRow label="Gender" value={data.gender} />
-              </div>
-
-              <FormField
-                control={form.control}
-                name="preferredName"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Preferred name</FormLabel>
-                    <FormControl>
-                      <Input
-                        {...field}
-                        autoComplete="nickname"
-                        className={inputClass}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="personalEmail"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Personal email</FormLabel>
-                    <FormControl>
-                      <Input
-                        {...field}
-                        type="email"
-                        autoComplete="email"
-                        className={inputClass}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="phone"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Phone</FormLabel>
-                    <FormControl>
-                      <Input
-                        {...field}
-                        type="tel"
-                        autoComplete="tel"
-                        className={inputClass}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="mb-4 border-b border-gray-100 pb-3">
-              <CardTitle className="text-base font-semibold">Address</CardTitle>
-            </CardHeader>
-            <CardContent className="grid gap-4 sm:grid-cols-2">
-              <FormField
-                control={form.control}
-                name="addressLine1"
-                render={({ field }) => (
-                  <FormItem className="sm:col-span-2">
-                    <FormLabel>Line 1</FormLabel>
-                    <FormControl>
-                      <Input
-                        {...field}
-                        autoComplete="street-address"
-                        className={inputClass}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="addressLine2"
-                render={({ field }) => (
-                  <FormItem className="sm:col-span-2">
-                    <FormLabel>Line 2</FormLabel>
-                    <FormControl>
-                      <Input {...field} className={inputClass} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="city"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>City</FormLabel>
-                    <FormControl>
-                      <Input
-                        {...field}
-                        autoComplete="address-level2"
-                        className={inputClass}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="region"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Region / state</FormLabel>
-                    <FormControl>
-                      <Input
-                        {...field}
-                        autoComplete="address-level1"
-                        className={inputClass}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="postalCode"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Postal code</FormLabel>
-                    <FormControl>
-                      <Input
-                        {...field}
-                        autoComplete="postal-code"
-                        className={inputClass}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="country"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Country</FormLabel>
-                    <FormControl>
-                      <Input
-                        {...field}
-                        autoComplete="country-name"
-                        className={inputClass}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="mb-4 border-b border-gray-100 pb-3">
-              <CardTitle className="text-base font-semibold">
-                Emergency contact
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="grid gap-4 sm:grid-cols-2">
-              <FormField
-                control={form.control}
-                name="emergencyName"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Name</FormLabel>
-                    <FormControl>
-                      <Input {...field} className={inputClass} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="emergencyPhone"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Phone</FormLabel>
-                    <FormControl>
-                      <Input
-                        {...field}
-                        type="tel"
-                        className={inputClass}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="emergencyRelationship"
-                render={({ field }) => (
-                  <FormItem className="sm:col-span-2">
-                    <FormLabel>Relationship</FormLabel>
-                    <FormControl>
-                      <Input {...field} className={inputClass} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </CardContent>
-          </Card>
-
-          <div className="sticky bottom-0 z-10 border-t border-gray-200 bg-[var(--portal-canvas,#F8FAFC)]/95 py-4 backdrop-blur supports-[backdrop-filter]:bg-[var(--portal-canvas,#F8FAFC)]/80">
-            <Button
-              type="submit"
-              className="h-9 rounded-lg bg-blue-600 px-6 text-sm font-medium text-white hover:bg-blue-700"
-              disabled={update.isPending}
-            >
-              Save changes
-            </Button>
-          </div>
-        </form>
-      </Form>
-
-      <Card>
-        <CardHeader className="mb-4 space-y-1 border-b border-gray-100 pb-3">
-          <CardTitle className="text-base font-semibold">
+      <Tabs defaultValue="personal" className="space-y-6">
+        <TabsList className="grid h-auto w-full max-w-md grid-cols-2 gap-0 rounded-none border-0 bg-transparent p-0 md:inline-flex md:w-auto">
+          <TabsTrigger
+            value="personal"
+            className="rounded-none border-b-2 border-transparent pb-2 pt-1 text-gray-500 shadow-none data-[state=active]:border-blue-600 data-[state=active]:font-medium data-[state=active]:text-blue-600 data-[state=active]:shadow-none"
+          >
+            Personal information
+          </TabsTrigger>
+          <TabsTrigger
+            value="employment"
+            className="rounded-none border-b-2 border-transparent pb-2 pt-1 text-gray-500 shadow-none hover:text-gray-700 data-[state=active]:border-blue-600 data-[state=active]:font-medium data-[state=active]:text-blue-600 data-[state=active]:shadow-none"
+          >
             Employment information
-          </CardTitle>
-          <p className="text-sm text-muted-foreground">
-            Read-only reference. Salary is not shown in the employee portal.
-          </p>
-        </CardHeader>
-        <CardContent className="divide-y divide-gray-100">
-          <ReadRow label="Job title" value={data.jobTitle} />
-          <ReadRow label="Department" value={data.department.name} />
-          <ReadRow
-            label="Manager"
-            value={
-              data.manager
-                ? `${data.manager.firstName} ${data.manager.lastName}`
-                : "—"
-            }
-          />
-          <ReadRow
-            label="Employment type"
-            value={employmentTypeLabel(data.employmentType)}
-          />
-          <ReadRow
-            label="Start date"
-            value={format(data.startDate, "d MMMM yyyy")}
-          />
-          <ReadRow label="Work location" value={data.workLocation.replace(/_/g, " ")} />
-          <ReadRow
-            label="Hours per week"
-            value={Number(data.hoursPerWeek).toString()}
-          />
-          <ReadRow
-            label="Pay frequency"
-            value={payFrequencyLabel(data.payFrequency)}
-          />
-          <ReadRow
-            label="Status"
-            value={employeeStatusLabel(data.status)}
-          />
-        </CardContent>
-        <CardContent className="border-t border-border pt-4">
-          <p className="text-center text-xs text-muted-foreground">
-            Contact HR to update employment details.
-          </p>
-        </CardContent>
-      </Card>
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="personal" className="mt-0 space-y-6 outline-none">
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+              <div className="space-y-6">
+                <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+                  <Avatar className="h-20 w-20 border border-gray-200">
+                    <AvatarImage src={form.watch("avatarUrl") || undefined} />
+                    <AvatarFallback className="text-lg">
+                      {data.firstName[0]}
+                      {data.lastName[0]}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="space-y-2">
+                    <p className="text-sm font-medium text-foreground">
+                      {displayName}
+                    </p>
+                    <FileUploadButton
+                      id="self-profile-avatar"
+                      label="Change photo"
+                      accept="image/jpeg,image/png,image/webp,image/gif"
+                      disabled={avatarBusy}
+                      onFileChange={(f) => void onAvatarFile(f)}
+                    />
+                    <p className="text-xs text-muted-foreground">
+                      JPEG, PNG, WebP or GIF · max 2MB
+                    </p>
+                  </div>
+                </div>
+
+                <div className="divide-y divide-gray-100">
+                  <ReadRow
+                    label="Legal name"
+                    value={`${data.firstName} ${data.lastName}`}
+                  />
+                  <ReadRow label="Work email" value={data.email} />
+                  <ReadRow
+                    label="Employee code"
+                    value={data.employeeCode}
+                    monospace
+                  />
+                  <ReadRow
+                    label="Date of birth"
+                    value={
+                      data.dateOfBirth
+                        ? format(data.dateOfBirth, "d MMMM yyyy")
+                        : "—"
+                    }
+                  />
+                  <ReadRow label="Gender" value={data.gender} />
+                </div>
+
+                <FormField
+                  control={form.control}
+                  name="preferredName"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Preferred name</FormLabel>
+                      <FormControl>
+                        <Input
+                          {...field}
+                          autoComplete="nickname"
+                          className={inputClass}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="personalEmail"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Personal email</FormLabel>
+                      <FormControl>
+                        <Input
+                          {...field}
+                          type="email"
+                          autoComplete="email"
+                          className={inputClass}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="phone"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Phone</FormLabel>
+                      <FormControl>
+                        <Input
+                          {...field}
+                          type="tel"
+                          autoComplete="tel"
+                          className={inputClass}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <FormField
+                  control={form.control}
+                  name="addressLine1"
+                  render={({ field }) => (
+                    <FormItem className="sm:col-span-2">
+                      <FormLabel>Line 1</FormLabel>
+                      <FormControl>
+                        <Input
+                          {...field}
+                          autoComplete="street-address"
+                          className={inputClass}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="addressLine2"
+                  render={({ field }) => (
+                    <FormItem className="sm:col-span-2">
+                      <FormLabel>Line 2</FormLabel>
+                      <FormControl>
+                        <Input {...field} className={inputClass} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="city"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>City</FormLabel>
+                      <FormControl>
+                        <Input
+                          {...field}
+                          autoComplete="address-level2"
+                          className={inputClass}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="region"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Region / state</FormLabel>
+                      <FormControl>
+                        <Input
+                          {...field}
+                          autoComplete="address-level1"
+                          className={inputClass}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="postalCode"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Postal code</FormLabel>
+                      <FormControl>
+                        <Input
+                          {...field}
+                          autoComplete="postal-code"
+                          className={inputClass}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="country"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Country</FormLabel>
+                      <FormControl>
+                        <Input
+                          {...field}
+                          autoComplete="country-name"
+                          className={inputClass}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <FormField
+                  control={form.control}
+                  name="emergencyName"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Name</FormLabel>
+                      <FormControl>
+                        <Input {...field} className={inputClass} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="emergencyPhone"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Phone</FormLabel>
+                      <FormControl>
+                        <Input
+                          {...field}
+                          type="tel"
+                          className={inputClass}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="emergencyRelationship"
+                  render={({ field }) => (
+                    <FormItem className="sm:col-span-2">
+                      <FormLabel>Relationship</FormLabel>
+                      <FormControl>
+                        <Input {...field} className={inputClass} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <div className="sticky bottom-0 z-10 border-t border-gray-200 bg-[var(--portal-canvas,#F8FAFC)]/95 py-4 backdrop-blur supports-[backdrop-filter]:bg-[var(--portal-canvas,#F8FAFC)]/80">
+                <Button
+                  type="submit"
+                  className="h-9 rounded-lg bg-blue-600 px-6 text-sm font-medium text-white hover:bg-blue-700"
+                  disabled={update.isPending}
+                >
+                  Save changes
+                </Button>
+              </div>
+            </form>
+          </Form>
+        </TabsContent>
+
+        <TabsContent value="employment" className="mt-0 outline-none">
+          <div className="space-y-4">
+            <p className="text-sm text-muted-foreground">
+              Read-only reference. Salary is not shown in the employee portal.
+            </p>
+            <div className="divide-y divide-gray-100">
+              <ReadRow label="Job title" value={data.jobTitle} />
+              <ReadRow label="Department" value={data.department.name} />
+              <ReadRow
+                label="Manager"
+                value={
+                  data.manager
+                    ? `${data.manager.firstName} ${data.manager.lastName}`
+                    : "—"
+                }
+              />
+              <ReadRow
+                label="Employment type"
+                value={employmentTypeLabel(data.employmentType)}
+              />
+              <ReadRow
+                label="Start date"
+                value={format(data.startDate, "d MMMM yyyy")}
+              />
+              <ReadRow
+                label="Work location"
+                value={data.workLocation.replace(/_/g, " ")}
+              />
+              <ReadRow
+                label="Hours per week"
+                value={Number(data.hoursPerWeek).toString()}
+              />
+              <ReadRow
+                label="Pay frequency"
+                value={payFrequencyLabel(data.payFrequency)}
+              />
+              <ReadRow
+                label="Status"
+                value={employeeStatusLabel(data.status)}
+              />
+            </div>
+            <p className="border-t border-border pt-4 text-center text-xs text-muted-foreground">
+              Contact HR to update employment details.
+            </p>
+          </div>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
