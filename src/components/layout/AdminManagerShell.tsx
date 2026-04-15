@@ -9,6 +9,10 @@ import { CommandPalette } from "@/components/layout/CommandPalette";
 import { PageTransition } from "@/components/layout/page-transition";
 import { PageWrapper } from "@/components/layout/PageWrapper";
 import { useSidebar } from "@/context/sidebar-context";
+import {
+  PreviewRoleSync,
+  RoleSwitcher,
+} from "@/components/dev/RoleSwitcher";
 
 export function AdminManagerShell({
   children,
@@ -69,6 +73,11 @@ export function AdminManagerShell({
       ) : null}
 
       <CommandPalette />
+
+      <React.Suspense fallback={null}>
+        <PreviewRoleSync />
+        <RoleSwitcher />
+      </React.Suspense>
     </div>
   );
 }

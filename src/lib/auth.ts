@@ -1,6 +1,12 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
+import { cookies, headers } from "next/headers";
+import {
+  PREVIEW_ROLE_COOKIE,
+  PREVIEW_ROLE_HEADER,
+  parsePreviewRole,
+} from "@/lib/preview-role";
 import type { AppRole } from "@/types/next-auth";
 import {
   clearLoginThrottle,
@@ -130,6 +136,24 @@ export const {
         session.user.email = (token.email as string) ?? session.user.email;
         session.user.name = (token.name as string) ?? session.user.name;
         session.user.role = token.role as AppRole;
+
+        const uid = (token.sub ?? token.id) as string | undefined;
+        if (uid) {
+          const h = await headers();
+          const fromHeader = parsePreviewRole(h.get(PREVIEW_ROLE_HEADER));
+          const ck = await cookies();
+          const fromCookie = parsePreviewRole(
+            ck.get(PREVIEW_ROLE_COOKIE)?.value
+          );
+          const preview = fromHeader ?? fromCookie;
+          if (
+            preview === "admin" ||
+            preview === "manager" ||
+            preview === "employee"
+          ) {
+            session.user.role = preview;
+          }
+        }
       }
       return session;
     },

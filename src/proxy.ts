@@ -1,5 +1,14 @@
 import { NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
+import type { NextAuthRequest } from "next-auth";
 import { auth } from "@/lib/auth";
+import type { AppRole } from "@/types/next-auth";
+import {
+  PREVIEW_ROLE_COOKIE,
+  PREVIEW_ROLE_HEADER,
+  effectivePreviewRoleFromRequest,
+  parsePreviewRole,
+} from "@/lib/preview-role";
 
 function managerForbiddenPath(pathname: string): boolean {
   if (pathname.startsWith("/people/departments")) return true;
@@ -12,6 +21,60 @@ function managerForbiddenPath(pathname: string): boolean {
   return false;
 }
 
+function previewCookieOptions(req: NextRequest) {
+  return {
+    httpOnly: true,
+    sameSite: "lax" as const,
+    maxAge: 15 * 60,
+    path: "/",
+    secure: req.nextUrl.protocol === "https:",
+  };
+}
+
+/** Forwards preview role to RSC / `auth()` via request header; refreshes cookie when URL has `?preview=`. */
+function portalNext(req: NextRequest): NextResponse {
+  const urlRole = parsePreviewRole(req.nextUrl.searchParams.get("preview"));
+  const cookieRole = parsePreviewRole(req.cookies.get(PREVIEW_ROLE_COOKIE)?.value);
+  const effective = urlRole ?? cookieRole;
+
+  const requestHeaders = new Headers(req.headers);
+  if (effective) {
+    requestHeaders.set(PREVIEW_ROLE_HEADER, effective);
+  } else {
+    requestHeaders.delete(PREVIEW_ROLE_HEADER);
+  }
+
+  const res = NextResponse.next({ request: { headers: requestHeaders } });
+
+  if (urlRole) {
+    res.cookies.set(PREVIEW_ROLE_COOKIE, urlRole, previewCookieOptions(req));
+  }
+
+  return res;
+}
+
+function copyPreviewToUrl(req: NextRequest, url: URL) {
+  const keep = effectivePreviewRoleFromRequest(req);
+  if (keep) url.searchParams.set("preview", keep);
+}
+
+function portalRedirect(req: NextRequest, to: string | URL): NextResponse {
+  const dest = typeof to === "string" ? new URL(to, req.nextUrl) : new URL(to);
+  copyPreviewToUrl(req, dest);
+  const res = NextResponse.redirect(dest);
+  const urlRole = parsePreviewRole(req.nextUrl.searchParams.get("preview"));
+  if (urlRole) {
+    res.cookies.set(PREVIEW_ROLE_COOKIE, urlRole, previewCookieOptions(req));
+  }
+  return res;
+}
+
+function accessRole(req: NextAuthRequest): AppRole {
+  const preview = effectivePreviewRoleFromRequest(req);
+  if (preview && req.auth?.user) return preview;
+  return (req.auth?.user?.role ?? "employee") as AppRole;
+}
+
 export const proxy = auth((req) => {
   const { pathname } = req.nextUrl;
 
@@ -20,21 +83,21 @@ export const proxy = auth((req) => {
     pathname.startsWith("/api/trpc") ||
     pathname.startsWith("/api/email/send")
   ) {
-    return NextResponse.next();
+    return portalNext(req);
   }
 
   if (
     req.auth?.user &&
     (pathname === "/login" || pathname === "/signup")
   ) {
-    const r = req.auth.user.role;
+    const r = accessRole(req);
     const dest =
       r === "admin"
         ? "/dashboard"
         : r === "manager"
           ? "/manager/dashboard"
           : "/me/dashboard";
-    return NextResponse.redirect(new URL(dest, req.nextUrl));
+    return portalRedirect(req, dest);
   }
 
   const isPublic =
@@ -45,46 +108,45 @@ export const proxy = auth((req) => {
     pathname.startsWith("/careers");
 
   if (isPublic) {
-    return NextResponse.next();
+    return portalNext(req);
   }
 
   if (!req.auth?.user) {
     const login = new URL("/login", req.nextUrl);
-    login.searchParams.set("callbackUrl", pathname);
-    return NextResponse.redirect(login);
+    login.searchParams.set(
+      "callbackUrl",
+      req.nextUrl.pathname + req.nextUrl.search
+    );
+    return portalRedirect(req, login);
   }
 
-  const role = req.auth.user.role;
+  const role = accessRole(req);
 
   if (role === "employee") {
     const allowed =
       pathname.startsWith("/me") || pathname.startsWith("/onboarding");
     if (!allowed) {
-      return NextResponse.redirect(new URL("/me/dashboard", req.nextUrl));
+      return portalRedirect(req, new URL("/me/dashboard", req.nextUrl));
     }
-    return NextResponse.next();
+    return portalNext(req);
   }
 
   if (role === "manager") {
     if (pathname.startsWith("/dashboard")) {
-      return NextResponse.redirect(
-        new URL("/manager/dashboard", req.nextUrl)
-      );
+      return portalRedirect(req, new URL("/manager/dashboard", req.nextUrl));
     }
     if (managerForbiddenPath(pathname)) {
-      return NextResponse.redirect(
-        new URL("/manager/dashboard", req.nextUrl)
-      );
+      return portalRedirect(req, new URL("/manager/dashboard", req.nextUrl));
     }
   }
 
   if (pathname.startsWith("/analytics") && role !== "admin") {
     const dest =
       role === "manager" ? "/manager/dashboard" : "/me/dashboard";
-    return NextResponse.redirect(new URL(dest, req.nextUrl));
+    return portalRedirect(req, new URL(dest, req.nextUrl));
   }
 
-  return NextResponse.next();
+  return portalNext(req);
 });
 
 export const config = {

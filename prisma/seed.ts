@@ -3,8 +3,8 @@ dotenv.config()
 
 import { prisma } from '../src/lib/prisma'
 
-/** Default password for seeded accounts (plain text; auth compares with === for now). */
-const SEED_PASSWORD = 'Password123!'
+/** Default password for seeded preview accounts (plain text; auth compares with === for now). */
+const SEED_PASSWORD = 'Admin123!'
 
 /** Stable IDs for seeded jobs, candidates, workflow, and tasks. */
 const SEED_IDS = {
@@ -29,7 +29,7 @@ async function main() {
   console.log('Seeding...')
 
   const passwordHash = SEED_PASSWORD
-  console.log(`Seeded users use password: ${SEED_PASSWORD}`)
+  console.log(`Seeded users (admin@ / manager@ / employee@hrportal.com) use password: ${SEED_PASSWORD}`)
 
   // Clear FK dependents so department / leaveType wipes succeed
   await prisma.interviewNote.deleteMany({})
