@@ -38,15 +38,20 @@ type UserMenuProps = {
 };
 
 export function UserMenu({ className }: UserMenuProps) {
-  const { data: session, status } = useSession();
+  const { data: session } = useSession();
   const user = session?.user;
 
-  if (status === "loading" || !user) {
+  if (!user) {
     return (
       <div
-        className={cn("h-9 w-9 shrink-0 animate-pulse rounded-full bg-muted", className)}
+        className={cn(
+          "flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-600 text-xs font-semibold text-white",
+          className
+        )}
         aria-hidden
-      />
+      >
+        U
+      </div>
     );
   }
 
@@ -68,7 +73,7 @@ export function UserMenu({ className }: UserMenuProps) {
           )}
           aria-label="Account menu"
         >
-          <Avatar className="h-9 w-9 shrink-0 border border-gray-200">
+          <Avatar className="h-9 w-9 shrink-0 border border-gray-200 bg-blue-600">
             {user.image ? (
               <AvatarImage src={user.image} alt="" />
             ) : null}

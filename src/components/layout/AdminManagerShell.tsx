@@ -42,7 +42,7 @@ export function AdminManagerShell({
 
       <div
         className={cn(
-          "flex min-h-screen w-full min-w-0 flex-col overflow-x-hidden",
+          "flex min-h-screen w-full min-w-0 flex-col",
           collapsed ? "md:ml-16" : "md:ml-56"
         )}
       >
