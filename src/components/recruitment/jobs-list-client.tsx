@@ -325,7 +325,7 @@ export function JobsListClient() {
     debouncedSearch.trim() !== "" || status !== "all" || departmentId !== "all";
 
   return (
-    <div className="mx-auto max-w-screen-xl space-y-6">
+    <div className="w-full min-w-0 space-y-6">
       <PageHeader
         title="Job listings"
         description="Manage open roles and hiring funnels."

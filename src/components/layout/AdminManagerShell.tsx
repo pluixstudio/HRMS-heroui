@@ -32,12 +32,12 @@ export function AdminManagerShell({
   }, [mobileNav]);
 
   return (
-    <div className="min-h-screen bg-[var(--portal-canvas,#F8FAFC)]">
+    <div className="min-h-screen min-w-0 overflow-x-hidden bg-[var(--portal-canvas,#F8FAFC)]">
       <Sidebar variant="desktop" />
 
       <div
         className={cn(
-          "flex min-h-screen w-full min-w-0 flex-col",
+          "flex min-h-screen w-full min-w-0 flex-col overflow-x-hidden",
           collapsed ? "md:ml-16" : "md:ml-56"
         )}
       >
@@ -45,9 +45,11 @@ export function AdminManagerShell({
         <main
           id="main-content"
           tabIndex={-1}
-          className="flex w-full min-w-0 flex-1 overflow-auto px-8 py-8 outline-none"
+          className="flex w-full min-w-0 flex-1 overflow-x-hidden overflow-y-auto px-[100px] py-8 outline-none"
         >
-          <PageTransition>{children}</PageTransition>
+          <PageTransition className="min-w-0 w-full">
+            {children}
+          </PageTransition>
         </main>
       </div>
 

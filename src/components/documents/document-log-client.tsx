@@ -123,7 +123,7 @@ export function DocumentLogClient() {
     Boolean(dateTo);
 
   return (
-    <div className="mx-auto max-w-screen-xl space-y-6">
+    <div className="w-full min-w-0 space-y-6">
       <PageHeader
         title="Document log"
         description="All generated documents and signature statuses."

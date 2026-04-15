@@ -194,7 +194,7 @@ export function TemplatesLibraryClient() {
   }, [templates, formatFilter]);
 
   return (
-    <div className="mx-auto max-w-screen-xl space-y-6">
+    <div className="w-full min-w-0 space-y-6">
       <PageHeader
         title="Template library"
         description="Upload and manage document templates."

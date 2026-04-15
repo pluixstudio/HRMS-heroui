@@ -294,7 +294,7 @@ export function EmployeeProfileClient({ id }: { id: string }) {
 
   return (
     <div className="space-y-6">
-      <div className="sticky top-0 z-20 -mx-4 border-b border-[#E2E8F0] bg-white px-4 py-4 shadow-sm sm:-mx-6 sm:px-6">
+      <div className="sticky top-0 z-20 border-b border-[#E2E8F0] bg-white py-4 shadow-sm">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
             <div className="flex flex-wrap items-start gap-4">

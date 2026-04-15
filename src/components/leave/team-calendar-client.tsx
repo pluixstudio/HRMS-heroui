@@ -345,7 +345,7 @@ export function TeamCalendarClient({
         </Select>
       </div>
 
-      <div className="team-calendar-rbc relative min-h-[560px] rounded-xl border border-border bg-white p-2 shadow-sm dark:bg-card">
+      <div className="team-calendar-rbc relative min-h-[560px] overflow-x-auto rounded-xl border border-border bg-white p-2 shadow-sm dark:bg-card">
         {isLoading ? (
           <div className="flex h-[560px] flex-col gap-2 p-4">
             {Array.from({ length: 12 }).map((_, i) => (

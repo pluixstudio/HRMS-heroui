@@ -230,7 +230,7 @@ export function GenerateWizardClient() {
 
   if (complete) {
     return (
-      <div className="mx-auto max-w-lg space-y-6 px-4 py-12 text-center md:px-6">
+      <div className="w-full min-w-0 space-y-6 py-8 text-center">
         <div className="mx-auto flex size-16 items-center justify-center rounded-full bg-[#D1FAE5] text-[#065F46]">
           <Check className="size-8" aria-hidden />
         </div>
@@ -261,7 +261,7 @@ export function GenerateWizardClient() {
   const nextDisabled = step === 0 && !selectedTemplateId;
 
   return (
-    <div className="mx-auto max-w-screen-xl space-y-6">
+    <div className="w-full min-w-0 space-y-6">
       <PageHeader
         title="Generate document"
         description="Four-step wizard with preview and optional e-signature."

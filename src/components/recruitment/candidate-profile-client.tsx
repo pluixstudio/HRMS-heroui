@@ -257,7 +257,7 @@ export function CandidateProfileClient({ candidateId }: { candidateId: string })
 
   if (isLoading || !candidate) {
     return (
-      <div className="animate-pulse space-y-4 p-6">
+      <div className="animate-pulse space-y-4">
         <div className="h-10 w-64 rounded bg-[#E2E8F0]" />
         <div className="h-64 rounded-xl bg-[#F8FAFC]" />
       </div>
@@ -265,7 +265,7 @@ export function CandidateProfileClient({ candidateId }: { candidateId: string })
   }
 
   return (
-    <div className="mx-auto max-w-screen-xl space-y-6 px-4 py-6 md:px-6">
+    <div className="w-full min-w-0 space-y-6">
       <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
           <Avatar className="size-20 shrink-0 border-2 border-[#E2E8F0]">

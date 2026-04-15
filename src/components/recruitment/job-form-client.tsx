@@ -239,8 +239,8 @@ export function JobFormClient({ jobId }: { jobId?: string }) {
   );
 
   return (
-    <div className="mx-auto max-w-screen-xl space-y-6">
-      <div className="sticky top-0 z-10 -mx-6 flex flex-col gap-3 border-b border-gray-200 bg-white px-6 py-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="w-full min-w-0 space-y-6">
+      <div className="sticky top-0 z-10 flex flex-col gap-3 border-b border-gray-200 bg-white py-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-[#111827]">
             {jobId ? "Edit job" : "Create job"}
