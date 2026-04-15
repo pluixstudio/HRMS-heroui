@@ -53,7 +53,9 @@ export function UserMenu({ className }: UserMenuProps) {
   const label = initials(user.name, user.email);
   const showSettings = user.role === "admin";
   const profileHref =
-    user.role === "employee" ? "/me/profile" : "/people/employees";
+    user.role === "employee" || user.role === "manager"
+      ? "/me/profile"
+      : "/people/employees";
 
   return (
     <DropdownMenu>

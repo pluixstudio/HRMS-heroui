@@ -1,7 +1,8 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
-import { EmployeeShell } from "@/components/layout/EmployeeShell";
+import { AdminManagerShell } from "@/components/layout/AdminManagerShell";
 
+/** Same shell, topbar, and spacing as the admin app; nav comes from `getLayoutNavForRole("employee")`. */
 export default async function EmployeeLayout({
   children,
 }: {
@@ -11,5 +12,5 @@ export default async function EmployeeLayout({
   if (!session?.user) {
     redirect("/login");
   }
-  return <EmployeeShell>{children}</EmployeeShell>;
+  return <AdminManagerShell>{children}</AdminManagerShell>;
 }

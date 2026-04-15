@@ -13,12 +13,13 @@ import {
 } from "@/components/ui/command";
 import { useSearchMenu } from "@/context/search-menu-context";
 import { getLayoutNavForRole } from "@/components/layout/layout-nav";
+import type { AppRole } from "@/types/next-auth";
 
 export function CommandPalette() {
   const { open, setOpen } = useSearchMenu();
   const router = useRouter();
   const { data: session } = useSession();
-  const role = session?.user?.role ?? "admin";
+  const role = (session?.user?.role ?? "admin") as AppRole;
 
   const groups = React.useMemo(() => getLayoutNavForRole(role), [role]);
 

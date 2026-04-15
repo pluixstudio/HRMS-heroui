@@ -24,6 +24,10 @@ import {
   BarChart3,
   Bell,
   Plug,
+  Plane,
+  FolderOpen,
+  UserCircle,
+  LineChart,
 } from "lucide-react";
 import type { AppRole } from "@/types/next-auth";
 
@@ -41,6 +45,72 @@ export type LayoutNavGroup = {
   label: string;
   items: LayoutNavItem[];
 };
+
+/** Employee portal (`/me/*`) — used when session role is `employee`. */
+export const employeeNavGroups: LayoutNavGroup[] = [
+  {
+    label: "Overview",
+    items: [
+      {
+        href: "/me/dashboard",
+        label: "Dashboard",
+        icon: LayoutDashboard,
+      },
+    ],
+  },
+  {
+    label: "My Work",
+    items: [
+      { href: "/me/leave", label: "Leave", icon: Plane },
+      { href: "/me/calendar", label: "Calendar", icon: Calendar },
+      { href: "/me/documents", label: "Documents", icon: FolderOpen },
+      { href: "/me/performance", label: "Performance", icon: LineChart },
+      { href: "/me/onboarding", label: "Onboarding", icon: ClipboardList },
+    ],
+  },
+  {
+    label: "My Info",
+    items: [{ href: "/me/profile", label: "Profile", icon: UserCircle }],
+  },
+];
+
+/** Manager portal — used when session role is `manager`. */
+export const managerNavGroups: LayoutNavGroup[] = [
+  {
+    label: "Overview",
+    items: [
+      {
+        href: "/manager/dashboard",
+        label: "Dashboard",
+        icon: LayoutDashboard,
+      },
+    ],
+  },
+  {
+    label: "My Team",
+    items: [
+      { href: "/manager/team", label: "Team", icon: Contact },
+      {
+        href: "/manager/approvals",
+        label: "Leave Approvals",
+        icon: ClipboardList,
+      },
+    ],
+  },
+  {
+    label: "My Work",
+    items: [
+      { href: "/me/leave", label: "Leave", icon: Plane },
+      { href: "/me/calendar", label: "Calendar", icon: Calendar },
+      { href: "/me/documents", label: "Documents", icon: FolderOpen },
+      { href: "/me/performance", label: "Performance", icon: LineChart },
+    ],
+  },
+  {
+    label: "My Info",
+    items: [{ href: "/me/profile", label: "Profile", icon: UserCircle }],
+  },
+];
 
 const ALL: AppRole[] = ["admin", "manager", "employee"];
 
@@ -259,6 +329,12 @@ export function getLayoutNavForRole(role: AppRole): LayoutNavGroup[] {
     role === "admin" || role === "manager" || role === "employee"
       ? role
       : "admin";
+  if (normalized === "employee") {
+    return employeeNavGroups;
+  }
+  if (normalized === "manager") {
+    return managerNavGroups;
+  }
   return layoutNavGroups
     .map((g) => ({
       label: g.label,

@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { AdminManagerShell } from "@/components/layout/AdminManagerShell";
 
+/** Same shell, topbar, and spacing as the admin app; nav comes from `getLayoutNavForRole("manager")`. */
 export default async function ManagerLayout({
   children,
 }: {
