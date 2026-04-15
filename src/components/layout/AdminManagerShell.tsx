@@ -37,7 +37,7 @@ export function AdminManagerShell({
 
       <div
         className={cn(
-          "flex min-h-screen flex-col",
+          "flex min-h-screen w-full min-w-0 flex-col",
           collapsed ? "md:ml-16" : "md:ml-56"
         )}
       >
@@ -45,11 +45,9 @@ export function AdminManagerShell({
         <main
           id="main-content"
           tabIndex={-1}
-          className="flex-1 overflow-auto px-8 py-8 outline-none"
+          className="flex w-full min-w-0 flex-1 overflow-auto px-8 py-8 outline-none"
         >
-          <div className="mx-auto w-full max-w-screen-2xl">
-            <PageTransition>{children}</PageTransition>
-          </div>
+          <PageTransition>{children}</PageTransition>
         </main>
       </div>
 

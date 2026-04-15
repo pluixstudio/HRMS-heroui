@@ -232,7 +232,7 @@ export function AdminDashboardClient() {
   }, [funnelQ.data]);
 
   return (
-    <div className="mx-auto max-w-screen-xl min-w-0 space-y-8">
+    <div className="w-full min-w-0 space-y-8">
       <PageHeader
         title="Overview"
         description="People, leave, hiring, and activity at a glance."
