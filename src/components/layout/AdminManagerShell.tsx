@@ -2,24 +2,25 @@
 
 import * as React from "react";
 import { usePathname } from "next/navigation";
-import { cn } from "@/lib/utils";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { TopBar } from "@/components/layout/TopBar";
 import { CommandPalette } from "@/components/layout/CommandPalette";
 import { PageTransition } from "@/components/layout/page-transition";
 import { PageWrapper } from "@/components/layout/PageWrapper";
-import { useSidebar } from "@/context/sidebar-context";
 import {
   PreviewRoleSync,
   RoleSwitcher,
 } from "@/components/dev/RoleSwitcher";
 
+/**
+ * Admin, manager, and employee portals share this shell: flex row (sidebar + column),
+ * padded top bar and main (inline styles, 100px horizontal).
+ */
 export function AdminManagerShell({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const { collapsed } = useSidebar();
   const pathname = usePathname();
   const [mobileNav, setMobileNav] = React.useState(false);
 
@@ -37,21 +38,22 @@ export function AdminManagerShell({
   }, [mobileNav]);
 
   return (
-    <div className="min-h-screen min-w-0 overflow-x-hidden bg-[var(--portal-canvas,#F8FAFC)]">
+    <div className="flex h-screen w-screen overflow-hidden bg-[var(--portal-canvas,#F8FAFC)]">
       <Sidebar variant="desktop" />
 
-      <div
-        className={cn(
-          "flex min-h-screen w-full min-w-0 flex-col",
-          collapsed ? "md:ml-16" : "md:ml-56"
-        )}
-      >
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         <TopBar onOpenMobileNav={() => setMobileNav(true)} />
+
         <main
           id="main-content"
           tabIndex={-1}
-          className="min-w-0 w-full flex-1 overflow-y-auto overflow-x-hidden outline-none"
-          style={{ padding: "24px 100px" }}
+          className="min-w-0 flex-1 overflow-y-auto outline-none"
+          style={{
+            paddingLeft: "100px",
+            paddingRight: "100px",
+            paddingTop: "24px",
+            paddingBottom: "24px",
+          }}
         >
           <PageTransition className="min-w-0 w-full">
             <PageWrapper>{children}</PageWrapper>

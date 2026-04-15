@@ -5,7 +5,7 @@ import { AdminManagerShell } from "@/components/layout/AdminManagerShell";
 /**
  * Admin workspace routes. Managers may access shared modules (e.g. People, Time)
  * per RBAC; employees are redirected to self-service.
- * Shell: `AdminManagerShell` — horizontal padding only on `<main>` (`padding: 24px 100px`).
+ * Shell: `AdminManagerShell` — `h-screen` flex row; padding on top bar and `<main>` (inline styles).
  */
 export default async function AdminLayout({
   children,

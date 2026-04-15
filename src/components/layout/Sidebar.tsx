@@ -252,7 +252,7 @@ export function Sidebar({ variant = "desktop", onNavigate }: SidebarFrameProps) 
   return (
     <aside
       className={cn(
-        "fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-border bg-[var(--portal-sidebar,#F8FAFC)] shadow-sm md:flex",
+        "hidden h-full shrink-0 border-r border-border bg-[var(--portal-sidebar,#F8FAFC)] shadow-sm md:flex md:flex-col",
         collapsed ? "w-16" : "w-56"
       )}
     >

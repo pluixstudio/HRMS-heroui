@@ -4,7 +4,7 @@ import { AdminManagerShell } from "@/components/layout/AdminManagerShell";
 
 /**
  * Same shell and top bar as the admin app; nav comes from `getLayoutNavForRole("manager")`.
- * Shell: `AdminManagerShell` — horizontal padding only on `<main>` (`padding: 24px 100px`).
+ * Shell: `AdminManagerShell` — `h-screen` flex row; padding on top bar and `<main>` (inline styles).
  */
 export default async function ManagerLayout({
   children,

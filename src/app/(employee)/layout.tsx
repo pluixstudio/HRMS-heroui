@@ -3,8 +3,7 @@ import { auth } from "@/lib/auth";
 import { AdminManagerShell } from "@/components/layout/AdminManagerShell";
 
 /**
- * Same `AdminManagerShell` as admin/manager: one `<main>` with inline
- * `padding: 24px 100px` — no separate employee padding layer.
+ * Same `AdminManagerShell` as admin/manager (`h-screen` flex shell; top bar + `<main>` padding via inline styles).
  */
 export default async function EmployeeLayout({
   children,
