@@ -36,6 +36,16 @@ export function EmployeeDashboardClient() {
   const dash = trpc.employees.myDashboard.useQuery();
   const balance = useLeaveBalance();
 
+  const balanceRows = React.useMemo(() => {
+    const b = balance.data;
+    if (!b?.balances?.length) return [];
+    const byType = new Map<string, (typeof b.balances)[number]>();
+    for (const row of b.balances) {
+      if (!byType.has(row.leaveTypeId)) byType.set(row.leaveTypeId, row);
+    }
+    return [...byType.values()];
+  }, [balance.data]);
+
   if (dash.isLoading || balance.isLoading) {
     return (
       <div className="space-y-6">
@@ -58,18 +68,9 @@ export function EmployeeDashboardClient() {
   }
 
   const d = dash.data!;
-  const b = balance.data!;
-
-  const balanceRows = React.useMemo(() => {
-    const byType = new Map<string, (typeof b.balances)[number]>();
-    for (const row of b.balances) {
-      if (!byType.has(row.leaveTypeId)) byType.set(row.leaveTypeId, row);
-    }
-    return [...byType.values()];
-  }, [b.balances]);
 
   return (
-    <div className="mx-auto min-w-0 max-w-3xl space-y-8">
+    <div className="space-y-8">
       <PageHeader
         title="My dashboard"
         description="Your leave, documents, and upcoming reviews."

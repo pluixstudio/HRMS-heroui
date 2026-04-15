@@ -212,7 +212,7 @@ export function EmployeeLeaveClient() {
   );
 
   return (
-    <div className="min-w-0 space-y-8 p-6">
+    <div className="space-y-8">
       <PageHeader
         title="Leave"
         description="Request time off and view your balance."
@@ -314,7 +314,7 @@ export function EmployeeLeaveClient() {
         <Form {...form}>
           <form
             onSubmit={form.handleSubmit(onSubmit)}
-            className="mx-auto max-w-2xl space-y-4"
+            className="space-y-4"
           >
             <FormField
               control={form.control}

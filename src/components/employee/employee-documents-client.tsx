@@ -219,7 +219,7 @@ export function EmployeeDocumentsClient() {
   const list = docs ?? [];
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6 px-6">
+    <div className="space-y-6">
       <PageHeader
         title="My documents"
         description="Your contracts, policies, and uploaded files."

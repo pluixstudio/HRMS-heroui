@@ -188,7 +188,7 @@ export function EmployeeSelfProfileClient() {
   const inputClass = "h-9 px-3 text-sm";
 
   return (
-    <div className="mx-auto min-w-0 max-w-2xl space-y-8 px-6">
+    <div className="space-y-8">
       <PageHeader
         title="My profile"
         description="View and update your personal information."
@@ -465,7 +465,7 @@ export function EmployeeSelfProfileClient() {
             </CardContent>
           </Card>
 
-          <div className="sticky bottom-0 z-10 -mx-6 border-t border-gray-200 bg-[var(--portal-canvas,#F8FAFC)]/95 px-6 py-4 backdrop-blur supports-[backdrop-filter]:bg-[var(--portal-canvas,#F8FAFC)]/80">
+          <div className="sticky bottom-0 z-10 border-t border-gray-200 bg-[var(--portal-canvas,#F8FAFC)]/95 py-4 backdrop-blur supports-[backdrop-filter]:bg-[var(--portal-canvas,#F8FAFC)]/80">
             <Button
               type="submit"
               className="h-9 rounded-lg bg-blue-600 px-6 text-sm font-medium text-white hover:bg-blue-700"
