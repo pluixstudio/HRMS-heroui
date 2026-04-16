@@ -11,10 +11,11 @@ import {
   PreviewRoleSync,
   RoleSwitcher,
 } from "@/components/dev/RoleSwitcher";
+import { SHELL_HORIZONTAL_PADDING } from "@/components/layout/shell-padding";
 
 /**
  * Admin, manager, and employee portals share this shell: flex row (sidebar + column),
- * padded top bar and main (inline styles, 52px horizontal).
+ * padded top bar and main (see SHELL_HORIZONTAL_PADDING).
  */
 export function AdminManagerShell({
   children,
@@ -49,8 +50,8 @@ export function AdminManagerShell({
           tabIndex={-1}
           className="flex min-h-0 flex-1 flex-col overflow-y-auto outline-none"
           style={{
-            paddingLeft: "52px",
-            paddingRight: "52px",
+            paddingLeft: SHELL_HORIZONTAL_PADDING,
+            paddingRight: SHELL_HORIZONTAL_PADDING,
             paddingTop: "24px",
             paddingBottom: "0",
           }}

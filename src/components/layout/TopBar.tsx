@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { useSearchMenu } from "@/context/search-menu-context";
 import { NotificationBell } from "@/components/layout/NotificationBell";
 import { UserMenu } from "@/components/layout/UserMenu";
+import { SHELL_HORIZONTAL_PADDING } from "@/components/layout/shell-padding";
 
 type TopBarProps = {
   onOpenMobileNav: () => void;
@@ -51,7 +52,10 @@ export function TopBar({ onOpenMobileNav }: TopBarProps) {
     <header
       role="banner"
       className="flex h-16 shrink-0 items-center justify-between border-b border-border bg-background"
-      style={{ paddingLeft: "52px", paddingRight: "52px" }}
+      style={{
+        paddingLeft: SHELL_HORIZONTAL_PADDING,
+        paddingRight: SHELL_HORIZONTAL_PADDING,
+      }}
     >
       <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
         <div className="shrink-0 md:hidden">
