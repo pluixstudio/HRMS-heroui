@@ -14,7 +14,7 @@ import {
 
 /**
  * Admin, manager, and employee portals share this shell: flex row (sidebar + column),
- * padded top bar and main (inline styles, 100px horizontal).
+ * padded top bar and main (inline styles, 52px horizontal).
  */
 export function AdminManagerShell({
   children,
@@ -49,8 +49,8 @@ export function AdminManagerShell({
           tabIndex={-1}
           className="flex min-h-0 flex-1 flex-col overflow-y-auto outline-none"
           style={{
-            paddingLeft: "100px",
-            paddingRight: "100px",
+            paddingLeft: "52px",
+            paddingRight: "52px",
             paddingTop: "24px",
             paddingBottom: "0",
           }}

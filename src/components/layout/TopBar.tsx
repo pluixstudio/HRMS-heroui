@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { Menu, Search } from "lucide-react";
+import { Menu, Moon, Search, Sun } from "lucide-react";
+import { useTheme } from "next-themes";
 import { useSession } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -40,12 +41,17 @@ export function SearchBar() {
 export function TopBar({ onOpenMobileNav }: TopBarProps) {
   const { setOpen } = useSearchMenu();
   const { data, status } = useSession();
+  const { resolvedTheme, setTheme } = useTheme();
+  const [mounted, setMounted] = React.useState(false);
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
 
   return (
     <header
       role="banner"
-      className="flex h-16 shrink-0 items-center justify-between border-b bg-white"
-      style={{ paddingLeft: "100px", paddingRight: "100px" }}
+      className="flex h-16 shrink-0 items-center justify-between border-b border-border bg-background"
+      style={{ paddingLeft: "52px", paddingRight: "52px" }}
     >
       <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
         <div className="shrink-0 md:hidden">
@@ -76,6 +82,22 @@ export function TopBar({ onOpenMobileNav }: TopBarProps) {
       </div>
 
       <div className="flex flex-shrink-0 items-center gap-3">
+        <button
+          type="button"
+          onClick={() =>
+            setTheme(resolvedTheme === "dark" ? "light" : "dark")
+          }
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md transition-colors hover:bg-accent"
+          aria-label="Toggle dark mode"
+        >
+          {!mounted ? (
+            <Moon size={16} className="text-muted-foreground" aria-hidden />
+          ) : resolvedTheme === "dark" ? (
+            <Sun size={16} className="text-muted-foreground" aria-hidden />
+          ) : (
+            <Moon size={16} className="text-muted-foreground" aria-hidden />
+          )}
+        </button>
         <NotificationBell />
         {status === "loading" ? (
           <div
