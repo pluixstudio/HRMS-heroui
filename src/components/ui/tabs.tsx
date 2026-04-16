@@ -7,10 +7,11 @@ import { cn } from "@/lib/utils";
 const Tabs = TabsPrimitive.Root;
 
 const tabsListDefault =
-  "flex gap-0 border-b border-border bg-transparent p-0 h-auto rounded-none w-full";
+  "flex gap-0 border-b border-border bg-transparent p-0 h-auto rounded-none";
 
+/** Matches notifications portal: underline only; `-mb-px` merges active border with list border. */
 const tabsTriggerDefault =
-  "inline-flex items-center justify-center whitespace-nowrap px-4 pb-3 pt-0 text-sm font-medium text-muted-foreground rounded-none border-b-2 border-transparent bg-transparent transition-colors hover:text-foreground data-[state=active]:border-blue-600 data-[state=active]:text-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50";
+  "px-4 pb-3 pt-0 text-sm font-medium text-muted-foreground rounded-none border-b-2 border-transparent data-[state=active]:border-blue-600 data-[state=active]:text-blue-600 bg-transparent hover:text-foreground transition-colors -mb-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50";
 
 const TabsList = React.forwardRef<
   React.ComponentRef<typeof TabsPrimitive.List>,
