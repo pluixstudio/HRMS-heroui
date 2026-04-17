@@ -53,7 +53,7 @@ export function AdminManagerShell({
             paddingLeft: SHELL_HORIZONTAL_PADDING,
             paddingRight: SHELL_HORIZONTAL_PADDING,
             paddingTop: "24px",
-            paddingBottom: "0",
+            paddingBottom: "52px",
           }}
         >
           <PageTransition className="flex min-h-0 w-full min-w-0 flex-1 flex-col">

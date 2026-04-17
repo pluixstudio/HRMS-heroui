@@ -114,8 +114,8 @@ export function Sidebar({ variant = "desktop", onNavigate }: SidebarFrameProps) 
           collapsed && variant !== "drawer" && "justify-center px-2"
         )}
       >
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-green-600">
-          <span className="text-sm font-bold text-white">HR</span>
+        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-green-600 text-sm font-bold text-white">
+          F
         </div>
         {showBrandText ? (
           <div className="flex min-w-0 flex-col justify-center gap-0.5 overflow-hidden">

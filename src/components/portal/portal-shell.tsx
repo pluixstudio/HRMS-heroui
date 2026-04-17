@@ -188,8 +188,8 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
               collapsed && "flex-1 justify-center pl-0"
             )}
           >
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary text-sm font-bold text-primary-foreground shadow-sm">
-              HR
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-green-600 text-sm font-bold text-white shadow-sm">
+              F
             </div>
             {!collapsed && (
               <div className="min-w-0 leading-tight">
@@ -231,7 +231,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
       >
         <PortalTopbar onOpenMobileNav={() => setMobileNav(true)} />
 
-        <main className="flex-1">
+        <main className="flex-1" style={{ paddingBottom: "52px" }}>
           <div className="portal-container mx-auto w-full px-4 py-6 sm:px-5 sm:py-8 md:px-6 lg:px-8 xl:px-10 2xl:px-12">
             {children}
           </div>
@@ -248,10 +248,10 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
           />
           <aside className="fixed inset-y-0 left-0 z-50 flex w-[min(100vw-3rem,300px)] flex-col border-r border-border bg-card shadow-2xl md:hidden">
             <div className="flex h-14 items-center gap-3 border-b border-border px-4">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-sm font-bold text-primary-foreground">
-                HR
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-green-600 text-sm font-bold text-white">
+                F
               </div>
-              <span className="font-semibold">Menu</span>
+              <span className="font-semibold">Fíric</span>
             </div>
             <ScrollArea className="flex-1">
               <NavLinks
