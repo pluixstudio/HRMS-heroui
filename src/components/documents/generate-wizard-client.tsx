@@ -280,9 +280,9 @@ export function GenerateWizardClient() {
                     className={cn(
                       "flex h-9 w-9 items-center justify-center rounded-full border-2 text-sm font-semibold transition-all duration-200",
                       isDone &&
-                        "border-blue-600 bg-blue-600 text-white",
+                        "border-green-600 bg-green-600 text-white",
                       isCurrent &&
-                        "border-blue-600 bg-blue-600 text-white",
+                        "border-green-600 bg-green-600 text-white",
                       isFuture &&
                         "border-gray-300 bg-white text-gray-400"
                     )}
@@ -308,7 +308,7 @@ export function GenerateWizardClient() {
                   <div
                     className={cn(
                       "mx-1 sm:mx-2 h-0.5 min-h-[2px] flex-1 rounded-full transition-colors duration-200",
-                      i < step ? "bg-blue-600" : "bg-gray-200"
+                      i < step ? "bg-green-600" : "bg-gray-200"
                     )}
                     aria-hidden
                   />
@@ -342,7 +342,7 @@ export function GenerateWizardClient() {
                   className={cn(
                     "h-8 rounded-full border px-4 text-sm transition-colors",
                     active
-                      ? "border-blue-600 bg-blue-600 text-white"
+                      ? "border-green-600 bg-green-600 text-white"
                       : "border-gray-200 bg-white text-gray-600 hover:border-gray-300"
                   )}
                 >
@@ -375,19 +375,19 @@ export function GenerateWizardClient() {
                   className={cn(
                     "rounded-xl border p-4 text-left transition-colors",
                     selectedTemplateId === t.id
-                      ? "border-[#1E40AF] bg-[#DBEAFE]/40 ring-2 ring-[#3B82F6]/40"
+                      ? "border-[#2E7D32] bg-[#E8F5E9]/40 ring-2 ring-[#4CAF50]/40"
                       : "border-[#E2E8F0] bg-white hover:bg-[#F8FAFC]"
                   )}
                 >
                   <div className="flex items-center gap-2">
-                    <FileText className="size-5 text-[#1E40AF]" />
+                    <FileText className="size-5 text-[#2E7D32]" />
                     <span className="font-medium text-[#111827]">{t.name}</span>
                   </div>
                   <div className="mt-2 flex flex-wrap gap-1">
                     <span className="rounded bg-[#F3F4F6] px-2 py-0.5 text-[10px] text-[#374151]">
                       {docCategoryLabel(t.category)}
                     </span>
-                    <span className="rounded bg-[#DBEAFE] px-2 py-0.5 text-[10px] text-[#1E40AF]">
+                    <span className="rounded bg-[#E8F5E9] px-2 py-0.5 text-[10px] text-[#2E7D32]">
                       {docFormatLabel(t.format)}
                     </span>
                   </div>
@@ -513,8 +513,8 @@ export function GenerateWizardClient() {
           <div className="min-w-0">
             <Label className="mb-2 block">Document preview</Label>
             <div className="h-[min(640px,72vh)] overflow-y-auto rounded-xl border border-[#E2E8F0] bg-white p-6 text-sm leading-relaxed shadow-inner">
-              <div className="border-b-2 border-[#1E40AF] pb-4">
-                <div className="text-lg font-semibold text-[#1E40AF]">
+              <div className="border-b-2 border-[#2E7D32] pb-4">
+                <div className="text-lg font-semibold text-[#2E7D32]">
                   {companyDisplayName()}
                 </div>
                 <div className="mt-1 text-xs text-[#6B7280]">Official document</div>
@@ -538,7 +538,7 @@ export function GenerateWizardClient() {
                       type="button"
                       variant="ghost"
                       size="sm"
-                      className="h-7 text-xs text-[#1E40AF]"
+                      className="h-7 text-xs text-[#2E7D32]"
                       onClick={() =>
                         setResolved((r) => ({
                           ...r,
@@ -577,21 +577,21 @@ export function GenerateWizardClient() {
             <legend className="text-sm font-medium text-[#111827]">
               Signature provider
             </legend>
-            <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-[#E2E8F0] p-3 has-[:checked]:border-[#1E40AF] has-[:checked]:bg-[#EFF6FF]">
+            <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-[#E2E8F0] p-3 has-[:checked]:border-[#2E7D32] has-[:checked]:bg-[#E8F5E9]">
               <input
                 type="radio"
                 name="sig"
-                className="size-4 accent-[#1E40AF]"
+                className="size-4 accent-[#2E7D32]"
                 checked={sigMode === "DOCUSIGN"}
                 onChange={() => setSigMode("DOCUSIGN")}
               />
               <span className="text-sm text-[#111827]">DocuSign</span>
             </label>
-            <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-[#E2E8F0] p-3 has-[:checked]:border-[#1E40AF] has-[:checked]:bg-[#EFF6FF]">
+            <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-[#E2E8F0] p-3 has-[:checked]:border-[#2E7D32] has-[:checked]:bg-[#E8F5E9]">
               <input
                 type="radio"
                 name="sig"
-                className="size-4 accent-[#1E40AF]"
+                className="size-4 accent-[#2E7D32]"
                 checked={sigMode === "NONE"}
                 onChange={() => setSigMode("NONE")}
               />

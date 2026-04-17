@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 
 const PALETTE = [
-  { bg: "bg-[#DBEAFE]", text: "text-[#1E40AF]" },
+  { bg: "bg-[#E8F5E9]", text: "text-[#2E7D32]" },
   { bg: "bg-[#D1FAE5]", text: "text-[#065F46]" },
   { bg: "bg-[#FEF3C7]", text: "text-[#92400E]" },
   { bg: "bg-[#E0E7FF]", text: "text-[#3730A3]" },

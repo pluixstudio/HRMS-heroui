@@ -26,7 +26,7 @@ export function SearchBar() {
         onClick={() => setOpen(true)}
         className={cn(
           "flex h-8 w-full items-center gap-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-left text-sm text-muted-foreground transition-colors",
-          "hover:border-[#1E40AF]/30 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6]/40"
+          "hover:border-[#2E7D32]/30 hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4CAF50]/40"
         )}
       >
         <Search className="h-4 w-4 shrink-0 opacity-50" aria-hidden />
@@ -105,7 +105,7 @@ export function TopBar({ onOpenMobileNav }: TopBarProps) {
         <NotificationBell />
         {status === "loading" ? (
           <div
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-600 text-xs font-semibold text-white"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-green-600 text-xs font-semibold text-white"
             aria-hidden
           >
             {(data as { user?: { name?: string | null } } | null | undefined)

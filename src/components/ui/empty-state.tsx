@@ -35,9 +35,9 @@ function Illustration({
             d="M24 36h28l8 10h44a8 8 0 018 8v44a8 8 0 01-8 8H24a8 8 0 01-8-8V44a8 8 0 018-8z"
             stroke="currentColor"
             strokeWidth="2.5"
-            fill="#DBEAFE"
+            fill="#E8F5E9"
           />
-          <path d="M24 36h40l6 8H24V36z" fill="#1E40AF" opacity="0.35" />
+          <path d="M24 36h40l6 8H24V36z" fill="#2E7D32" opacity="0.35" />
         </svg>
       );
     case "calendar":
@@ -51,14 +51,14 @@ function Illustration({
             rx="8"
             stroke="currentColor"
             strokeWidth="2.5"
-            fill="#DBEAFE"
+            fill="#E8F5E9"
           />
           <path d="M20 44h80" stroke="currentColor" strokeWidth="2.5" />
-          <rect x="36" y="16" width="8" height="16" rx="2" fill="#1E40AF" opacity="0.5" />
-          <rect x="76" y="16" width="8" height="16" rx="2" fill="#1E40AF" opacity="0.5" />
-          <circle cx="44" cy="68" r="4" fill="#1E40AF" opacity="0.4" />
-          <circle cx="60" cy="68" r="4" fill="#1E40AF" opacity="0.4" />
-          <circle cx="76" cy="68" r="4" fill="#1E40AF" opacity="0.4" />
+          <rect x="36" y="16" width="8" height="16" rx="2" fill="#2E7D32" opacity="0.5" />
+          <rect x="76" y="16" width="8" height="16" rx="2" fill="#2E7D32" opacity="0.5" />
+          <circle cx="44" cy="68" r="4" fill="#2E7D32" opacity="0.4" />
+          <circle cx="60" cy="68" r="4" fill="#2E7D32" opacity="0.4" />
+          <circle cx="76" cy="68" r="4" fill="#2E7D32" opacity="0.4" />
         </svg>
       );
     case "chart":
@@ -66,14 +66,14 @@ function Illustration({
         <svg className={common} viewBox="0 0 120 120" fill="none" aria-hidden>
           <path
             d="M24 96V40l20 32 16-24 20 28 16-36v76H24z"
-            fill="#DBEAFE"
+            fill="#E8F5E9"
             stroke="currentColor"
             strokeWidth="2.5"
             strokeLinejoin="round"
           />
           <path
             d="M24 96h72"
-            stroke="#1E40AF"
+            stroke="#2E7D32"
             strokeWidth="2.5"
             strokeLinecap="round"
             opacity="0.5"
@@ -88,7 +88,7 @@ function Illustration({
             d="M24 44h72l12 20v40a8 8 0 01-8 8H20a8 8 0 01-8-8V64l12-20z"
             stroke="currentColor"
             strokeWidth="2.5"
-            fill="#DBEAFE"
+            fill="#E8F5E9"
           />
           <path
             d="M24 44l36 24 36-24"

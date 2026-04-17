@@ -8,7 +8,7 @@ import { NOTIFICATION_TYPES } from "@/lib/notification-types";
 import { activeAdminUserIds } from "@/lib/notify-recipients";
 
 const COMPANY =
-  process.env.COMPANY_DISPLAY_NAME?.trim() || "HRMS Core";
+  process.env.COMPANY_DISPLAY_NAME?.trim() || "Fíric";
 
 export const candidatesRouter = createTRPCRouter({
   jobPreview: publicProcedure

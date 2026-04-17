@@ -25,7 +25,7 @@ export type EmployeePlaceholderSource = {
 };
 
 export function companyDisplayName(): string {
-  return process.env.COMPANY_DISPLAY_NAME?.trim() || "HRMS Core";
+  return process.env.COMPANY_DISPLAY_NAME?.trim() || "Fíric";
 }
 
 function workLocationLabel(w: EmployeeWorkLocation): string {

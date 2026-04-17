@@ -250,7 +250,7 @@ export function OnboardingTrackerClient() {
                     <React.Fragment key={row.id}>
                       <TableRow
                         className={cn(
-                          "cursor-pointer transition-colors hover:bg-blue-50",
+                          "cursor-pointer transition-colors hover:bg-green-50",
                           open && "bg-muted/30"
                         )}
                         onClick={() => toggleRow(row.id)}

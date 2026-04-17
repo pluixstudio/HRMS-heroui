@@ -102,7 +102,7 @@ function scheduleBadgeForRow(r: ProbationRow) {
   return {
     label: "Scheduled",
     className:
-      "border-transparent bg-[#DBEAFE] font-medium text-[#1E40AF]",
+      "border-transparent bg-[#E8F5E9] font-medium text-[#2E7D32]",
   };
 }
 

@@ -58,7 +58,7 @@ function probationTypeLabel(t: PerformanceReviewType): string {
 function overallColor(score: number): string {
   if (score < 2) return "#991B1B";
   if (score < 3) return "#D97706";
-  if (score < 4) return "#1E40AF";
+  if (score < 4) return "#2E7D32";
   return "#065F46";
 }
 
@@ -245,7 +245,7 @@ export function ProbationReviewFormClient() {
   const statusBadgeClassName = (() => {
     switch (r.status) {
       case "SCHEDULED":
-        return "border-transparent bg-[#DBEAFE] text-[#1E40AF]";
+        return "border-transparent bg-[#E8F5E9] text-[#2E7D32]";
       case "IN_PROGRESS":
         return "border-transparent bg-[#FEF3C7] text-[#92400E]";
       case "COMPLETE":
@@ -362,7 +362,7 @@ export function ProbationReviewFormClient() {
                     value={opt.value}
                     checked={recommendation === opt.value}
                     onChange={() => setRecommendation(opt.value)}
-                    className="mt-1 size-4 accent-[#1E40AF]"
+                    className="mt-1 size-4 accent-[#2E7D32]"
                   />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">

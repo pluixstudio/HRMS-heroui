@@ -112,7 +112,7 @@ function SortablePipelineCard({
       style={style}
       className={cn(
         "rounded-lg border border-[#E2E8F0] bg-white p-3 shadow-sm transition-[opacity,transform]",
-        isDragging && "z-50 cursor-grabbing opacity-50 ring-2 ring-[#3B82F6]/30 rotate-1",
+        isDragging && "z-50 cursor-grabbing opacity-50 ring-2 ring-[#4CAF50]/30 rotate-1",
         !isDragging && "cursor-grab active:cursor-grabbing"
       )}
       {...attributes}
@@ -143,7 +143,7 @@ function SortablePipelineCard({
               <button
                 key={n}
                 type="button"
-                className="rounded p-0.5 text-amber-500 transition hover:bg-amber-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6]/40"
+                className="rounded p-0.5 text-amber-500 transition hover:bg-amber-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4CAF50]/40"
                 aria-label={`Rate ${n} of 5`}
                 onClick={() =>
                   onRatingChange(
@@ -236,7 +236,7 @@ function KanbanColumn({
         "flex w-72 shrink-0 flex-col rounded-xl border border-gray-200 bg-gray-50 p-3",
         isHired && "border-t-2 border-t-green-500",
         isRejected && "border-t-2 border-t-red-400",
-        isOver && "border-dashed border-[#3B82F6] bg-[#EFF6FF]"
+        isOver && "border-dashed border-[#4CAF50] bg-[#E8F5E9]"
       )}
     >
       <div className="mb-2 flex items-center gap-2 rounded-lg px-1 py-1">

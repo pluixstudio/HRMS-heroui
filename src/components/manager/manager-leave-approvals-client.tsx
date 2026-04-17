@@ -164,7 +164,7 @@ export function ManagerLeaveApprovalsClient({
                 className={cn(
                   "flex flex-col gap-3 py-4 first:pt-0 sm:flex-row sm:items-center",
                   highlightId === r.id &&
-                    "rounded-lg bg-[#EFF6FF] ring-2 ring-[#3B82F6] ring-offset-2"
+                    "rounded-lg bg-[#E8F5E9] ring-2 ring-[#4CAF50] ring-offset-2"
                 )}
               >
                 <div className="flex items-start gap-3 sm:min-w-0 sm:flex-1">

@@ -687,7 +687,7 @@ export function OnboardingWorkflowSettingsClient() {
                                 name="assignee"
                                 checked={tAssignee === v}
                                 onChange={() => setTAssignee(v)}
-                                className="size-4 accent-[#1E40AF]"
+                                className="size-4 accent-[#2E7D32]"
                               />
                               {assigneeLabel(v)}
                             </label>
@@ -799,7 +799,7 @@ export function OnboardingWorkflowSettingsClient() {
             </Button>
             <Button
               type="button"
-              className="h-9 bg-blue-600 hover:bg-blue-700"
+              className="h-9 bg-green-600 hover:bg-green-700"
               disabled={createWf.isPending || updateWf.isPending}
               onClick={saveWorkflowMeta}
             >

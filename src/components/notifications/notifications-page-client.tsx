@@ -155,7 +155,7 @@ export function NotificationsPageClient() {
                     className={cn(
                       "flex w-full gap-4 rounded-xl border border-border bg-card p-4 text-left shadow-sm transition-colors hover:bg-accent/30",
                       unread &&
-                        "border-l-[4px] border-l-[#2563EB] bg-[#F8FAFC]"
+                        "border-l-4 border-l-primary bg-muted/40 dark:bg-muted/25"
                     )}
                   >
                     <NotificationTypeGlyph type={n.type} className="h-10 w-10" />

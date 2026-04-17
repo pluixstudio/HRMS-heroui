@@ -430,7 +430,7 @@ export function AppraisalCyclesClient() {
             </Button>
             <Button
               type="button"
-              className="h-9 bg-blue-600 hover:bg-blue-700"
+              className="h-9 bg-green-600 hover:bg-green-700"
               disabled={createMut.isPending}
               onClick={() => {
                 if (!name.trim() || !fromDate || !toDate) {

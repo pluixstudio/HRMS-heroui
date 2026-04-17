@@ -32,7 +32,7 @@ function statusBadgeClass(s: GoalStatus) {
     case "NOT_STARTED":
       return "border-transparent bg-[#F3F4F6] text-[#6B7280]";
     case "IN_PROGRESS":
-      return "border-transparent bg-[#DBEAFE] text-[#1E40AF]";
+      return "border-transparent bg-[#E8F5E9] text-[#2E7D32]";
     case "COMPLETE":
       return "border-transparent bg-[#D1FAE5] text-[#065F46]";
     default:

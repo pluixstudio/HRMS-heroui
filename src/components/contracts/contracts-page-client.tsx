@@ -487,7 +487,7 @@ function ContractTableRow({
       <TableCell>
         <Link
           href={`/people/employees/${row.employee.id}`}
-          className="font-medium text-[#1E40AF] hover:underline"
+          className="font-medium text-[#2E7D32] hover:underline"
         >
           {row.employee.firstName} {row.employee.lastName}
         </Link>

@@ -389,7 +389,7 @@ export function CandidateProfileClient({ candidateId }: { candidateId: string })
               <button
                 key={n}
                 type="button"
-                className="rounded p-1 text-amber-400 transition hover:bg-amber-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6]/40"
+                className="rounded p-1 text-amber-400 transition hover:bg-amber-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4CAF50]/40"
                 aria-label={`Rate ${n} stars`}
                 onClick={() =>
                   updateRating.mutate({
@@ -572,7 +572,7 @@ export function CandidateProfileClient({ candidateId }: { candidateId: string })
                   </h3>
                   {coverLooksLikeHtml(candidate.coverLetter) ? (
                     <div
-                      className="mt-2 max-h-80 overflow-y-auto rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4 text-sm leading-relaxed text-[#374151] [&_a]:text-[#1E40AF] [&_li]:my-0.5 [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5"
+                      className="mt-2 max-h-80 overflow-y-auto rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4 text-sm leading-relaxed text-[#374151] [&_a]:text-[#2E7D32] [&_li]:my-0.5 [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5"
                       dangerouslySetInnerHTML={{
                         __html: DOMPurify.sanitize(candidate.coverLetter),
                       }}
@@ -787,7 +787,7 @@ export function CandidateProfileClient({ candidateId }: { candidateId: string })
                   : row.user?.email ?? "System";
                 return (
                   <li key={row.id} className="relative">
-                    <span className="absolute -left-[calc(0.5rem+2px)] top-1.5 size-2 rounded-full bg-[#1E40AF]" />
+                    <span className="absolute -left-[calc(0.5rem+2px)] top-1.5 size-2 rounded-full bg-[#2E7D32]" />
                     <p className="text-sm text-[#111827]">{stageText}</p>
                     <p className="text-xs text-[#6B7280]">
                       {actor} ·{" "}

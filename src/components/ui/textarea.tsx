@@ -9,7 +9,7 @@ const textareaBase =
 
 const textareaVariants = {
   default:
-    "border-input focus-visible:border-[#1E40AF] focus-visible:ring-[#3B82F6]/30",
+    "border-input focus-visible:border-[#2E7D32] focus-visible:ring-[#4CAF50]/30",
   error:
     "border-destructive focus-visible:border-destructive focus-visible:ring-destructive/30",
   readOnly:

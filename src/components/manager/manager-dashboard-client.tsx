@@ -182,7 +182,7 @@ export function ManagerDashboardClient() {
                   <div
                     className={cn(
                       "px-2 py-2 text-center text-xs font-semibold",
-                      col.isToday && "bg-[#DBEAFE] text-[#1D4ED8]",
+                      col.isToday && "bg-[#E8F5E9] text-[#2E7D32]",
                       !col.isToday &&
                         (col.isWeekend
                           ? "text-muted-foreground"
@@ -193,7 +193,7 @@ export function ManagerDashboardClient() {
                     <div
                       className={cn(
                         "text-xs font-normal text-gray-500",
-                        col.isToday && "text-[#1E40AF]/90"
+                        col.isToday && "text-[#2E7D32]/90"
                       )}
                     >
                       {col.dateLabel}
@@ -363,7 +363,7 @@ export function ManagerDashboardClient() {
               {data.recentTeamActivity.map((row) => (
                 <li
                   key={row.id}
-                  className="flex gap-3 border-l-2 border-transparent py-1 pl-3 text-sm transition-colors hover:border-blue-300"
+                  className="flex gap-3 border-l-2 border-transparent py-1 pl-3 text-sm transition-colors hover:border-green-300"
                 >
                   <Avatar className="h-9 w-9 shrink-0">
                     <AvatarImage

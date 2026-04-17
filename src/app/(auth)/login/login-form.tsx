@@ -169,7 +169,7 @@ export function LoginForm() {
     >
       <div className="w-full rounded-2xl border border-gray-200 bg-white p-8 shadow-sm">
         <div className="space-y-4 pb-2 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[#1E40AF] text-lg font-bold text-white shadow-sm">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[#2E7D32] text-lg font-bold text-white shadow-sm">
             HR
           </div>
           <div className="space-y-1">
@@ -210,7 +210,7 @@ export function LoginForm() {
                 <Label htmlFor="password">Password</Label>
                 <Link
                   href="/forgot-password"
-                  className="text-sm text-blue-600 hover:text-blue-700"
+                  className="text-sm text-green-600 hover:text-green-700"
                 >
                   Forgot password?
                 </Link>
@@ -256,7 +256,7 @@ export function LoginForm() {
           <div className="mt-6 flex flex-col gap-4">
             <Button
               type="submit"
-              className="h-10 w-full rounded-lg bg-blue-600 text-sm font-medium text-white hover:bg-blue-700"
+              className="h-10 w-full rounded-lg bg-green-600 text-sm font-medium text-white hover:bg-green-700"
               disabled={pending || locked}
             >
               {pending ? (

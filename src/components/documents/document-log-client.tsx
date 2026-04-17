@@ -366,7 +366,7 @@ function EmployeeDocRow({
   const initials = `${r.employee.firstName?.[0] ?? ""}${r.employee.lastName?.[0] ?? ""}`.toUpperCase() || "?";
 
   return (
-    <TableRow className="hover:bg-[#DBEAFE]/30">
+    <TableRow className="hover:bg-[#E8F5E9]/30">
       <TableCell className="font-medium text-[#111827]">{r.name}</TableCell>
       <TableCell>
         <div className="flex items-center gap-2">

@@ -227,7 +227,7 @@ export function EmployeeListClient() {
           return (
             <Link
               href={`/people/employees/${r.id}`}
-              className="flex items-center gap-3 pl-2 font-medium text-[#1E40AF] hover:underline"
+              className="flex items-center gap-3 pl-2 font-medium text-[#2E7D32] hover:underline"
               onClick={(e) => e.stopPropagation()}
             >
               <Avatar className="h-9 w-9 border border-border">
@@ -414,7 +414,7 @@ export function EmployeeListClient() {
         actions={
           <>
             {activeFilterCount > 0 ? (
-              <Badge className="shrink-0 border-[#DBEAFE] bg-[#DBEAFE] text-[#1E40AF]">
+              <Badge className="shrink-0 border-[#E8F5E9] bg-[#E8F5E9] text-[#2E7D32]">
                 {activeFilterCount} filter{activeFilterCount > 1 ? "s" : ""}{" "}
                 active
               </Badge>
@@ -604,7 +604,7 @@ export function EmployeeListClient() {
                   table.getRowModel().rows.map((row) => (
                     <TableRow
                       key={row.id}
-                      className="h-12 cursor-pointer transition-colors hover:bg-[#DBEAFE]/50"
+                      className="h-12 cursor-pointer transition-colors hover:bg-[#E8F5E9]/50"
                       data-state={row.getIsSelected() && "selected"}
                       onClick={() =>
                         router.push(`/people/employees/${row.original.id}`)

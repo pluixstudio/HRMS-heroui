@@ -101,7 +101,7 @@ const HOLIDAYS_BY_REGION: Record<string, { name: string; date: string }[]> = {
 };
 
 export function CompanySettingsClient() {
-  const [companyName, setCompanyName] = React.useState("HRMS Core");
+  const [companyName, setCompanyName] = React.useState("Fíric");
   const [industry, setIndustry] = React.useState<string>("Technology");
   const [companySize, setCompanySize] = React.useState<string>("11–50");
   const [logoPreview, setLogoPreview] = React.useState<string | null>(null);

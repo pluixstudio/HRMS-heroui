@@ -166,7 +166,7 @@ export function JobsListClient() {
         cell: ({ row }) => (
           <Link
             href={`/recruitment/jobs/${row.original.id}/edit`}
-            className="font-medium text-[#1E40AF] hover:underline"
+            className="font-medium text-[#2E7D32] hover:underline"
             onClick={(e) => e.stopPropagation()}
           >
             {row.original.title}
@@ -207,7 +207,7 @@ export function JobsListClient() {
                 "tabular-nums border px-2.5 py-0.5 font-normal",
                 n === 0
                   ? "border-gray-200 bg-gray-100 text-gray-700"
-                  : "border-[#BFDBFE] bg-[#DBEAFE] text-[#1E40AF]"
+                  : "border-[#A5D6A7] bg-[#E8F5E9] text-[#2E7D32]"
               )}
             >
               {n}
@@ -333,7 +333,7 @@ export function JobsListClient() {
           isAdmin ? (
             <button
               type="button"
-              className="flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-blue-600 px-4 text-sm font-medium text-white hover:bg-blue-700"
+              className="flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-green-600 px-4 text-sm font-medium text-white hover:bg-green-700"
               onClick={() => router.push("/recruitment/jobs/new")}
             >
               <Plus size={16} className="shrink-0" aria-hidden />
@@ -457,7 +457,7 @@ export function JobsListClient() {
                   table.getRowModel().rows.map((row) => (
                     <TableRow
                       key={row.id}
-                      className="cursor-pointer hover:bg-[#DBEAFE]/40"
+                      className="cursor-pointer hover:bg-[#E8F5E9]/40"
                       onClick={() =>
                         router.push(
                           `/recruitment/jobs/${row.original.id}/edit`

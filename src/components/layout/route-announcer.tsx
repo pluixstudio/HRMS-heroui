@@ -12,7 +12,7 @@ export function RouteAnnouncer() {
   const title = titleForPath(pathname);
 
   React.useEffect(() => {
-    document.title = `${title} · HRMS Core`;
+    document.title = `${title} · Fíric`;
   }, [title]);
 
   return (

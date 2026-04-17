@@ -312,7 +312,7 @@ export function CandidateApplyClient({ jobId }: { jobId: string }) {
                   name="cover"
                   checked={coverMode === "text"}
                   onChange={() => setCoverMode("text")}
-                  className="size-4 shrink-0 accent-[#1E40AF]"
+                  className="size-4 shrink-0 accent-[#2E7D32]"
                 />
                 Text
               </label>
@@ -322,7 +322,7 @@ export function CandidateApplyClient({ jobId }: { jobId: string }) {
                   name="cover"
                   checked={coverMode === "file"}
                   onChange={() => setCoverMode("file")}
-                  className="size-4 shrink-0 accent-[#1E40AF]"
+                  className="size-4 shrink-0 accent-[#2E7D32]"
                 />
                 File upload
               </label>

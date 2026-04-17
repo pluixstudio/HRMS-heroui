@@ -98,7 +98,7 @@ export function CandidateApplicationStatusClient({
                       complete && "bg-emerald-600 text-white",
                       current &&
                         !complete &&
-                        "bg-[#3B82F6] text-white ring-4 ring-[#DBEAFE]",
+                        "bg-[#4CAF50] text-white ring-4 ring-[#E8F5E9]",
                       !complete && !current && "bg-muted text-muted-foreground"
                     )}
                   >

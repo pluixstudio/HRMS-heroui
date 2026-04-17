@@ -4,11 +4,11 @@ import { cn, formControlIconSvg } from "@/lib/utils";
 import { Label } from "@/components/ui/label";
 
 const inputBase =
-  "flex h-9 min-w-0 w-full flex-row items-center rounded-md border bg-background px-3 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6] focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none";
+  "flex h-9 min-w-0 w-full flex-row items-center rounded-md border bg-background px-3 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4CAF50] focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none";
 
 const inputVariants = {
   default:
-    "border-input focus-visible:border-[#1E40AF]",
+    "border-input focus-visible:border-[#2E7D32]",
   error:
     "border-destructive focus-visible:border-destructive focus-visible:ring-destructive/30",
   readOnly:

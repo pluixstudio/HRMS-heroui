@@ -45,5 +45,5 @@ const PREFIXES: { prefix: string; title: string }[] = [
 
 export function titleForPath(pathname: string): string {
   const hit = PREFIXES.find((p) => pathname === p.prefix || pathname.startsWith(`${p.prefix}/`));
-  return hit?.title ?? "HRMS Core";
+  return hit?.title ?? "Fíric";
 }

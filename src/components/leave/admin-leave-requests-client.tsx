@@ -703,7 +703,7 @@ export function AdminLeaveRequestsClient() {
                     key={row.id}
                     data-state={row.getIsSelected() && "selected"}
                     className={cn(
-                      "h-12 transition-colors hover:bg-[#DBEAFE]/50 data-[state=selected]:bg-muted",
+                      "h-12 transition-colors hover:bg-[#E8F5E9]/50 data-[state=selected]:bg-muted",
                       row.original.status === "PENDING" &&
                         "border-l-2 border-l-amber-400"
                     )}

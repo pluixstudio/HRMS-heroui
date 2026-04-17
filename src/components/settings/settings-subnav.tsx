@@ -30,7 +30,7 @@ export function SettingsSubnav() {
             className={cn(
               "-mb-px rounded-t-md px-3 py-2 text-sm transition-colors",
               active
-                ? "border-b-2 border-blue-600 font-medium text-blue-600"
+                ? "border-b-2 border-green-600 font-medium text-green-600"
                 : "text-gray-600 hover:text-gray-900"
             )}
           >

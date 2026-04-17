@@ -61,7 +61,7 @@ type FormValues = z.infer<typeof schema>;
 
 const FORM_LABEL = "mb-1.5 block text-sm font-medium text-gray-700";
 const FIELD_CLASS =
-  "rounded-lg border-gray-200 focus-visible:border-blue-500 focus-visible:ring-1 focus-visible:ring-blue-500 focus-visible:ring-offset-0";
+  "rounded-lg border-gray-200 focus-visible:border-green-500 focus-visible:ring-1 focus-visible:ring-green-500 focus-visible:ring-offset-0";
 
 const defaults: FormValues = {
   title: "",

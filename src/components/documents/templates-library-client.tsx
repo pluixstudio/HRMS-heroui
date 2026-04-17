@@ -145,7 +145,7 @@ function FormatIcon({ format }: { format: DocumentFileFormat }) {
   return (
     <div
       className="flex size-10 items-center justify-center rounded-lg text-white"
-      style={{ backgroundColor: isPdf ? "#DC2626" : "#2563EB" }}
+      style={{ backgroundColor: isPdf ? "#DC2626" : "#388E3C" }}
       aria-hidden
     >
       <span className="text-[10px] font-semibold tracking-wide">

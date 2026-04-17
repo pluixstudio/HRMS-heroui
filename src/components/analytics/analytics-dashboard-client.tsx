@@ -53,8 +53,8 @@ type DashboardData = RouterOutputs["analytics"]["dashboard"];
 type DatePreset = "month" | "m3" | "m6" | "ytd" | "m12" | "custom";
 
 const CHART_COLORS = [
-  "#1E40AF",
-  "#3B82F6",
+  "#2E7D32",
+  "#4CAF50",
   "#0D9488",
   "#D97706",
   "#991B1B",
@@ -64,11 +64,11 @@ const CHART_COLORS = [
 ];
 
 const FUNNEL_BLUES = [
-  "#DBEAFE",
-  "#BFDBFE",
+  "#E8F5E9",
+  "#A5D6A7",
   "#93C5FD",
   "#60A5FA",
-  "#2563EB",
+  "#388E3C",
 ];
 
 const RECHARTS_TOOLTIP = {
@@ -430,7 +430,7 @@ export function AnalyticsDashboardClient() {
                   className={cn(
                     "h-8 rounded-lg px-3 text-sm",
                     preset === key
-                      ? "border-blue-200 bg-blue-50 font-medium text-blue-700 hover:bg-blue-50"
+                      ? "border-green-200 bg-green-50 font-medium text-green-700 hover:bg-green-50"
                       : "border-gray-200 bg-white text-gray-600 hover:bg-gray-50"
                   )}
                   onClick={() => setPreset(key)}
@@ -521,7 +521,7 @@ export function AnalyticsDashboardClient() {
                 type="monotone"
                 dataKey="count"
                 name="Headcount"
-                stroke="#3B82F6"
+                stroke="#4CAF50"
                 strokeWidth={2}
                 dot={false}
               />
@@ -582,7 +582,7 @@ export function AnalyticsDashboardClient() {
             <div className="flex flex-wrap gap-2">
               {leaveTypesForFilter.map((lt) => {
                 const on = leaveTypeIds.includes(lt.id);
-                const hex = lt.colorHex || "#3B82F6";
+                const hex = lt.colorHex || "#4CAF50";
                 return (
                   <button
                     key={lt.id}
@@ -737,7 +737,7 @@ export function AnalyticsDashboardClient() {
               <Bar
                 dataKey="avgDays"
                 name="Avg days"
-                fill="#3B82F6"
+                fill="#4CAF50"
                 radius={[0, 4, 4, 0]}
               />
             </BarChart>
@@ -797,7 +797,7 @@ export function AnalyticsDashboardClient() {
                 }}
               >
                 {data.recruitmentFunnel.map((_, i) => (
-                  <Cell key={i} fill={FUNNEL_BLUES[i] ?? "#1E40AF"} />
+                  <Cell key={i} fill={FUNNEL_BLUES[i] ?? "#2E7D32"} />
                 ))}
               </Bar>
             </BarChart>
@@ -975,7 +975,7 @@ export function AnalyticsDashboardClient() {
               <Bar
                 dataKey="count"
                 name="Reviews"
-                fill="#3B82F6"
+                fill="#4CAF50"
                 radius={[4, 4, 0, 0]}
               />
               <Line

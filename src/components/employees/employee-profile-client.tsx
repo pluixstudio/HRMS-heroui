@@ -142,7 +142,7 @@ function employmentHistoryBadgeClass(changeType: string): string {
       return "border-rose-200 bg-rose-50 text-rose-900";
     case "role_change":
     default:
-      return "border-blue-200 bg-blue-50 text-blue-900";
+      return "border-green-200 bg-green-50 text-green-900";
   }
 }
 
@@ -294,7 +294,7 @@ export function EmployeeProfileClient({ id }: { id: string }) {
 
   return (
     <div className="space-y-6">
-      <div className="sticky top-0 z-20 border-b border-[#E2E8F0] bg-white py-4 shadow-sm">
+      <div className="sticky top-0 z-20 border-b border-border bg-background py-4 shadow-sm">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
             <div className="flex flex-wrap items-start gap-4">
@@ -486,7 +486,7 @@ export function EmployeeProfileClient({ id }: { id: string }) {
                         </span>
                         <button
                           type="button"
-                          className="text-xs text-blue-600 hover:underline"
+                          className="text-xs text-green-600 hover:underline"
                           onClick={() => setRevealNational((v) => !v)}
                         >
                           {revealNational ? "Hide" : "Reveal"}
@@ -510,7 +510,7 @@ export function EmployeeProfileClient({ id }: { id: string }) {
                         </span>
                         <button
                           type="button"
-                          className="text-xs text-blue-600 hover:underline"
+                          className="text-xs text-green-600 hover:underline"
                           onClick={() => setRevealPps((v) => !v)}
                         >
                           {revealPps ? "Hide" : "Reveal"}
@@ -536,7 +536,7 @@ export function EmployeeProfileClient({ id }: { id: string }) {
                         </span>
                         <button
                           type="button"
-                          className="text-xs text-blue-600 hover:underline"
+                          className="text-xs text-green-600 hover:underline"
                           onClick={() => setRevealBank((v) => !v)}
                         >
                           {revealBank ? "Hide" : "Reveal"}
@@ -582,7 +582,7 @@ export function EmployeeProfileClient({ id }: { id: string }) {
                       )}
                       <button
                         type="button"
-                        className="text-xs text-blue-600 hover:underline"
+                        className="text-xs text-green-600 hover:underline"
                         onClick={() => setRevealBank((v) => !v)}
                       >
                         {revealBank ? "Hide" : "Reveal"}
@@ -656,8 +656,8 @@ export function EmployeeProfileClient({ id }: { id: string }) {
             <div className="relative space-y-0 border-l border-border pl-6">
               {employmentHistory.map((row) => (
                 <div key={row.id} className="relative pb-8 last:pb-0">
-                  <span className="absolute -left-[25px] mt-1.5 h-3 w-3 rounded-full border-2 border-[#1E40AF] bg-white" />
-                  <div className="rounded-lg border border-border bg-white p-4 shadow-sm">
+                  <span className="absolute -left-[25px] mt-1.5 h-3 w-3 rounded-full border-2 border-[#2E7D32] bg-card" />
+                  <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
                     <div className="flex flex-wrap items-center gap-2">
                       <time className="text-xs text-muted-foreground">
                         {format(row.effectiveDate, "PPp")}
@@ -703,8 +703,8 @@ export function EmployeeProfileClient({ id }: { id: string }) {
                 const changes = parseAuditMetadata(log.metadata);
                 return (
                   <div key={log.id} className="relative pb-8 last:pb-0">
-                    <span className="absolute -left-[25px] mt-1.5 h-3 w-3 rounded-full border-2 border-[#1E40AF] bg-white" />
-                    <div className="rounded-lg border border-border bg-white p-4 shadow-sm">
+                    <span className="absolute -left-[25px] mt-1.5 h-3 w-3 rounded-full border-2 border-[#2E7D32] bg-card" />
+                    <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
                       <div className="flex flex-wrap items-center gap-2">
                         <time className="text-xs text-muted-foreground">
                           {format(log.createdAt, "PPp")}
@@ -872,7 +872,7 @@ export function EmployeeProfileClient({ id }: { id: string }) {
               No documents in this category.
             </p>
           ) : (
-            <div className="rounded-xl border border-border bg-white">
+            <div className="rounded-xl border border-border bg-card">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -949,7 +949,7 @@ export function EmployeeProfileClient({ id }: { id: string }) {
               Employment contracts for this person. Manage lifecycle on the{" "}
               <Link
                 href="/people/contracts"
-                className="font-medium text-[#1E40AF] hover:underline"
+                className="font-medium text-[#2E7D32] hover:underline"
               >
                 Contracts
               </Link>{" "}
@@ -964,7 +964,7 @@ export function EmployeeProfileClient({ id }: { id: string }) {
               description="Create a contract from the Contracts page under People."
             />
           ) : (
-            <div className="rounded-xl border border-border bg-white">
+            <div className="rounded-xl border border-border bg-card">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -1087,7 +1087,7 @@ export function EmployeeProfileClient({ id }: { id: string }) {
               {e.leaveBalances.map((b) => (
                 <div
                   key={b.leaveTypeId}
-                  className="rounded-xl border border-border bg-white p-5 shadow-sm"
+                  className="rounded-xl border border-border bg-card p-5 shadow-sm"
                 >
                   <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                     {b.name}
@@ -1110,7 +1110,7 @@ export function EmployeeProfileClient({ id }: { id: string }) {
           </div>
           <div>
             <h3 className="mb-3 text-lg font-medium">Leave history</h3>
-            <div className="rounded-xl border border-border bg-white">
+            <div className="rounded-xl border border-border bg-card">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -1170,7 +1170,7 @@ export function EmployeeProfileClient({ id }: { id: string }) {
                 e.performanceReviews.map((r) => (
                   <div
                     key={r.id}
-                    className="rounded-xl border border-border bg-white p-4 shadow-sm"
+                    className="rounded-xl border border-border bg-card p-4 shadow-sm"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-medium">{r.type.replace(/_/g, " ")}</span>

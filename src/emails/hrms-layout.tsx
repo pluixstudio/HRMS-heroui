@@ -52,7 +52,7 @@ const container = {
 };
 
 const logo = {
-  color: "#1e40af",
+  color: "#2E7D32",
   fontSize: "14px",
   fontWeight: 700 as const,
   marginBottom: "8px",

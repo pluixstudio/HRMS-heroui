@@ -28,9 +28,9 @@ export function Stepper({ steps, currentIndex, className }: StepperProps) {
                 className={cn(
                   "flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-xs font-medium transition-colors",
                   complete &&
-                    "border-[#1E40AF] bg-[#1E40AF] text-white",
+                    "border-[#2E7D32] bg-[#2E7D32] text-white",
                   current &&
-                    "border-[#1E40AF] bg-[#1E40AF] text-white ring-2 ring-[#3B82F6]/40 ring-offset-2 ring-offset-background",
+                    "border-[#2E7D32] bg-[#2E7D32] text-white ring-2 ring-[#4CAF50]/40 ring-offset-2 ring-offset-background",
                   !complete &&
                     !current &&
                     "border-muted-foreground/30 bg-background text-muted-foreground"

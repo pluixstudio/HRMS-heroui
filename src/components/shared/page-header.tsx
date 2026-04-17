@@ -30,7 +30,7 @@ export function PageHeader({
         <div className="flex items-center gap-2">
           <span className="h-1 w-1 rounded-full bg-primary/80" aria-hidden />
           <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-            HRMS Core
+            Fíric
           </p>
         </div>
         <h1 className="text-balance text-2xl font-semibold tracking-tight sm:text-3xl">

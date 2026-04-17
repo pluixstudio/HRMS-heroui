@@ -19,7 +19,7 @@ export function notificationVisual(type: string): {
   iconClass: string;
 } {
   if (type.startsWith("LEAVE_")) {
-    return { Icon: CalendarDays, iconClass: "text-[#2563EB]" };
+    return { Icon: CalendarDays, iconClass: "text-[#388E3C]" };
   }
   if (type.startsWith("DOC_")) {
     return { Icon: FileText, iconClass: "text-[#7C3AED]" };

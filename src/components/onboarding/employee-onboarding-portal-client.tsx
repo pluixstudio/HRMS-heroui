@@ -130,10 +130,10 @@ export function EmployeeOnboardingPortalClient() {
         <h1 className="text-3xl font-semibold tracking-tight">
           Welcome, {displayName}! 👋
         </h1>
-        <Card className="mt-4 border-[#DBEAFE] bg-[#EFF6FF]/80 dark:bg-[#1E3A5F]/20">
+        <Card className="mt-4 border-primary/25 bg-primary/5 dark:border-border dark:bg-card">
           <CardContent className="flex items-start gap-4 pt-6">
-            <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-[#DBEAFE] dark:bg-[#1E40AF]/40">
-              <Calendar className="size-6 text-[#1E40AF]" aria-hidden />
+            <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 dark:bg-primary/25">
+              <Calendar className="size-6 text-[#2E7D32]" aria-hidden />
             </div>
             <div>
               <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">

@@ -50,7 +50,7 @@ import { cn } from "@/lib/utils";
 import { PageHeader } from "@/components/layout/PageHeader";
 
 const COLOR_PRESETS = [
-  "#3B82F6",
+  "#4CAF50",
   "#EF4444",
   "#10B981",
   "#F59E0B",
@@ -80,7 +80,7 @@ const defaults: TypeForm = {
   requiresApproval: true,
   requiresCert: false,
   paid: true,
-  colorHex: "#3B82F6",
+  colorHex: "#4CAF50",
   visibleToEmployee: true,
 };
 
@@ -231,7 +231,7 @@ export function LeaveTypesSettingsClient() {
               ))
             ) : filteredTypes?.length ? (
               filteredTypes.map((t) => (
-                <TableRow key={t.id} className="hover:bg-[#DBEAFE]/50">
+                <TableRow key={t.id} className="hover:bg-[#E8F5E9]/50">
                   <TableCell className="font-medium">{t.name}</TableCell>
                   <TableCell className="tabular-nums text-sm">
                     {Number(t.annualAllowance)} days
@@ -293,7 +293,7 @@ export function LeaveTypesSettingsClient() {
                             type="button"
                             variant="ghost"
                             size="icon"
-                            className="size-8 hover:text-blue-600"
+                            className="size-8 hover:text-green-600"
                             aria-label="Edit"
                             onClick={() => openEdit(t)}
                           >
@@ -437,7 +437,7 @@ export function LeaveTypesSettingsClient() {
                           value={field.value}
                           onChange={field.onChange}
                           onBlur={field.onBlur}
-                          placeholder="#3B82F6"
+                          placeholder="#4CAF50"
                         />
                       </FormControl>
                     </div>

@@ -97,7 +97,7 @@ export function NotificationBell({ className }: { className?: string }) {
         <button
           type="button"
           className={cn(
-            "relative shrink-0 rounded-lg p-2 hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2",
+            "relative shrink-0 rounded-lg p-2 hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2",
             className
           )}
           aria-label={`Notifications${showBadge ? `, ${unreadCount} unread` : ""}`}
@@ -123,7 +123,7 @@ export function NotificationBell({ className }: { className?: string }) {
             type="button"
             variant="ghost"
             size="sm"
-            className="h-8 text-xs text-[#1E40AF]"
+            className="h-8 text-xs text-primary"
             disabled={unreadCount === 0 || markAllRead.isPending}
             onClick={() => markAllRead.mutate()}
           >
@@ -158,7 +158,7 @@ export function NotificationBell({ className }: { className?: string }) {
                       className={cn(
                         "flex w-full gap-3 px-3 py-2.5 text-left transition-colors hover:bg-accent/50",
                         unread &&
-                          "border-l-[3px] border-l-[#2563EB] bg-[#F8FAFC]"
+                          "border-l-[3px] border-l-primary bg-muted/40 dark:bg-muted/25"
                       )}
                       onClick={() => openNotification(n)}
                     >
@@ -186,7 +186,7 @@ export function NotificationBell({ className }: { className?: string }) {
         <div className="border-t border-border px-3 py-2">
           <Link
             href={allNotificationsHref}
-            className="block text-center text-xs font-medium text-[#1E40AF] hover:underline"
+            className="block text-center text-xs font-medium text-primary hover:underline"
             onClick={() => setOpen(false)}
           >
             View all notifications

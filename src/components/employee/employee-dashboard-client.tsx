@@ -86,7 +86,7 @@ export function EmployeeDashboardClient() {
               title="No leave types yet"
               description="Your administrator will assign leave types and balances."
               illustration="calendar"
-              className="col-span-full border-dashed bg-white/80 sm:col-span-2 lg:col-span-3"
+              className="col-span-full border-dashed bg-card/80 sm:col-span-2 lg:col-span-3"
             >
               <Button variant="outline" size="sm" asChild>
                 <Link href="/me/leave">View leave</Link>
@@ -145,7 +145,7 @@ export function EmployeeDashboardClient() {
                 </p>
                 <Link
                   href="/me/leave/request"
-                  className="mt-2 inline-block text-sm text-blue-600 hover:text-blue-700 hover:underline"
+                  className="mt-2 inline-block text-sm text-green-600 hover:text-green-700 hover:underline"
                 >
                   Request leave
                 </Link>
@@ -183,7 +183,7 @@ export function EmployeeDashboardClient() {
                 </p>
                 <Link
                   href="/me/performance"
-                  className="mt-2 inline-block text-sm text-blue-600 hover:text-blue-700 hover:underline"
+                  className="mt-2 inline-block text-sm text-green-600 hover:text-green-700 hover:underline"
                 >
                   Performance
                 </Link>
@@ -239,10 +239,10 @@ export function EmployeeDashboardClient() {
             <Link
               key={href}
               href={href}
-              className="flex cursor-pointer items-center gap-3 rounded-xl border border-gray-200 bg-white p-4 transition-colors hover:border-blue-300 hover:bg-blue-50"
+              className="flex cursor-pointer items-center gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/40 hover:bg-accent/50"
             >
               <Icon
-                className="size-[18px] shrink-0 text-blue-500"
+                className="size-[18px] shrink-0 text-green-500"
                 aria-hidden
               />
               <span className="truncate text-sm font-medium text-gray-700">

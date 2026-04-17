@@ -179,7 +179,7 @@ export function GoalList({
               className={cn(
                 "rounded-md px-3 py-1.5 text-sm transition-colors",
                 tab === k
-                  ? "bg-blue-50 font-medium text-blue-700"
+                  ? "bg-green-50 font-medium text-green-700"
                   : "text-gray-600 hover:bg-gray-100"
               )}
             >

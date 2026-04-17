@@ -41,7 +41,7 @@ export function SidebarNav({
       "group relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors",
       col ? "justify-center px-0" : "border-l-2 border-transparent px-3",
       active
-        ? "border-blue-600 bg-blue-50 font-medium text-blue-700 dark:border-primary dark:bg-primary/15 dark:text-primary"
+        ? "border-green-600 bg-green-50 font-medium text-green-700 dark:border-primary dark:bg-primary/15 dark:text-primary"
         : "font-normal text-muted-foreground hover:bg-gray-50 hover:text-gray-900 dark:hover:bg-muted/60"
     );
 
@@ -114,15 +114,15 @@ export function Sidebar({ variant = "desktop", onNavigate }: SidebarFrameProps) 
           collapsed && variant !== "drawer" && "justify-center px-2"
         )}
       >
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-600">
+        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-green-600">
           <span className="text-sm font-bold text-white">HR</span>
         </div>
         {showBrandText ? (
           <div className="flex min-w-0 flex-col justify-center gap-0.5 overflow-hidden">
-            <p className="truncate text-sm font-semibold leading-tight text-gray-900">
-              HRMS Core
+            <p className="truncate text-sm font-semibold leading-tight text-gray-900 dark:text-foreground">
+              Fíric
             </p>
-            <p className="truncate text-[11px] leading-tight text-gray-500">
+            <p className="truncate text-[11px] leading-tight text-gray-500 dark:text-muted-foreground">
               People operations
             </p>
           </div>

@@ -47,7 +47,7 @@ export function UserMenu({ className }: UserMenuProps) {
     return (
       <div
         className={cn(
-          "flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-600 text-xs font-semibold text-white",
+          "flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-green-600 text-xs font-semibold text-white",
           className
         )}
         aria-hidden
@@ -70,16 +70,16 @@ export function UserMenu({ className }: UserMenuProps) {
         <button
           type="button"
           className={cn(
-            "flex max-w-[min(100vw-8rem,280px)] cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 transition-colors hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2",
+            "flex max-w-[min(100vw-8rem,280px)] cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 transition-colors hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2",
             className
           )}
           aria-label="Account menu"
         >
-          <Avatar className="h-9 w-9 shrink-0 border border-gray-200 bg-blue-600">
+          <Avatar className="h-9 w-9 shrink-0 border border-gray-200 bg-green-600">
             {user.image ? (
               <AvatarImage src={user.image} alt="" />
             ) : null}
-            <AvatarFallback className="bg-blue-600 text-xs font-semibold text-white">
+            <AvatarFallback className="bg-green-600 text-xs font-semibold text-white">
               {label}
             </AvatarFallback>
           </Avatar>

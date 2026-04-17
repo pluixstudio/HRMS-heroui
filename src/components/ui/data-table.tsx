@@ -161,7 +161,7 @@ function DataTable<TData, TValue>({
                     className={cn(
                       "whitespace-nowrap text-xs font-medium uppercase tracking-wide text-muted-foreground",
                       header.column.getCanSort() &&
-                        "cursor-pointer select-none hover:bg-[#DBEAFE]/40 dark:hover:bg-primary/10"
+                        "cursor-pointer select-none hover:bg-[#E8F5E9]/40 dark:hover:bg-primary/10"
                     )}
                     style={{ width: header.getSize() }}
                     onClick={header.column.getToggleSortingHandler()}
@@ -208,7 +208,7 @@ function DataTable<TData, TValue>({
                   data-state={row.getIsSelected() && "selected"}
                   className={cn(
                     ROW_HEIGHT_CLASS,
-                    "cursor-pointer transition-colors hover:bg-[#DBEAFE]/50 data-[state=selected]:bg-muted dark:hover:bg-primary/5"
+                    "cursor-pointer transition-colors hover:bg-[#E8F5E9]/50 data-[state=selected]:bg-muted dark:hover:bg-primary/5"
                   )}
                   onClick={() => onRowClick?.(row.original)}
                 >

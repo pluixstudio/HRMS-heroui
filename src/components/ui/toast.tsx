@@ -35,7 +35,7 @@ const toastVariants = cva(
           "border-[#065F46]/20 bg-[#D1FAE5] text-[#065F46]",
         error:
           "border-destructive/30 bg-[#FEE2E2] text-[#991B1B]",
-        info: "border-[#1E40AF]/20 bg-[#DBEAFE] text-[#1E40AF]",
+        info: "border-[#2E7D32]/20 bg-[#E8F5E9] text-[#2E7D32]",
         warning:
           "border-[#92400E]/20 bg-[#FEF3C7] text-[#92400E]",
       },
@@ -68,7 +68,7 @@ const ToastAction = React.forwardRef<
   <ToastPrimitives.Action
     ref={ref}
     className={cn(
-      "inline-flex h-8 shrink-0 items-center justify-center rounded-md border bg-transparent px-3 text-sm font-medium transition-colors hover:bg-black/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6] focus-visible:ring-offset-2",
+      "inline-flex h-8 shrink-0 items-center justify-center rounded-md border bg-transparent px-3 text-sm font-medium transition-colors hover:bg-black/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4CAF50] focus-visible:ring-offset-2",
       className
     )}
     {...props}
@@ -83,7 +83,7 @@ const ToastClose = React.forwardRef<
   <ToastPrimitives.Close
     ref={ref}
     className={cn(
-      "absolute right-2 top-2 rounded-md p-1 opacity-70 transition-opacity hover:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6] focus-visible:ring-offset-2",
+      "absolute right-2 top-2 rounded-md p-1 opacity-70 transition-opacity hover:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4CAF50] focus-visible:ring-offset-2",
       className
     )}
     toast-close=""

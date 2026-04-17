@@ -34,7 +34,7 @@ function goalStatusBadge(s: GoalStatus) {
     case GoalStatus.NOT_STARTED:
       return "border-transparent bg-[#F3F4F6] text-[#6B7280]";
     case GoalStatus.IN_PROGRESS:
-      return "border-transparent bg-[#DBEAFE] text-[#1E40AF]";
+      return "border-transparent bg-[#E8F5E9] text-[#2E7D32]";
     case GoalStatus.COMPLETE:
       return "border-transparent bg-[#D1FAE5] text-[#065F46]";
     default:

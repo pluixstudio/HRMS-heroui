@@ -57,7 +57,7 @@ export default function WorkspaceSetupPage() {
             Welcome — let&apos;s set things up
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            First-time workspace setup for your HRMS Core (demo flow).
+            First-time workspace setup for your Fíric workspace (demo flow).
           </p>
         </div>
 

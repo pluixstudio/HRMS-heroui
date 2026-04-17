@@ -64,7 +64,7 @@ function SelectSearchable({
           aria-label={ariaLabel}
           disabled={disabled}
           className={cn(
-            "h-9 w-full justify-between gap-2 rounded-lg border-gray-200 px-3 font-normal shadow-sm focus-visible:ring-1 focus-visible:ring-blue-500 focus-visible:ring-offset-0",
+            "h-9 w-full justify-between gap-2 rounded-lg border-gray-200 px-3 font-normal shadow-sm focus-visible:ring-1 focus-visible:ring-green-500 focus-visible:ring-offset-0",
             !value && "text-muted-foreground",
             className
           )}

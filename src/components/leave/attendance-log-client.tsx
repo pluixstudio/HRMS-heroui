@@ -336,7 +336,7 @@ export function AttendanceLogClient() {
                 items.map((r: Row) => (
                   <TableRow
                     key={r.id}
-                    className="h-12 transition-colors hover:bg-[#DBEAFE]/50"
+                    className="h-12 transition-colors hover:bg-[#E8F5E9]/50"
                   >
                     <TableCell className="whitespace-nowrap text-sm">
                       {format(r.date, "d MMM yyyy")}

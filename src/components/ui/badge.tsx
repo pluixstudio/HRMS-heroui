@@ -10,15 +10,15 @@ export const BADGE_STATUS_MAP = {
   approved: "bg-[#D1FAE5] text-[#065F46] border-transparent",
   rejected: "bg-[#FEE2E2] text-[#991B1B] border-transparent",
   draft: "bg-[#F3F4F6] text-[#374151] border-transparent",
-  published: "bg-[#DBEAFE] text-[#1E40AF] border-transparent",
+  published: "bg-[#E8F5E9] text-[#2E7D32] border-transparent",
   closed: "bg-[#F3F4F6] text-[#6B7280] border-transparent",
   terminated: "bg-[#FEE2E2] text-[#991B1B] border-transparent",
   on_leave: "bg-[#FEF3C7] text-[#92400E] border-transparent",
   signed: "bg-[#D1FAE5] text-[#065F46] border-transparent",
-  sent: "bg-[#DBEAFE] text-[#1E40AF] border-transparent",
+  sent: "bg-[#E8F5E9] text-[#2E7D32] border-transparent",
   overdue: "bg-[#FEE2E2] text-[#991B1B] border-transparent",
   complete: "bg-[#D1FAE5] text-[#065F46] border-transparent",
-  in_progress: "bg-[#DBEAFE] text-[#1E40AF] border-transparent",
+  in_progress: "bg-[#E8F5E9] text-[#2E7D32] border-transparent",
 } as const;
 
 export type BadgeStatus = keyof typeof BADGE_STATUS_MAP;

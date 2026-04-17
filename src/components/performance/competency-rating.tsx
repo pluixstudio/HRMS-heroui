@@ -28,7 +28,7 @@ export function CompetencyRating({
   idPrefix,
 }: CompetencyRatingProps) {
   return (
-    <div className="space-y-3 rounded-xl border border-border bg-white p-4 shadow-sm dark:bg-card">
+    <div className="space-y-3 rounded-xl border border-border bg-card p-4 shadow-sm">
       <div>
         <p className="text-sm font-medium text-foreground">{label}</p>
         {description ? (
@@ -46,8 +46,8 @@ export function CompetencyRating({
               className={cn(
                 "flex size-10 items-center justify-center rounded-full border-2 text-sm font-medium ring-offset-2 transition-[colors,box-shadow]",
                 value === n
-                  ? "border-[#1E40AF] bg-[#DBEAFE] text-[#1E40AF]"
-                  : "border-border bg-white text-muted-foreground hover:border-[#3B82F6]/50 hover:ring-2 hover:ring-[#3B82F6]/35 dark:bg-card"
+                  ? "border-[#2E7D32] bg-[#E8F5E9] text-[#2E7D32]"
+                  : "border-border bg-card text-muted-foreground hover:border-primary/50 hover:ring-2 hover:ring-primary/35"
               )}
               aria-pressed={value === n}
               aria-label={`${n} — ${RATING_LABELS[n]}`}

@@ -94,9 +94,9 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
               : "border-l-2 border-transparent pl-3 pr-3",
             active
               ? col
-                ? "bg-blue-50 text-blue-700 ring-1 ring-blue-200"
-                : "border-blue-600 bg-blue-50 text-blue-700"
-              : "text-muted-foreground hover:bg-blue-50/70 hover:text-blue-700"
+                ? "bg-green-50 text-green-700 ring-1 ring-green-200"
+                : "border-green-600 bg-green-50 text-green-700"
+              : "text-muted-foreground hover:bg-green-50/70 hover:text-green-700"
           )}
         >
           <Icon className="h-[18px] w-[18px] shrink-0" />
@@ -194,7 +194,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
             {!collapsed && (
               <div className="min-w-0 leading-tight">
                 <p className="truncate text-sm font-semibold tracking-tight">
-                  HRMS Core
+                  Fíric
                 </p>
                 <p className="truncate text-[11px] text-muted-foreground">
                   People operations

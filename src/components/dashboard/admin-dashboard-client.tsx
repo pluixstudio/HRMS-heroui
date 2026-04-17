@@ -52,7 +52,7 @@ import { PageHeader } from "@/components/layout/PageHeader";
 
 function KpiCardSkeleton() {
   return (
-    <div className="flex min-h-[152px] animate-pulse flex-col rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+    <div className="flex min-h-[152px] animate-pulse flex-col rounded-xl border border-border bg-card p-5 shadow-sm">
       <div className="mb-3 h-3 w-28 rounded bg-[#E2E8F0]" />
       <div className="mb-2 h-9 w-20 rounded bg-[#E2E8F0]" />
       <div className="h-3 w-36 rounded bg-[#E2E8F0]" />
@@ -107,9 +107,9 @@ function KpiStatCard({
     <Link
       href={href}
       className={cn(
-        "flex h-full min-h-[152px] cursor-pointer flex-col gap-2 rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition-shadow transition-colors",
-        "hover:border-blue-600/20 hover:shadow-sm",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6] focus-visible:ring-offset-2"
+        "flex h-full min-h-[152px] cursor-pointer flex-col gap-2 rounded-xl border border-border bg-card p-5 shadow-sm transition-shadow transition-colors",
+        "hover:border-green-600/20 hover:shadow-sm",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4CAF50] focus-visible:ring-offset-2"
       )}
     >
       <span className="text-xs font-medium uppercase tracking-wider text-[#6B7280]">
@@ -139,7 +139,7 @@ function SectionCard({
   return (
     <section
       className={cn(
-        "rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-sm",
+        "rounded-xl border border-[#E2E8F0] bg-card p-5 shadow-sm",
         className
       )}
     >
@@ -169,7 +169,7 @@ const PENDING_ICONS = {
 
 const PENDING_ICON_BG = {
   leave: "bg-[#D1FAE5] text-[#065F46]",
-  document: "bg-[#DBEAFE] text-[#1E40AF]",
+  document: "bg-[#E8F5E9] text-[#2E7D32]",
   probation: "bg-[#FEF3C7] text-[#92400E]",
 } as const;
 
@@ -317,7 +317,7 @@ export function AdminDashboardClient() {
                 const Icon = PENDING_ICONS[item.kind];
                 const iconBg =
                   item.kind === "leave"
-                    ? "bg-blue-50 text-[#1E40AF]"
+                    ? "bg-green-50 text-[#2E7D32]"
                     : PENDING_ICON_BG[item.kind];
                 return (
                   <li
@@ -415,7 +415,7 @@ export function AdminDashboardClient() {
             <div className="mt-4 text-center">
               <Link
                 href="/time/leave-requests"
-                className="text-sm font-medium text-[#1E40AF] underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6] focus-visible:ring-offset-2"
+                className="text-sm font-medium text-[#2E7D32] underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4CAF50] focus-visible:ring-offset-2"
               >
                 View all
               </Link>
@@ -501,7 +501,7 @@ export function AdminDashboardClient() {
                     type="monotone"
                     dataKey="count"
                     name="Headcount"
-                    stroke="#3B82F6"
+                    stroke="#4CAF50"
                     strokeWidth={2}
                     dot={false}
                   />
@@ -610,7 +610,7 @@ export function AdminDashboardClient() {
         ) : (
           <button
             type="button"
-            className="w-full rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6] focus-visible:ring-offset-2"
+            className="w-full rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4CAF50] focus-visible:ring-offset-2"
             onClick={() => router.push("/recruitment/pipeline")}
             aria-label="Open recruitment pipeline"
           >
@@ -628,7 +628,7 @@ export function AdminDashboardClient() {
                   </div>
                   <div className="h-3 overflow-hidden rounded-full bg-[#F1F5F9]">
                     <div
-                      className="h-full rounded-full bg-[#3B82F6] transition-all"
+                      className="h-full rounded-full bg-[#4CAF50] transition-all"
                       style={{
                         width: `${Math.min(100, row.percentOfTotal)}%`,
                       }}
@@ -637,7 +637,7 @@ export function AdminDashboardClient() {
                 </div>
               ))}
             </div>
-            <p className="mt-4 text-center text-xs font-medium text-[#1E40AF]">
+            <p className="mt-4 text-center text-xs font-medium text-[#2E7D32]">
               Open pipeline →
             </p>
           </button>
@@ -686,7 +686,7 @@ export function AdminDashboardClient() {
                     {row.avatarUrl ? (
                       <AvatarImage src={row.avatarUrl} alt="" />
                     ) : null}
-                    <AvatarFallback className="bg-[#DBEAFE] text-xs text-[#1E40AF]">
+                    <AvatarFallback className="bg-[#E8F5E9] text-xs text-[#2E7D32]">
                       {initials || "?"}
                     </AvatarFallback>
                   </Avatar>

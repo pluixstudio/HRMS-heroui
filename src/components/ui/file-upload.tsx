@@ -73,7 +73,7 @@ export function FileUpload({
         className={cn(
           "relative flex w-full flex-col items-center justify-center gap-3 rounded-lg border border-dashed px-6 py-10 text-center text-sm transition-colors",
           drag
-            ? "border-[#1E40AF] bg-[#DBEAFE]/40"
+            ? "border-[#2E7D32] bg-[#E8F5E9]/40"
             : "border-border bg-muted/30 hover:bg-muted/50",
           disabled && "cursor-not-allowed opacity-60"
         )}

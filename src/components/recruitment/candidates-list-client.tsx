@@ -326,7 +326,7 @@ export function CandidatesListClient() {
                   table.getRowModel().rows.map((row) => (
                     <TableRow
                       key={row.id}
-                      className="cursor-pointer hover:bg-[#DBEAFE]/40"
+                      className="cursor-pointer hover:bg-[#E8F5E9]/40"
                       onClick={() =>
                         router.push(
                           `/recruitment/candidates/${row.original.candidateId}`

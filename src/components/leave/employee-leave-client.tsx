@@ -443,7 +443,7 @@ export function EmployeeLeaveClient() {
 
             <Button
               type="submit"
-              className="h-9 rounded-lg bg-blue-600 px-6 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="h-9 rounded-lg bg-green-600 px-6 text-sm font-medium text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50"
               disabled={
                 createReq.isPending ||
                 insufficient ||
@@ -504,7 +504,7 @@ export function EmployeeLeaveClient() {
                 ))
               ) : (
                 history!.map((r: MyRow) => (
-                  <TableRow key={r.id} className="hover:bg-[#DBEAFE]/50">
+                  <TableRow key={r.id} className="hover:bg-[#E8F5E9]/50">
                     <TableCell className="font-medium">
                       {r.leaveType.name}
                     </TableCell>

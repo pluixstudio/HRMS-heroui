@@ -27,7 +27,7 @@ export function contractStatusBadgeClass(status: string): string {
     case "partially_signed":
       return "border-amber-200 bg-amber-50 text-amber-900";
     case "sent":
-      return "border-blue-200 bg-blue-50 text-blue-900";
+      return "border-green-200 bg-green-50 text-green-900";
     default:
       return "border-gray-200 bg-gray-50 text-gray-800";
   }

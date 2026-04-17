@@ -77,9 +77,9 @@ function toDataUrlHtml(html: string): string {
 }
 
 function letterheadWrapper(innerBody: string): string {
-  const company = process.env.COMPANY_DISPLAY_NAME?.trim() || "HRMS Core";
-  return `<div class="letterhead" style="border-bottom:2px solid #1E40AF;padding-bottom:16px;margin-bottom:24px">
-    <div style="font-size:20px;font-weight:600;color:#1E40AF">${escapeHtml(company)}</div>
+  const company = process.env.COMPANY_DISPLAY_NAME?.trim() || "Fíric";
+  return `<div class="letterhead" style="border-bottom:2px solid #2E7D32;padding-bottom:16px;margin-bottom:24px">
+    <div style="font-size:20px;font-weight:600;color:#2E7D32">${escapeHtml(company)}</div>
     <div style="font-size:12px;color:#6B7280;margin-top:4px">Official document</div>
   </div>${innerBody}`;
 }

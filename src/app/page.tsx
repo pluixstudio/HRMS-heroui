@@ -18,7 +18,7 @@ export default function HomePage() {
           <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-sm font-bold text-primary-foreground">
             HR
           </div>
-          <span className="font-semibold">HRMS Core</span>
+          <span className="font-semibold">Fíric</span>
         </div>
         <Button variant="outline" asChild>
           <Link href="/login">Log in</Link>
@@ -35,7 +35,7 @@ export default function HomePage() {
           transition={{ duration: 0.5 }}
           className="max-w-2xl space-y-6"
         >
-          <span className="inline-flex items-center rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700">
+          <span className="inline-flex items-center rounded-full border border-green-200 bg-green-50 px-3 py-1 text-xs font-medium text-green-700">
             HR Management Platform
           </span>
           <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">

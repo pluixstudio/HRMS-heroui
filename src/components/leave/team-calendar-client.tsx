@@ -260,7 +260,7 @@ export function TeamCalendarClient({
               className={cn(
                 "h-auto rounded-none border-r border-gray-200 px-4 py-1.5 text-sm last:border-r-0",
                 view === v
-                  ? "bg-blue-600 text-white hover:bg-blue-600 hover:text-white"
+                  ? "bg-green-600 text-white hover:bg-green-600 hover:text-white"
                   : "bg-white text-gray-600 hover:bg-gray-50"
               )}
               onClick={() => setView(v)}

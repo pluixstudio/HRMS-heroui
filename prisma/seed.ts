@@ -165,7 +165,7 @@ async function main() {
       requiresApproval: true,
       requiresCert: false,
       paid: true,
-      colorHex: '#3B82F6',
+      colorHex: '#4CAF50',
       visibleToEmployee: true,
     },
   })
