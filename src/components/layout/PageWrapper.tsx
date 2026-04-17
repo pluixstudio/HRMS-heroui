@@ -2,7 +2,7 @@ import * as React from "react";
 
 /**
  * Max-width column inside `AdminManagerShell` `<main>`.
- * Horizontal / top padding on `<main>`; bottom padding `0` so page footers can align to the shell bottom.
+ * Horizontal, top, and bottom padding are applied on `<main>` in the shell.
  */
 export function PageWrapper({ children }: { children: React.ReactNode }) {
   return (
