@@ -231,7 +231,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
       >
         <PortalTopbar onOpenMobileNav={() => setMobileNav(true)} />
 
-        <main className="flex-1" style={{ paddingBottom: "52px" }}>
+        <main className="flex-1" style={{ paddingBottom: "80px" }}>
           <div className="portal-container mx-auto w-full px-4 py-6 sm:px-5 sm:py-8 md:px-6 lg:px-8 xl:px-10 2xl:px-12">
             {children}
           </div>
