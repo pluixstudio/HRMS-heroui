@@ -33,7 +33,7 @@ export function PageHeader({
             Fíric
           </p>
         </div>
-        <h1 className="text-balance text-2xl font-bold tracking-tight text-foreground">
+        <h1 className="text-balance text-2xl font-bold tracking-tight text-foreground [color:var(--color-foreground)]">
           {title}
         </h1>
         {description && (
