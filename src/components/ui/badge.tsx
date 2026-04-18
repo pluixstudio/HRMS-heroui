@@ -24,7 +24,7 @@ export const BADGE_STATUS_MAP = {
 export type BadgeStatus = keyof typeof BADGE_STATUS_MAP;
 
 const badgeVariants = cva(
-  "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
+  "inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
   {
     variants: {
       variant: {
@@ -59,7 +59,7 @@ function Badge({ className, variant, status, ...props }: BadgeProps) {
     return (
       <div
         className={cn(
-          "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium",
+          "inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold",
           BADGE_STATUS_MAP[status],
           className
         )}

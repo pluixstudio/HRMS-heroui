@@ -29,15 +29,15 @@ export function PageHeader({
       <div className="min-w-0 space-y-2">
         <div className="flex items-center gap-2">
           <span className="h-1 w-1 rounded-full bg-primary/80" aria-hidden />
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
             Fíric
           </p>
         </div>
-        <h1 className="text-balance text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+        <h1 className="text-balance text-2xl font-bold tracking-tight text-foreground">
           {title}
         </h1>
         {description && (
-          <p className="max-w-2xl text-pretty text-sm leading-relaxed text-muted-foreground sm:text-[15px]">
+          <p className="mt-0.5 max-w-2xl text-pretty text-sm font-normal text-muted-foreground">
             {description}
           </p>
         )}

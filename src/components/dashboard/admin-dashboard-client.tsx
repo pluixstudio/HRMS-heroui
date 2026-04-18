@@ -127,14 +127,14 @@ function KpiStatCard({
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10">
             <Icon className="h-4 w-4 text-primary" aria-hidden />
           </div>
-          <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
             {label}
           </span>
         </div>
         <div className="text-4xl font-bold tracking-tight text-foreground tabular-nums">
           {value.toLocaleString()}
         </div>
-        <div className="mt-2 text-xs text-muted-foreground">
+        <div className="mt-2 text-sm font-normal text-muted-foreground">
           <TrendLine changePct={changePct} invert={invertTrend} />
         </div>
       </div>
@@ -168,15 +168,15 @@ function SectionCard({
     >
       <div className="mb-4">
         {eyebrow ? (
-          <p className="mb-1 text-xs font-semibold uppercase tracking-widest text-primary">
+          <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-primary">
             {eyebrow}
           </p>
         ) : null}
-        <h2 className={cn("text-xl font-bold text-foreground", titleClassName)}>
+        <h2 className={cn("text-lg font-bold tracking-tight text-foreground", titleClassName)}>
           {title}
         </h2>
         {description ? (
-          <p className="mt-1 text-sm text-muted-foreground">{description}</p>
+          <p className="mt-1 text-sm font-normal text-muted-foreground">{description}</p>
         ) : null}
       </div>
       <div
@@ -270,7 +270,7 @@ function DashboardActivityStrip({
             <ItemIcon className="h-4 w-4 text-primary" aria-hidden />
           </div>
           <div className="min-w-0">
-            <p className="text-xs text-muted-foreground">{label}</p>
+            <p className="text-sm font-normal text-muted-foreground">{label}</p>
             <p className="text-sm font-semibold text-foreground">{value}</p>
           </div>
         </div>
@@ -453,7 +453,7 @@ export function AdminDashboardClient() {
                         <p className="text-sm font-semibold text-foreground">
                           {title}
                         </p>
-                        <p className="text-xs text-muted-foreground">{meta}</p>
+                        <p className="text-sm font-normal text-muted-foreground">{meta}</p>
                       </div>
                     </div>
                     <div className="flex shrink-0 flex-wrap items-center gap-2 sm:justify-end">
@@ -531,7 +531,7 @@ export function AdminDashboardClient() {
           className="flex h-full flex-col"
         >
           <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm font-normal text-muted-foreground">
               Trailing 12 months (month-end headcount).
             </p>
             <Select value={deptFilter} onValueChange={setDeptFilter}>
@@ -616,7 +616,7 @@ export function AdminDashboardClient() {
           title="Leave summary this month"
           className="flex h-full flex-col"
         >
-          <p className="mb-4 text-sm text-muted-foreground">
+          <p className="mb-4 text-sm font-normal text-muted-foreground">
             Approved working days overlapping the current calendar month.
           </p>
           {leaveQ.isLoading ? (
@@ -670,7 +670,7 @@ export function AdminDashboardClient() {
                   <p className="text-2xl font-semibold tabular-nums text-foreground">
                     {leaveTotalDays.toFixed(1)}
                   </p>
-                  <p className="text-xs font-medium text-muted-foreground">
+                  <p className="text-sm font-normal text-muted-foreground">
                     days taken
                   </p>
                 </div>
@@ -740,7 +740,7 @@ export function AdminDashboardClient() {
                 </div>
               ))}
             </div>
-            <p className="mt-4 text-center text-xs font-medium text-primary">
+            <p className="mt-4 text-center text-sm font-semibold text-primary">
               Open pipeline →
             </p>
           </button>
