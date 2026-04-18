@@ -4,7 +4,9 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { formatDistanceToNow } from "date-fns";
+import type { LucideIcon } from "lucide-react";
 import {
+  Briefcase,
   CalendarDays,
   CheckCircle2,
   FileSignature,
@@ -12,6 +14,8 @@ import {
   Timer,
   TrendingDown,
   TrendingUp,
+  UserPlus,
+  Users,
 } from "lucide-react";
 import {
   CartesianGrid,
@@ -52,10 +56,13 @@ import { PageHeader } from "@/components/layout/PageHeader";
 
 function KpiCardSkeleton() {
   return (
-    <div className="flex min-h-[152px] animate-pulse flex-col rounded-xl border border-border bg-card p-5 shadow-sm">
-      <div className="mb-3 h-3 w-28 rounded bg-[#E2E8F0]" />
-      <div className="mb-2 h-9 w-20 rounded bg-[#E2E8F0]" />
-      <div className="h-3 w-36 rounded bg-[#E2E8F0]" />
+    <div className="flex min-h-[152px] flex-col rounded-xl border border-border bg-card p-5 shadow-sm">
+      <div className="mb-3 flex animate-pulse items-center justify-between">
+        <div className="h-3 w-28 rounded bg-muted" />
+        <div className="h-8 w-8 rounded-lg bg-muted" />
+      </div>
+      <div className="h-9 w-24 animate-pulse rounded bg-muted" />
+      <div className="mt-1 h-3 w-40 animate-pulse rounded bg-muted" />
     </div>
   );
 }
@@ -72,12 +79,12 @@ function TrendLine({
   const effectiveNegative = invert ? changePct > 0 : changePct < 0;
   const Icon = neutral ? Minus : changePct > 0 ? TrendingUp : TrendingDown;
   return (
-    <div
+    <span
       className={cn(
-        "mt-1 flex items-center gap-1 text-xs font-medium",
-        neutral && "text-[#6B7280]",
-        effectivePositive && "text-[#065F46]",
-        effectiveNegative && "text-[#991B1B]"
+        "inline-flex items-center gap-1 font-medium",
+        neutral && "text-muted-foreground",
+        effectivePositive && "text-emerald-700 dark:text-emerald-400",
+        effectiveNegative && "text-destructive"
       )}
     >
       <Icon className="size-3.5 shrink-0" aria-hidden />
@@ -86,7 +93,7 @@ function TrendLine({
           ? "No change vs last month"
           : `${changePct > 0 ? "+" : ""}${changePct}% vs last month`}
       </span>
-    </div>
+    </span>
   );
 }
 
@@ -96,29 +103,44 @@ function KpiStatCard({
   changePct,
   invertTrend,
   href,
+  icon: Icon,
 }: {
   label: string;
   value: number;
   changePct: number;
   invertTrend?: boolean;
   href: string;
+  icon: LucideIcon;
 }) {
   return (
     <Link
       href={href}
       className={cn(
-        "flex h-full min-h-[152px] cursor-pointer flex-col gap-2 rounded-xl border border-border bg-card p-5 shadow-sm transition-shadow transition-colors",
-        "hover:border-green-600/20 hover:shadow-sm",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4CAF50] focus-visible:ring-offset-2"
+        "group block h-full min-h-[152px] rounded-xl outline-none",
+        "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       )}
     >
-      <span className="text-xs font-medium uppercase tracking-wider text-[#6B7280]">
-        {label}
-      </span>
-      <div className="text-3xl font-semibold leading-none tracking-tight text-gray-900">
-        {value.toLocaleString()}
+      <div
+        className={cn(
+          "flex h-full flex-col rounded-xl border border-border bg-card p-5 shadow-sm",
+          "transition-[border-color,box-shadow] group-hover:border-primary/25 group-hover:shadow-md"
+        )}
+      >
+        <div className="mb-3 flex items-center justify-between">
+          <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            {label}
+          </span>
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
+            <Icon className="h-4 w-4 text-primary" aria-hidden />
+          </div>
+        </div>
+        <div className="text-3xl font-semibold tracking-tight text-foreground tabular-nums">
+          {value.toLocaleString()}
+        </div>
+        <p className="mt-1 text-xs text-muted-foreground">
+          <TrendLine changePct={changePct} invert={invertTrend} />
+        </p>
       </div>
-      <TrendLine changePct={changePct} invert={invertTrend} />
     </Link>
   );
 }
@@ -248,18 +270,21 @@ export function AdminDashboardClient() {
               value={kpis.totalHeadcount.value}
               changePct={kpis.totalHeadcount.changePct}
               href="/people/employees"
+              icon={Users}
             />
             <KpiStatCard
               label="New hires this month"
               value={kpis.newHiresThisMonth.value}
               changePct={kpis.newHiresThisMonth.changePct}
               href="/people/employees"
+              icon={UserPlus}
             />
             <KpiStatCard
               label="Open positions"
               value={kpis.openPositions.value}
               changePct={kpis.openPositions.changePct}
               href="/recruitment/jobs"
+              icon={Briefcase}
             />
             <KpiStatCard
               label="Pending leave requests"
@@ -267,6 +292,7 @@ export function AdminDashboardClient() {
               changePct={kpis.pendingLeaveRequests.changePct}
               invertTrend
               href="/time/leave-requests"
+              icon={CalendarDays}
             />
             <KpiStatCard
               label="Docs awaiting signature"
@@ -274,6 +300,7 @@ export function AdminDashboardClient() {
               changePct={kpis.docsAwaitingSignature.changePct}
               invertTrend
               href="/documents/log"
+              icon={FileSignature}
             />
             <KpiStatCard
               label="Upcoming probation reviews"
@@ -281,6 +308,7 @@ export function AdminDashboardClient() {
               changePct={kpis.upcomingProbationReviews.changePct}
               invertTrend
               href="/performance/probation"
+              icon={Timer}
             />
           </>
         )}

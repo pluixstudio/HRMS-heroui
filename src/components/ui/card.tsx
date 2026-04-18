@@ -2,11 +2,13 @@ import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
-const cardVariants = cva("rounded-xl border border-border bg-card p-5 text-card-foreground shadow-sm", {
+const cardVariants = cva(
+  "rounded-xl border border-border bg-card p-5 text-card-foreground shadow-sm",
+  {
   variants: {
     variant: {
       default: "",
-      subtle: "border-transparent bg-muted/40 p-5 shadow-none",
+      subtle: "border-transparent bg-muted/40 p-5 shadow-sm",
     },
   },
   defaultVariants: {
