@@ -7,8 +7,10 @@ import { formatDistanceToNow } from "date-fns";
 import type { LucideIcon } from "lucide-react";
 import {
   Briefcase,
+  Calendar,
   CalendarDays,
   CheckCircle2,
+  FileCheck,
   FileSignature,
   Minus,
   Timer,
@@ -56,13 +58,13 @@ import { PageHeader } from "@/components/layout/PageHeader";
 
 function KpiCardSkeleton() {
   return (
-    <div className="flex min-h-[152px] flex-col rounded-xl border border-border bg-card p-5 shadow-sm">
-      <div className="mb-3 flex animate-pulse items-center justify-between">
+    <div className="flex min-h-[152px] flex-col rounded-2xl border border-border bg-card p-5 shadow-sm">
+      <div className="mb-4 flex animate-pulse items-center gap-3">
+        <div className="h-9 w-9 shrink-0 rounded-xl bg-muted" />
         <div className="h-3 w-28 rounded bg-muted" />
-        <div className="h-8 w-8 rounded-lg bg-muted" />
       </div>
-      <div className="h-9 w-24 animate-pulse rounded bg-muted" />
-      <div className="mt-1 h-3 w-40 animate-pulse rounded bg-muted" />
+      <div className="h-10 w-32 animate-pulse rounded bg-muted" />
+      <div className="mt-2 h-3 w-40 animate-pulse rounded bg-muted" />
     </div>
   );
 }
@@ -116,69 +118,75 @@ function KpiStatCard({
     <Link
       href={href}
       className={cn(
-        "group block h-full min-h-[152px] rounded-xl outline-none",
+        "group block h-full min-h-[152px] rounded-2xl outline-none",
         "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       )}
     >
-      <div
-        className={cn(
-          "flex h-full flex-col rounded-xl border border-border bg-card p-5 shadow-sm",
-          "transition-[border-color,box-shadow] group-hover:border-primary/25 group-hover:shadow-md"
-        )}
-      >
-        <div className="mb-3 flex items-center justify-between">
-          <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            {label}
-          </span>
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
+      <div className="flex h-full flex-col rounded-2xl border border-border bg-card p-5 shadow-sm transition-shadow hover:shadow-md">
+        <div className="mb-4 flex items-center gap-3">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10">
             <Icon className="h-4 w-4 text-primary" aria-hidden />
           </div>
+          <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+            {label}
+          </span>
         </div>
-        <div className="text-3xl font-semibold tracking-tight text-foreground tabular-nums">
+        <div className="text-4xl font-bold tracking-tight text-foreground tabular-nums">
           {value.toLocaleString()}
         </div>
-        <p className="mt-1 text-xs text-muted-foreground">
+        <div className="mt-2 text-xs text-muted-foreground">
           <TrendLine changePct={changePct} invert={invertTrend} />
-        </p>
+        </div>
       </div>
     </Link>
   );
 }
 
 function SectionCard({
+  eyebrow,
   title,
   description,
   children,
   className,
   titleClassName,
+  contentClassName,
 }: {
+  eyebrow?: string;
   title: string;
   description?: string;
   children: React.ReactNode;
   className?: string;
   titleClassName?: string;
+  contentClassName?: string;
 }) {
   return (
     <section
       className={cn(
-        "rounded-xl border border-border bg-card p-5 shadow-sm",
+        "rounded-2xl border border-border bg-card p-5 shadow-sm",
         className
       )}
     >
       <div className="mb-4">
-        <h2
-          className={cn(
-            "text-lg font-medium text-foreground",
-            titleClassName
-          )}
-        >
+        {eyebrow ? (
+          <p className="mb-1 text-xs font-semibold uppercase tracking-widest text-primary">
+            {eyebrow}
+          </p>
+        ) : null}
+        <h2 className={cn("text-xl font-bold text-foreground", titleClassName)}>
           {title}
         </h2>
         {description ? (
-          <p className="mt-1 text-sm text-[#6B7280]">{description}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{description}</p>
         ) : null}
       </div>
-      {children}
+      <div
+        className={cn(
+          "rounded-xl border border-border/50 bg-muted/40 p-4",
+          contentClassName
+        )}
+      >
+        {children}
+      </div>
     </section>
   );
 }
@@ -189,11 +197,87 @@ const PENDING_ICONS = {
   probation: Timer,
 } as const;
 
-const PENDING_ICON_BG = {
-  leave: "bg-[#D1FAE5] text-[#065F46]",
-  document: "bg-[#E8F5E9] text-[#2E7D32]",
-  probation: "bg-[#FEF3C7] text-[#92400E]",
-} as const;
+function pendingRowIconShell(kind: keyof typeof PENDING_ICONS) {
+  return cn(
+    "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl",
+    kind === "leave" &&
+      "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/35 dark:text-emerald-300",
+    kind === "document" && "bg-primary/10 text-primary dark:bg-primary/20",
+    kind === "probation" &&
+      "bg-amber-100 text-amber-600 dark:bg-amber-900/30 dark:text-amber-400"
+  );
+}
+
+function DashboardActivityStrip({
+  kpis,
+}: {
+  kpis:
+    | {
+        totalHeadcount: { value: number };
+        docsAwaitingSignature: { value: number };
+        pendingLeaveRequests: { value: number };
+        upcomingProbationReviews: { value: number };
+      }
+    | undefined;
+}) {
+  const items = [
+    {
+      icon: Users,
+      label: "Employees active",
+      value: !kpis
+        ? "Loading…"
+        : kpis.totalHeadcount.value > 0
+          ? "All systems go"
+          : "No employees on file",
+    },
+    {
+      icon: FileCheck,
+      label: "Documents",
+      value: !kpis
+        ? "Loading…"
+        : kpis.docsAwaitingSignature.value === 0
+          ? "Up to date"
+          : `${kpis.docsAwaitingSignature.value} awaiting signature`,
+    },
+    {
+      icon: Calendar,
+      label: "Leave requests",
+      value: !kpis
+        ? "Loading…"
+        : kpis.pendingLeaveRequests.value === 0
+          ? "No pending"
+          : `${kpis.pendingLeaveRequests.value} pending`,
+    },
+    {
+      icon: TrendingUp,
+      label: "Probation reviews",
+      value: !kpis
+        ? "Loading…"
+        : kpis.upcomingProbationReviews.value === 0
+          ? "None overdue"
+          : `${kpis.upcomingProbationReviews.value} upcoming`,
+    },
+  ] as const;
+
+  return (
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      {items.map(({ icon: ItemIcon, label, value }) => (
+        <div
+          key={label}
+          className="flex items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3 shadow-sm"
+        >
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10">
+            <ItemIcon className="h-4 w-4 text-primary" aria-hidden />
+          </div>
+          <div className="min-w-0">
+            <p className="text-xs text-muted-foreground">{label}</p>
+            <p className="text-sm font-semibold text-foreground">{value}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export function AdminDashboardClient() {
   const router = useRouter();
@@ -315,83 +399,71 @@ export function AdminDashboardClient() {
       </div>
 
       <SectionCard
+        eyebrow="Queue"
         title="Pending actions"
         description="Leave, documents, and probation items that need attention."
       >
         {pendingQ.isLoading ? (
-          <div className="animate-pulse space-y-3" aria-busy="true">
+          <div className="space-y-3" aria-busy="true">
             {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="h-16 rounded-lg bg-[#F8FAFC]" />
+              <div
+                key={i}
+                className="h-[4.5rem] animate-pulse rounded-xl bg-muted/60"
+              />
             ))}
           </div>
         ) : !pendingQ.data?.length ? (
-          <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-[#E2E8F0] bg-[#F8FAFC]/50 py-12 text-center">
+          <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border/60 bg-muted/20 py-12 text-center">
             <CheckCircle2
-              className="size-12 text-[#065F46]"
+              className="size-12 text-primary"
               strokeWidth={1.25}
               aria-hidden
             />
-            <p className="mt-3 text-sm font-medium text-foreground">
+            <p className="mt-3 text-sm font-semibold text-foreground">
               All caught up!
             </p>
-            <p className="mt-1 max-w-sm text-sm text-[#6B7280]">
+            <p className="mt-1 max-w-sm text-sm text-muted-foreground">
               No pending actions right now.
             </p>
           </div>
         ) : (
           <>
-            <ul className="divide-y divide-[#E2E8F0] rounded-lg border border-[#E2E8F0]">
+            <div className="space-y-3">
               {pendingQ.data.map((item) => {
                 const Icon = PENDING_ICONS[item.kind];
-                const iconBg =
+                const when = formatDistanceToNow(item.createdAt, {
+                  addSuffix: true,
+                });
+                const title =
+                  item.kind === "leave" ? item.employeeName : item.title;
+                const meta =
                   item.kind === "leave"
-                    ? "bg-green-50 text-[#2E7D32]"
-                    : PENDING_ICON_BG[item.kind];
+                    ? `${item.subtitle} · ${when}`
+                    : `${item.employeeName} · ${when}`;
                 return (
-                  <li
+                  <div
                     key={`${item.kind}-${item.id}`}
-                    className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center"
+                    className="flex flex-col gap-4 rounded-xl border border-border/50 bg-muted/40 p-4 sm:flex-row sm:items-center"
                   >
                     <div className="flex min-w-0 flex-1 items-center gap-4">
-                      <div
-                        className={cn(
-                          "flex size-10 shrink-0 items-center justify-center rounded-full",
-                          iconBg
-                        )}
-                      >
-                        <Icon className="size-5" aria-hidden />
+                      <div className={pendingRowIconShell(item.kind)}>
+                        <Icon className="h-5 w-5 shrink-0" aria-hidden />
                       </div>
                       <div className="min-w-0 flex-1">
-                        {item.kind === "leave" ? (
-                          <>
-                            <p className="text-sm font-medium text-foreground">
-                              {item.employeeName}
-                            </p>
-                            <p className="text-sm text-muted-foreground">{item.subtitle}</p>
-                          </>
-                        ) : (
-                          <>
-                            <p className="text-sm font-medium text-foreground">
-                              {item.title}
-                            </p>
-                            <p className="text-sm text-muted-foreground">{item.employeeName}</p>
-                            <p className="text-sm text-muted-foreground">{item.subtitle}</p>
-                          </>
-                        )}
-                        <p className="mt-0.5 text-xs text-muted-foreground/80">
-                          {formatDistanceToNow(item.createdAt, {
-                            addSuffix: true,
-                          })}
+                        <p className="text-sm font-semibold text-foreground">
+                          {title}
                         </p>
+                        <p className="text-xs text-muted-foreground">{meta}</p>
                       </div>
                     </div>
-                    <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+                    <div className="flex shrink-0 flex-wrap items-center gap-2 sm:justify-end">
                       {item.kind === "leave" ? (
                         <>
                           <Button
                             type="button"
                             variant="outline"
-                            className="h-8 rounded-lg border-green-600 px-3 text-xs font-medium text-green-700 hover:bg-green-50"
+                            size="sm"
+                            className="border-green-600 text-green-700 hover:bg-green-50 dark:hover:bg-green-950/30"
                             disabled={approveLeave.isPending || rejectLeave.isPending}
                             onClick={() => approveLeave.mutate({ id: item.id })}
                           >
@@ -400,27 +472,27 @@ export function AdminDashboardClient() {
                           <Button
                             type="button"
                             variant="outline"
-                            className="h-8 rounded-lg border-red-600 px-3 text-xs font-medium text-red-700 hover:bg-red-50"
+                            size="sm"
+                            className="border-red-600 text-red-700 hover:bg-red-50 dark:hover:bg-red-950/30"
                             disabled={approveLeave.isPending || rejectLeave.isPending}
                             onClick={() => rejectLeave.mutate({ id: item.id })}
                           >
                             Reject
                           </Button>
-                          <Button type="button" size="sm" variant="ghost" className="h-9" asChild>
+                          <Button type="button" size="sm" variant="ghost" asChild>
                             <Link href="/time/leave-requests">View</Link>
                           </Button>
                         </>
                       ) : null}
                       {item.kind === "document" ? (
                         <>
-                          <Button type="button" size="sm" variant="outline" className="h-9" asChild>
-                            <Link href={`/documents/log`}>View</Link>
+                          <Button type="button" size="sm" variant="outline" asChild>
+                            <Link href="/documents/log">View</Link>
                           </Button>
                           <Button
                             type="button"
                             size="sm"
                             variant="secondary"
-                            className="h-9"
                             disabled={resendDoc.isPending}
                             onClick={() => resendDoc.mutate({ id: item.id })}
                           >
@@ -429,21 +501,21 @@ export function AdminDashboardClient() {
                         </>
                       ) : null}
                       {item.kind === "probation" ? (
-                        <Button type="button" size="sm" variant="primary" className="h-9" asChild>
+                        <Button type="button" size="sm" variant="primary" asChild>
                           <Link href={`/performance/probation/${item.id}`}>
                             Start review
                           </Link>
                         </Button>
                       ) : null}
                     </div>
-                  </li>
+                  </div>
                 );
               })}
-            </ul>
+            </div>
             <div className="mt-4 text-center">
               <Link
                 href="/time/leave-requests"
-                className="text-sm font-medium text-[#2E7D32] underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4CAF50] focus-visible:ring-offset-2"
+                className="text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
               >
                 View all
               </Link>
@@ -454,12 +526,12 @@ export function AdminDashboardClient() {
 
       <div className="grid grid-cols-1 items-stretch gap-6 xl:grid-cols-2">
         <SectionCard
+          eyebrow="People"
           title="Headcount over time"
           className="flex h-full flex-col"
-          titleClassName="text-base font-medium"
         >
           <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm text-[#6B7280]">
+            <p className="text-sm text-muted-foreground">
               Trailing 12 months (month-end headcount).
             </p>
             <Select value={deptFilter} onValueChange={setDeptFilter}>
@@ -481,11 +553,11 @@ export function AdminDashboardClient() {
           </div>
           {headcountQ.isLoading ? (
             <div
-              className="h-[280px] animate-pulse rounded-lg bg-[#F8FAFC]"
+              className="h-[280px] animate-pulse rounded-xl bg-muted/60"
               aria-busy="true"
             />
           ) : !headcountQ.data?.length ? (
-            <p className="py-12 text-center text-sm text-[#6B7280]">
+            <p className="py-12 text-center text-sm text-muted-foreground">
               No headcount data for this range.
             </p>
           ) : (
@@ -540,20 +612,20 @@ export function AdminDashboardClient() {
         </SectionCard>
 
         <SectionCard
+          eyebrow="Time off"
           title="Leave summary this month"
           className="flex h-full flex-col"
-          titleClassName="text-base font-medium"
         >
-          <p className="mb-4 text-sm text-[#6B7280]">
+          <p className="mb-4 text-sm text-muted-foreground">
             Approved working days overlapping the current calendar month.
           </p>
           {leaveQ.isLoading ? (
             <div
-              className="h-[280px] animate-pulse rounded-lg bg-[#F8FAFC]"
+              className="h-[280px] animate-pulse rounded-xl bg-muted/60"
               aria-busy="true"
             />
           ) : !leaveQ.data?.length ? (
-            <p className="py-12 text-center text-sm text-[#6B7280]">
+            <p className="py-12 text-center text-sm text-muted-foreground">
               No approved leave recorded for this month yet.
             </p>
           ) : (
@@ -598,10 +670,12 @@ export function AdminDashboardClient() {
                   <p className="text-2xl font-semibold tabular-nums text-foreground">
                     {leaveTotalDays.toFixed(1)}
                   </p>
-                  <p className="text-xs font-medium text-[#6B7280]">days taken</p>
+                  <p className="text-xs font-medium text-muted-foreground">
+                    days taken
+                  </p>
                 </div>
               </div>
-              <ul className="mt-4 flex flex-wrap justify-center gap-x-6 gap-y-2 border-t border-[#E2E8F0] pt-4 text-xs text-[#374151]">
+              <ul className="mt-4 flex flex-wrap justify-center gap-x-6 gap-y-2 border-t border-border/50 pt-4 text-xs text-foreground">
                 {leaveQ.data.map((entry) => (
                   <li key={entry.leaveTypeId} className="flex items-center gap-2">
                     <span
@@ -610,7 +684,7 @@ export function AdminDashboardClient() {
                       aria-hidden
                     />
                     <span className="font-medium">{entry.name}</span>
-                    <span className="tabular-nums text-[#6B7280]">
+                    <span className="tabular-nums text-muted-foreground">
                       {entry.days.toFixed(1)} d
                     </span>
                   </li>
@@ -622,17 +696,18 @@ export function AdminDashboardClient() {
       </div>
 
       <SectionCard
+        eyebrow="Hiring"
         title="Recruitment funnel"
         description="Active applications by pipeline stage."
       >
         {funnelQ.isLoading ? (
           <div className="animate-pulse space-y-3" aria-busy="true">
             {Array.from({ length: 5 }).map((_, i) => (
-              <div key={i} className="h-10 rounded-md bg-[#F8FAFC]" />
+              <div key={i} className="h-10 rounded-md bg-muted/60" />
             ))}
           </div>
         ) : funnelTotal === 0 ? (
-          <p className="py-10 text-center text-sm text-[#6B7280]">
+          <p className="py-10 text-center text-sm text-muted-foreground">
             0 active candidates in the funnel.
           </p>
         ) : (
@@ -647,14 +722,14 @@ export function AdminDashboardClient() {
                 <div key={row.stage} className="space-y-1.5">
                   <div className="flex justify-between text-sm">
                     <span className="font-medium text-foreground">{row.label}</span>
-                    <span className="tabular-nums text-[#6B7280]">
+                    <span className="tabular-nums text-muted-foreground">
                       {row.count}{" "}
-                      <span className="text-[#9CA3AF]">
+                      <span className="text-muted-foreground/70">
                         ({row.percentOfTotal}%)
                       </span>
                     </span>
                   </div>
-                  <div className="h-3 overflow-hidden rounded-full bg-[#F1F5F9]">
+                  <div className="h-3 overflow-hidden rounded-full bg-muted">
                     <div
                       className="h-full rounded-full bg-[#4CAF50] transition-all"
                       style={{
@@ -665,7 +740,7 @@ export function AdminDashboardClient() {
                 </div>
               ))}
             </div>
-            <p className="mt-4 text-center text-xs font-medium text-[#2E7D32]">
+            <p className="mt-4 text-center text-xs font-medium text-primary">
               Open pipeline →
             </p>
           </button>
@@ -673,6 +748,7 @@ export function AdminDashboardClient() {
       </SectionCard>
 
       <SectionCard
+        eyebrow="Audit"
         title="Recent activity"
         description="Latest audit events across the portal."
       >
@@ -680,16 +756,16 @@ export function AdminDashboardClient() {
           <div className="animate-pulse space-y-3" aria-busy="true">
             {Array.from({ length: 6 }).map((_, i) => (
               <div key={i} className="flex gap-3">
-                <div className="size-9 rounded-full bg-[#F8FAFC]" />
+                <div className="size-9 rounded-full bg-muted/60" />
                 <div className="flex-1 space-y-2">
-                  <div className="h-4 w-3/4 rounded bg-[#F8FAFC]" />
-                  <div className="h-3 w-24 rounded bg-[#F8FAFC]" />
+                  <div className="h-4 w-[75%] rounded bg-muted/60" />
+                  <div className="h-3 w-24 rounded bg-muted/60" />
                 </div>
               </div>
             ))}
           </div>
         ) : !activityQ.data?.length ? (
-          <p className="py-8 text-center text-sm text-[#6B7280]">
+          <p className="py-8 text-center text-sm text-muted-foreground">
             No activity recorded yet.
           </p>
         ) : (
@@ -708,7 +784,7 @@ export function AdminDashboardClient() {
               return (
                 <li
                   key={row.id}
-                  className="flex gap-3 rounded-lg py-2.5 pl-1 pr-2 transition-colors hover:bg-[#F8FAFC]"
+                  className="flex gap-3 rounded-lg py-2.5 pl-1 pr-2 transition-colors hover:bg-muted/50"
                 >
                   <Avatar className="size-9 shrink-0 border border-[#E2E8F0]">
                     {row.avatarUrl ? (
@@ -725,7 +801,7 @@ export function AdminDashboardClient() {
                         {entityLabel}
                       </Badge>
                     </div>
-                    <p className="mt-0.5 text-xs text-[#6B7280]">
+                    <p className="mt-0.5 text-xs text-muted-foreground">
                       {row.displayName} ·{" "}
                       {formatDistanceToNow(row.createdAt, { addSuffix: true })}
                     </p>
@@ -736,6 +812,8 @@ export function AdminDashboardClient() {
           </ul>
         )}
       </SectionCard>
+
+      <DashboardActivityStrip kpis={kpis} />
     </div>
   );
 }
