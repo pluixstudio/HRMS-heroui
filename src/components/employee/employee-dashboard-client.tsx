@@ -106,7 +106,7 @@ export function EmployeeDashboardClient() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-3xl font-semibold tabular-nums text-gray-900">
+                  <p className="text-3xl font-semibold tabular-nums text-foreground">
                     {row.remaining}{" "}
                     <span className="text-sm font-normal text-muted-foreground">
                       days left
@@ -137,7 +137,7 @@ export function EmployeeDashboardClient() {
                   className="h-10 w-10 text-gray-300"
                   aria-hidden
                 />
-                <p className="mt-3 text-sm font-medium text-gray-900">
+                <p className="mt-3 text-sm font-medium text-foreground">
                   No upcoming leave
                 </p>
                 <p className="mt-1 max-w-xs text-xs text-gray-500">
@@ -175,7 +175,7 @@ export function EmployeeDashboardClient() {
             {!d.nextReview ? (
               <div className="flex flex-col items-center py-8 text-center">
                 <Crown className="h-10 w-10 text-gray-300" aria-hidden />
-                <p className="mt-3 text-sm font-medium text-gray-900">
+                <p className="mt-3 text-sm font-medium text-foreground">
                   No review scheduled
                 </p>
                 <p className="mt-1 max-w-xs text-xs text-gray-500">

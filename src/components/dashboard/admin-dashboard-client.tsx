@@ -161,14 +161,14 @@ function SectionCard({
   return (
     <section
       className={cn(
-        "rounded-xl border border-[#E2E8F0] bg-card p-5 shadow-sm",
+        "rounded-xl border border-border bg-card p-5 shadow-sm",
         className
       )}
     >
       <div className="mb-4">
         <h2
           className={cn(
-            "text-lg font-medium text-[#111827]",
+            "text-lg font-medium text-foreground",
             titleClassName
           )}
         >
@@ -331,7 +331,7 @@ export function AdminDashboardClient() {
               strokeWidth={1.25}
               aria-hidden
             />
-            <p className="mt-3 text-sm font-medium text-[#111827]">
+            <p className="mt-3 text-sm font-medium text-foreground">
               All caught up!
             </p>
             <p className="mt-1 max-w-sm text-sm text-[#6B7280]">
@@ -364,21 +364,21 @@ export function AdminDashboardClient() {
                       <div className="min-w-0 flex-1">
                         {item.kind === "leave" ? (
                           <>
-                            <p className="text-sm font-medium text-gray-900">
+                            <p className="text-sm font-medium text-foreground">
                               {item.employeeName}
                             </p>
-                            <p className="text-sm text-gray-500">{item.subtitle}</p>
+                            <p className="text-sm text-muted-foreground">{item.subtitle}</p>
                           </>
                         ) : (
                           <>
-                            <p className="text-sm font-medium text-gray-900">
+                            <p className="text-sm font-medium text-foreground">
                               {item.title}
                             </p>
-                            <p className="text-sm text-gray-500">{item.employeeName}</p>
-                            <p className="text-sm text-gray-500">{item.subtitle}</p>
+                            <p className="text-sm text-muted-foreground">{item.employeeName}</p>
+                            <p className="text-sm text-muted-foreground">{item.subtitle}</p>
                           </>
                         )}
-                        <p className="mt-0.5 text-xs text-gray-400">
+                        <p className="mt-0.5 text-xs text-muted-foreground/80">
                           {formatDistanceToNow(item.createdAt, {
                             addSuffix: true,
                           })}
@@ -595,7 +595,7 @@ export function AdminDashboardClient() {
                   </PieChart>
                 </ResponsiveContainer>
                 <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-                  <p className="text-2xl font-semibold tabular-nums text-[#111827]">
+                  <p className="text-2xl font-semibold tabular-nums text-foreground">
                     {leaveTotalDays.toFixed(1)}
                   </p>
                   <p className="text-xs font-medium text-[#6B7280]">days taken</p>
@@ -646,7 +646,7 @@ export function AdminDashboardClient() {
               {funnelQ.data!.map((row) => (
                 <div key={row.stage} className="space-y-1.5">
                   <div className="flex justify-between text-sm">
-                    <span className="font-medium text-[#111827]">{row.label}</span>
+                    <span className="font-medium text-foreground">{row.label}</span>
                     <span className="tabular-nums text-[#6B7280]">
                       {row.count}{" "}
                       <span className="text-[#9CA3AF]">
@@ -720,7 +720,7 @@ export function AdminDashboardClient() {
                   </Avatar>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="text-sm text-[#111827]">{row.summary}</p>
+                      <p className="text-sm text-foreground">{row.summary}</p>
                       <Badge variant="secondary" className="text-[10px] font-normal">
                         {entityLabel}
                       </Badge>
