@@ -9,6 +9,7 @@ import { z } from "zod";
 import { format } from "date-fns";
 import DOMPurify from "isomorphic-dompurify";
 import { EmploymentType, JobStatus } from "@prisma/client";
+import { ExternalLink } from "lucide-react";
 import type { inferRouterOutputs } from "@trpc/server";
 import type { AppRouter } from "@/server/routers/_root";
 
@@ -259,6 +260,17 @@ export function JobFormClient({ jobId }: { jobId?: string }) {
           >
             Save as draft
           </Button>
+          {job?.id && job?.status === JobStatus.PUBLISHED ? (
+            <Button
+              type="button"
+              variant="outline"
+              className="h-9 px-4 text-sm font-medium"
+              onClick={() => window.open(`/apply/${job.id}`, "_blank")}
+            >
+              <ExternalLink className="mr-2 h-4 w-4" aria-hidden />
+              View public listing
+            </Button>
+          ) : null}
           <Button
             type="button"
             variant="primary"

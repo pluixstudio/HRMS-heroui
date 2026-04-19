@@ -16,6 +16,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Download,
+  Link as LinkIcon,
   MoreHorizontal,
   Plus,
 } from "lucide-react";
@@ -275,6 +276,17 @@ export function JobsListClient() {
                   <Link href={`/recruitment/pipeline?jobId=${j.id}`}>
                     View applications
                   </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  className="cursor-pointer"
+                  onClick={() => {
+                    const url = `${window.location.origin}/apply/${j.id}`;
+                    void navigator.clipboard.writeText(url);
+                    toast.success("Apply link copied to clipboard");
+                  }}
+                >
+                  <LinkIcon className="mr-2 h-4 w-4" aria-hidden />
+                  Copy apply link
                 </DropdownMenuItem>
                 {isAdmin ? (
                   <>
