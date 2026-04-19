@@ -124,6 +124,18 @@ async function fileToDataUrl(file: File): Promise<string> {
 
 async function tryReadText(file: File): Promise<string> {
   const n = file.name.toLowerCase();
+  const type = file.type.toLowerCase();
+  // Never decode binary formats as UTF-8 text — can yield NULs and break PostgreSQL text columns.
+  if (type === "application/pdf" || n.endsWith(".pdf")) return "";
+  if (
+    type === "application/msword" ||
+    type ===
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document" ||
+    n.endsWith(".doc") ||
+    n.endsWith(".docx")
+  ) {
+    return "";
+  }
   if (
     file.type.startsWith("text/") ||
     n.endsWith(".html") ||

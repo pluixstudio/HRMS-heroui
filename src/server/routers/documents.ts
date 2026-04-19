@@ -23,6 +23,40 @@ function parsePlaceholderArray(raw: unknown): string[] {
   return raw.filter((x): x is string => typeof x === "string");
 }
 
+/** PostgreSQL UTF-8 text rejects U+0000; strip NULs and other C0 controls (keep TAB/LF/CR). */
+function sanitizePostgresTextField(
+  value: string | null | undefined,
+  opts?: { maxLen?: number }
+): string | null {
+  if (value == null) return null;
+  let s = value.replace(/\0/g, "");
+  s = s.replace(/[\x01-\x08\x0B\x0C\x0E-\x1F]/g, "");
+  const max = opts?.maxLen ?? 2_000_000;
+  if (s.length > max) s = s.slice(0, max);
+  const t = s.trim();
+  return t.length ? t : null;
+}
+
+/**
+ * Store template file as a clean data URL: round-trip payload through base64 so the DB
+ * only holds ASCII (no embedded NULs from mistaken binary-as-UTF8).
+ */
+function normalizeTemplateFileUrlForDb(fileUrl: string): string {
+  const trimmed = fileUrl.replace(/\0/g, "");
+  const comma = trimmed.indexOf(",");
+  if (!trimmed.startsWith("data:") || comma === -1) {
+    return trimmed;
+  }
+  const header = trimmed.slice(0, comma);
+  const dataPart = trimmed.slice(comma + 1).replace(/\s/g, "");
+  try {
+    const buf = Buffer.from(dataPart, "base64");
+    return `${header},${buf.toString("base64")}`;
+  } catch {
+    return trimmed;
+  }
+}
+
 async function loadEmployeeForPlaceholders(employeeId: string) {
   return prisma.employee.findUnique({
     where: { id: employeeId },
@@ -201,14 +235,16 @@ export const documentsRouter = createTRPCRouter({
       })
     )
     .mutation(async ({ ctx, input }) => {
+      const fileUrl = normalizeTemplateFileUrlForDb(input.fileUrl);
+      const sourceText = sanitizePostgresTextField(input.sourceText ?? undefined);
       return prisma.documentTemplate.create({
         data: {
           name: input.name,
           category: input.category,
           format: input.format,
-          fileUrl: input.fileUrl,
+          fileUrl,
           placeholders: input.placeholders as unknown as Prisma.InputJsonValue,
-          sourceText: input.sourceText ?? null,
+          sourceText,
           createdBy: ctx.user.id,
         },
       });
@@ -238,14 +274,18 @@ export const documentsRouter = createTRPCRouter({
           ...(rest.name != null ? { name: rest.name } : {}),
           ...(rest.category != null ? { category: rest.category } : {}),
           ...(rest.format != null ? { format: rest.format } : {}),
-          ...(rest.fileUrl != null ? { fileUrl: rest.fileUrl } : {}),
+          ...(rest.fileUrl != null
+            ? { fileUrl: normalizeTemplateFileUrlForDb(rest.fileUrl) }
+            : {}),
           ...(rest.placeholders != null
             ? {
                 placeholders:
                   rest.placeholders as unknown as Prisma.InputJsonValue,
               }
             : {}),
-          ...(rest.sourceText !== undefined ? { sourceText: rest.sourceText } : {}),
+          ...(rest.sourceText !== undefined
+            ? { sourceText: sanitizePostgresTextField(rest.sourceText ?? undefined) }
+            : {}),
         },
       });
     }),
@@ -272,9 +312,9 @@ export const documentsRouter = createTRPCRouter({
           name: `${t.name} (Copy)`,
           category: t.category,
           format: t.format,
-          fileUrl: t.fileUrl,
+          fileUrl: normalizeTemplateFileUrlForDb(t.fileUrl),
           placeholders: placeholders as unknown as Prisma.InputJsonValue,
-          sourceText: t.sourceText,
+          sourceText: sanitizePostgresTextField(t.sourceText ?? undefined),
           createdBy: ctx.user.id,
         },
       });
