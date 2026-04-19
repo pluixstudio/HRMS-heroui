@@ -404,7 +404,7 @@ export function GenerateWizardClient() {
       {step === 1 && (
         <section className="space-y-4">
           <Label>Employee</Label>
-          <Popover open={empOpen} onOpenChange={setEmpOpen}>
+          <Popover modal={false} open={empOpen} onOpenChange={setEmpOpen}>
             <PopoverTrigger asChild>
               <Button
                 type="button"
@@ -421,8 +421,9 @@ export function GenerateWizardClient() {
             <PopoverContent
               className="w-[var(--radix-popover-trigger-width)] max-w-md p-0"
               align="start"
+              onOpenAutoFocus={(ev) => ev.preventDefault()}
             >
-              <Command shouldFilter={false}>
+              <Command>
                 <CommandInput
                   placeholder="Search name or email…"
                   value={empSearch}
@@ -434,7 +435,9 @@ export function GenerateWizardClient() {
                     {employees.map((e) => (
                       <CommandItem
                         key={e.id}
-                        value={e.id}
+                        value={`${e.firstName} ${e.lastName} ${e.email} ${e.id}`}
+                        keywords={[e.id, e.email, e.firstName, e.lastName]}
+                        disabled={false}
                         onSelect={() => {
                           setSelectedEmployeeId(e.id);
                           setSelectedEmployeeLabel(
