@@ -306,6 +306,7 @@ model Employee {
   status             EmployeeStatus       @default(ACTIVE)
   avatarUrl          String?
   onboardingProgress Json?
+  onboardingWorkflowId String?
   createdAt          DateTime             @default(now())
   updatedAt          DateTime             @updatedAt
 
@@ -322,6 +323,8 @@ model Employee {
   performanceReviews       PerformanceReview[]
   goals                    Goal[]
   employeeOnboardingTasks  EmployeeOnboardingTask[]
+  onboardingTaskCompletions OnboardingTaskCompletion[]
+  currentOnboardingWorkflow OnboardingWorkflow? @relation("EmployeeCurrentOnboardingWorkflow", fields: [onboardingWorkflowId], references: [id], onDelete: SetNull)
   employmentHistory        EmploymentHistory[]
 
   @@index([userId])
@@ -329,6 +332,7 @@ model Employee {
   @@index([managerId])
   @@index([status])
   @@index([employmentType])
+  @@index([onboardingWorkflowId])
   @@map("employees")
 }
 
@@ -719,6 +723,7 @@ model OnboardingWorkflow {
 
   department Department?      @relation(fields: [departmentId], references: [id])
   tasks      OnboardingTask[]
+  employeesWithCurrentWorkflow Employee[] @relation("EmployeeCurrentOnboardingWorkflow")
 
   @@index([departmentId])
   @@index([isDefault])
@@ -742,6 +747,7 @@ model OnboardingTask {
 
   workflow            OnboardingWorkflow       @relation(fields: [workflowId], references: [id], onDelete: Cascade)
   employeeSnapshots   EmployeeOnboardingTask[]
+  taskCompletions     OnboardingTaskCompletion[]
 
   @@index([workflowId])
   @@index([sortOrder])
@@ -773,4 +779,19 @@ model EmployeeOnboardingTask {
   @@index([employeeId, sortOrder])
   @@index([employeeId, status])
   @@map("employee_onboarding_tasks")
+}
+
+model OnboardingTaskCompletion {
+  id          String    @id @default(cuid())
+  employeeId  String
+  taskId      String
+  completed   Boolean   @default(false)
+  completedAt DateTime?
+
+  employee Employee       @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  task     OnboardingTask @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@unique([employeeId, taskId])
+  @@index([employeeId])
+  @@map("onboarding_task_completions")
 }

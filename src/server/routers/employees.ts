@@ -22,6 +22,7 @@ import {
   materializeEmployeeOnboardingTasks,
   resolveOnboardingWorkflowId,
 } from "@/lib/onboarding-materialize";
+import { markOnboardingCompletionsForCompletedSnapshots } from "@/lib/onboarding-completion-sync";
 import { sendTriggerEmail } from "@/lib/email/send-transactional";
 import { createNotification } from "@/lib/create-notification";
 import { NOTIFICATION_TYPES } from "@/lib/notification-types";
@@ -756,10 +757,25 @@ export const employeesRouter = createTRPCRouter({
             onboardingProgress: resolvedWorkflowId
               ? ({ workflowId: resolvedWorkflowId } as Prisma.InputJsonValue)
               : Prisma.JsonNull,
+            onboardingWorkflowId: resolvedWorkflowId ?? null,
           },
         });
 
         if (resolvedWorkflowId) {
+          const wfTasks = await tx.onboardingTask.findMany({
+            where: { workflowId: resolvedWorkflowId },
+            select: { id: true },
+          });
+          if (wfTasks.length) {
+            await tx.onboardingTaskCompletion.createMany({
+              data: wfTasks.map((t) => ({
+                employeeId: emp.id,
+                taskId: t.id,
+                completed: false,
+              })),
+              skipDuplicates: true,
+            });
+          }
           await materializeEmployeeOnboardingTasks(
             tx,
             emp.id,
@@ -769,6 +785,10 @@ export const employeesRouter = createTRPCRouter({
 
         return emp;
       });
+
+      if (employee.onboardingWorkflowId) {
+        await markOnboardingCompletionsForCompletedSnapshots(employee.id);
+      }
 
       try {
         await ctx.prisma.auditLog.create({
