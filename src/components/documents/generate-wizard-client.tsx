@@ -404,7 +404,7 @@ export function GenerateWizardClient() {
       {step === 1 && (
         <section className="space-y-4">
           <Label>Employee</Label>
-          <Popover modal={false} open={empOpen} onOpenChange={setEmpOpen}>
+          <Popover modal={true} open={empOpen} onOpenChange={setEmpOpen}>
             <PopoverTrigger asChild>
               <Button
                 type="button"
