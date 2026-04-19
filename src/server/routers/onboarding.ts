@@ -71,6 +71,135 @@ async function ensureMaterialized(employeeId: string) {
   return prisma.employee.findUnique({ where: { id: employeeId } });
 }
 
+async function assertManagerOrAdminCanAccessEmployee(
+  user: { id: string; role: string },
+  employeeId: string
+) {
+  const e = await prisma.employee.findUnique({
+    where: { id: employeeId },
+    select: { id: true, managerId: true },
+  });
+  if (!e) {
+    throw new TRPCError({ code: "NOT_FOUND", message: "Employee not found" });
+  }
+  if (user.role === "admin") return e;
+  if (user.role === "manager") {
+    const me = await prisma.employee.findUnique({
+      where: { userId: user.id },
+      select: { id: true },
+    });
+    if (!me || e.managerId !== me.id) {
+      throw new TRPCError({
+        code: "FORBIDDEN",
+        message: "You can only manage your direct reports.",
+      });
+    }
+    return e;
+  }
+  throw new TRPCError({ code: "FORBIDDEN" });
+}
+
+async function getEmployeeOnboardingForProfile(employeeId: string) {
+  let emp = await prisma.employee.findUnique({
+    where: { id: employeeId },
+    select: {
+      id: true,
+      startDate: true,
+      onboardingProgress: true,
+      employeeOnboardingTasks: {
+        orderBy: { sortOrder: "asc" },
+      },
+    },
+  });
+  if (!emp) return null;
+
+  const wfRaw = emp.onboardingProgress as { workflowId?: string } | null;
+  let workflowId = wfRaw?.workflowId ?? null;
+
+  if (workflowId && emp.employeeOnboardingTasks.length === 0) {
+    await prisma.$transaction((tx) =>
+      materializeEmployeeOnboardingTasks(tx, employeeId, workflowId!)
+    );
+    emp = await prisma.employee.findUnique({
+      where: { id: employeeId },
+      select: {
+        id: true,
+        startDate: true,
+        onboardingProgress: true,
+        employeeOnboardingTasks: { orderBy: { sortOrder: "asc" } },
+      },
+    });
+    if (!emp) return null;
+  }
+
+  if (!workflowId && emp.employeeOnboardingTasks.length === 0) {
+    return {
+      assigned: false as const,
+      workflow: null as { id: string; name: string | null } | null,
+      tasks: [] as {
+        id: string;
+        taskName: string;
+        description: string | null;
+        status: EmployeeOnboardingTaskStatus;
+        completedAt: Date | null;
+        dueDate: Date;
+        overdue: boolean;
+      }[],
+      completedCount: 0,
+      totalCount: 0,
+      progressPercent: 0,
+    };
+  }
+
+  let workflowName: string | null = null;
+  if (workflowId) {
+    const w = await prisma.onboardingWorkflow.findUnique({
+      where: { id: workflowId },
+      select: { name: true },
+    });
+    workflowName = w?.name ?? null;
+  } else if (emp.employeeOnboardingTasks[0]?.workflowTaskId) {
+    const wt = await prisma.onboardingTask.findFirst({
+      where: { id: emp.employeeOnboardingTasks[0].workflowTaskId },
+      select: {
+        workflowId: true,
+        workflow: { select: { name: true } },
+      },
+    });
+    workflowId = wt?.workflowId ?? null;
+    workflowName = wt?.workflow.name ?? null;
+  }
+
+  const { total, done, pct } = progressPayload(emp.employeeOnboardingTasks);
+  const today = startOfDay(new Date());
+  const tasks = emp.employeeOnboardingTasks.map((t) => {
+    const dueDate = dueDateForTask(emp.startDate, t.dueDayOffset);
+    const overdue =
+      t.status === EmployeeOnboardingTaskStatus.PENDING && isBefore(dueDate, today);
+    return {
+      id: t.id,
+      taskName: t.taskName,
+      description: t.description,
+      status: t.status,
+      completedAt: t.completedAt,
+      dueDate,
+      overdue,
+    };
+  });
+
+  return {
+    assigned: true as const,
+    workflow:
+      workflowId != null && workflowId !== ""
+        ? { id: workflowId, name: workflowName }
+        : null,
+    tasks,
+    completedCount: done,
+    totalCount: total,
+    progressPercent: pct,
+  };
+}
+
 async function employeeCountUsingWorkflow(workflowId: string): Promise<number> {
   const rows = await prisma.employee.findMany({
     where: { onboardingProgress: { not: Prisma.JsonNull } },
@@ -557,7 +686,7 @@ const onboardingEmployeeRouter = createTRPCRouter({
         ],
       };
 
-      let [total, rows] = await Promise.all([
+      const [total, initialRows] = await Promise.all([
         prisma.employee.count({ where }),
         prisma.employee.findMany({
           where,
@@ -570,6 +699,7 @@ const onboardingEmployeeRouter = createTRPCRouter({
           },
         }),
       ]);
+      let rows = initialRows;
 
       let rematerialized = false;
       for (const e of rows) {
@@ -878,6 +1008,110 @@ const onboardingEmployeeRouter = createTRPCRouter({
 });
 
 export const onboardingRouter = createTRPCRouter({
+  /** Profile tab: assigned workflow + task rows (empty when none). */
+  getEmployeeOnboarding: managerProcedure
+    .input(z.object({ employeeId: z.string().uuid() }))
+    .query(async ({ ctx, input }) => {
+      await assertManagerOrAdminCanAccessEmployee(ctx.user, input.employeeId);
+      const data = await getEmployeeOnboardingForProfile(input.employeeId);
+      if (!data) {
+        throw new TRPCError({ code: "NOT_FOUND", message: "Employee not found" });
+      }
+      return data;
+    }),
+
+  /** Active workflows for assign / change workflow dropdowns. */
+  getWorkflows: managerProcedure.query(() =>
+    prisma.onboardingWorkflow.findMany({
+      where: { active: true },
+      orderBy: { name: "asc" },
+      select: {
+        id: true,
+        name: true,
+        _count: { select: { tasks: true } },
+      },
+    })
+  ),
+
+  /** Assign or replace onboarding workflow for an employee (materializes tasks). */
+  assignWorkflow: managerProcedure
+    .input(
+      z.object({
+        employeeId: z.string().uuid(),
+        workflowId: z.string().uuid(),
+      })
+    )
+    .mutation(async ({ ctx, input }) => {
+      await assertManagerOrAdminCanAccessEmployee(ctx.user, input.employeeId);
+      const wf = await prisma.onboardingWorkflow.findFirst({
+        where: { id: input.workflowId, active: true },
+      });
+      if (!wf) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Workflow not found or inactive",
+        });
+      }
+      const emp = await prisma.employee.findUnique({
+        where: { id: input.employeeId },
+      });
+      if (!emp) throw new TRPCError({ code: "NOT_FOUND" });
+
+      await prisma.$transaction(async (tx) => {
+        await tx.employeeOnboardingTask.deleteMany({
+          where: { employeeId: input.employeeId },
+        });
+        await tx.employee.update({
+          where: { id: input.employeeId },
+          data: {
+            onboardingProgress: {
+              workflowId: input.workflowId,
+            } as Prisma.InputJsonValue,
+          },
+        });
+        await materializeEmployeeOnboardingTasks(
+          tx,
+          input.employeeId,
+          input.workflowId
+        );
+      });
+
+      await safeCreateAuditLog({
+        userId: ctx.user.id,
+        action: AuditAction.UPDATE,
+        entityType: "Employee",
+        entityId: input.employeeId,
+        metadata: {
+          onboardingWorkflowAssigned: input.workflowId,
+        } as Prisma.InputJsonValue,
+      });
+
+      return { ok: true as const };
+    }),
+
+  /** Mark an employee onboarding task complete (manager/admin on behalf of employee). */
+  completeTask: managerProcedure
+    .input(z.object({ taskId: z.string().uuid() }))
+    .mutation(async ({ ctx, input }) => {
+      const task = await prisma.employeeOnboardingTask.findUnique({
+        where: { id: input.taskId },
+        select: { id: true, employeeId: true, status: true },
+      });
+      if (!task) throw new TRPCError({ code: "NOT_FOUND" });
+      await assertManagerOrAdminCanAccessEmployee(ctx.user, task.employeeId);
+      if (task.status === EmployeeOnboardingTaskStatus.COMPLETE) {
+        return { ok: true as const };
+      }
+      await prisma.employeeOnboardingTask.update({
+        where: { id: task.id },
+        data: {
+          status: EmployeeOnboardingTaskStatus.COMPLETE,
+          completedAt: new Date(),
+        },
+      });
+      return { ok: true as const };
+    }),
+
   workflows: onboardingWorkflowsRouter,
   tasks: onboardingTasksRouter,
   employeeOnboarding: onboardingEmployeeRouter,

@@ -81,6 +81,7 @@ import {
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc/react";
 import { GoalList } from "@/components/goals/GoalList";
+import { EmployeeOnboardingTab } from "@/components/employees/employee-onboarding-tab";
 
 const LOCKER_DOC_TABS = [
   { id: "all", label: "All" },
@@ -410,6 +411,7 @@ export function EmployeeProfileClient({ id }: { id: string }) {
           <TabsTrigger value="contracts">Contracts</TabsTrigger>
           <TabsTrigger value="leave">Leave & Attendance</TabsTrigger>
           <TabsTrigger value="performance">Performance</TabsTrigger>
+          <TabsTrigger value="onboarding">Onboarding</TabsTrigger>
         </TabsList>
 
         <TabsContent value="personal" className="space-y-6">
@@ -1201,6 +1203,10 @@ export function EmployeeProfileClient({ id }: { id: string }) {
             canEdit={goalPerm?.canEdit ?? false}
             title="Goals"
           />
+        </TabsContent>
+
+        <TabsContent value="onboarding" className="space-y-6">
+          <EmployeeOnboardingTab employeeId={e.id} />
         </TabsContent>
       </Tabs>
     </div>
