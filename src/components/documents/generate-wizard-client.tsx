@@ -437,7 +437,7 @@ export function GenerateWizardClient() {
                         key={e.id}
                         value={`${e.firstName} ${e.lastName} ${e.email} ${e.id}`}
                         keywords={[e.id, e.email, e.firstName, e.lastName]}
-                        disabled={false}
+                        data-disabled="false"
                         onSelect={() => {
                           setSelectedEmployeeId(e.id);
                           setSelectedEmployeeLabel(
