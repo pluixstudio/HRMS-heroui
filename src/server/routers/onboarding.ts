@@ -192,6 +192,7 @@ async function getEmployeeOnboardingForProfile(employeeId: string) {
         id: true,
         startDate: true,
         onboardingProgress: true,
+        onboardingWorkflowId: true,
         employeeOnboardingTasks: { orderBy: { sortOrder: "asc" } },
       },
     });
