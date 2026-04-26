@@ -4,6 +4,7 @@ import { GeistSans } from "geist/font/sans";
 import { Toaster } from "@/components/ui/sonner";
 import { Toaster as RadixToaster } from "@/components/ui/toast";
 import { AppProviders } from "@/components/providers/app-providers";
+import { HeroUIProvider } from "@/components/providers/hero-ui-provider";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import "./globals.css";
 
@@ -34,11 +35,13 @@ export default function RootLayout({
           Skip to main content
         </a>
         <ThemeProvider>
-          <AppProviders>
-            {children}
-            <Toaster position="top-center" />
-            <RadixToaster />
-          </AppProviders>
+          <HeroUIProvider>
+            <AppProviders>
+              {children}
+              <Toaster position="top-center" />
+              <RadixToaster />
+            </AppProviders>
+          </HeroUIProvider>
         </ThemeProvider>
       </body>
     </html>
