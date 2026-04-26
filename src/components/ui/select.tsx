@@ -1,158 +1,206 @@
 "use client";
 
 import * as React from "react";
-import * as SelectPrimitive from "@radix-ui/react-select";
-import { Check, ChevronDown, ChevronUp } from "lucide-react";
-import { cn, formControlIconSvg } from "@/lib/utils";
+import type { Key } from "@react-types/shared";
+import {
+  ListBox,
+  ListBoxItem,
+  Select as HeroSelect,
+  SelectIndicator,
+  SelectPopover,
+  SelectTrigger as HeroSelectTrigger,
+  SelectValue as HeroSelectValue,
+} from "@heroui/react";
 
-const Select = SelectPrimitive.Root;
-const SelectGroup = SelectPrimitive.Group;
-const SelectValue = SelectPrimitive.Value;
+type HeroSelectProps = React.ComponentProps<typeof HeroSelect>;
 
-const SelectTrigger = React.forwardRef<
-  React.ComponentRef<typeof SelectPrimitive.Trigger>,
-  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Trigger>
->(({ className, children, ...props }, ref) => (
-  <SelectPrimitive.Trigger
-    ref={ref}
-    className={cn(
-      "flex h-9 w-full flex-row items-center justify-between gap-2 rounded-md border border-input bg-background px-3 text-sm shadow-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4CAF50] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 [&>span]:min-w-0 [&>span]:flex-1 [&>span]:text-left [&>span]:line-clamp-1",
-      formControlIconSvg,
-      className
-    )}
-    {...props}
-  >
-    {children}
-    <SelectPrimitive.Icon asChild>
-      <ChevronDown className="h-4 w-4 opacity-50" />
-    </SelectPrimitive.Icon>
-  </SelectPrimitive.Trigger>
-));
-SelectTrigger.displayName = SelectPrimitive.Trigger.displayName;
+const PlaceholderBridgeContext = React.createContext<
+  ((p: string | undefined) => void) | undefined
+>(undefined);
 
-const SelectScrollUpButton = React.forwardRef<
-  React.ComponentRef<typeof SelectPrimitive.ScrollUpButton>,
-  React.ComponentPropsWithoutRef<typeof SelectPrimitive.ScrollUpButton>
->(({ className, ...props }, ref) => (
-  <SelectPrimitive.ScrollUpButton
-    ref={ref}
-    className={cn(
-      "flex cursor-default items-center justify-center py-1",
-      className
-    )}
-    {...props}
-  >
-    <ChevronUp className="h-4 w-4" />
-  </SelectPrimitive.ScrollUpButton>
-));
-SelectScrollUpButton.displayName = SelectPrimitive.ScrollUpButton.displayName;
+export type SelectProps = Omit<
+  HeroSelectProps,
+  | "value"
+  | "defaultValue"
+  | "onChange"
+  | "placeholder"
+  | "children"
+  | "selectedKey"
+  | "defaultSelectedKey"
+  | "onSelectionChange"
+  | "onValueChange"
+  | "disabled"
+> & {
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (value: string) => void;
+  /** Shown when empty; can also be set on `SelectValue` for compatibility */
+  placeholder?: string;
+  children?: React.ReactNode;
+  /** Radix-style alias for `isDisabled` */
+  disabled?: boolean;
+};
 
-const SelectScrollDownButton = React.forwardRef<
-  React.ComponentRef<typeof SelectPrimitive.ScrollDownButton>,
-  React.ComponentPropsWithoutRef<typeof SelectPrimitive.ScrollDownButton>
->(({ className, ...props }, ref) => (
-  <SelectPrimitive.ScrollDownButton
-    ref={ref}
-    className={cn(
-      "flex cursor-default items-center justify-center py-1",
-      className
-    )}
-    {...props}
-  >
-    <ChevronDown className="h-4 w-4" />
-  </SelectPrimitive.ScrollDownButton>
-));
-SelectScrollDownButton.displayName =
-  SelectPrimitive.ScrollDownButton.displayName;
+function toRacValue(v: string | undefined): Key | null | undefined {
+  if (v === undefined) return undefined;
+  if (v === "") return null;
+  return v;
+}
 
-const SelectContent = React.forwardRef<
-  React.ComponentRef<typeof SelectPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Content>
->(({ className, children, position = "popper", ...props }, ref) => (
-  <SelectPrimitive.Portal>
-    <SelectPrimitive.Content
-      ref={ref}
-      className={cn(
-        "relative z-50 max-h-96 min-w-[8rem] overflow-hidden rounded-md border bg-popover text-popover-foreground shadow-md data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
-        position === "popper" &&
-          "data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1",
-        className
-      )}
-      position={position}
-      {...props}
-    >
-      <SelectScrollUpButton />
-      <SelectPrimitive.Viewport
-        className={cn(
-          "p-1",
-          position === "popper" &&
-            "h-[var(--radix-select-trigger-height)] w-full min-w-[var(--radix-select-trigger-width)]"
-        )}
+function Select({
+  value,
+  defaultValue,
+  onValueChange,
+  placeholder: rootPlaceholder,
+  children,
+  disabled,
+  ...rest
+}: SelectProps) {
+  const [fromValuePlaceholder, setFromValuePlaceholder] = React.useState<
+    string | undefined
+  >();
+  const mergedPlaceholder = rootPlaceholder ?? fromValuePlaceholder;
+
+  const racValue = value !== undefined ? toRacValue(value) : undefined;
+  const racDefault =
+    defaultValue !== undefined ? toRacValue(defaultValue) : undefined;
+
+  const handleChange = (k: Key | Key[] | null) => {
+    if (Array.isArray(k)) {
+      onValueChange?.(k.length ? String(k[0]) : "");
+      return;
+    }
+    onValueChange?.(k == null ? "" : String(k));
+  };
+
+  const { isDisabled: racIsDisabled, ...heroRest } = rest as typeof rest & {
+    isDisabled?: boolean;
+  };
+  const isDisabled = disabled ?? racIsDisabled;
+
+  return (
+    <PlaceholderBridgeContext.Provider value={setFromValuePlaceholder}>
+      <HeroSelect
+        {...heroRest}
+        isDisabled={isDisabled}
+        value={racValue}
+        defaultValue={racDefault}
+        onChange={handleChange}
+        placeholder={mergedPlaceholder}
       >
         {children}
-      </SelectPrimitive.Viewport>
-      <SelectScrollDownButton />
-    </SelectPrimitive.Content>
-  </SelectPrimitive.Portal>
-));
-SelectContent.displayName = SelectPrimitive.Content.displayName;
+      </HeroSelect>
+    </PlaceholderBridgeContext.Provider>
+  );
+}
 
-const SelectLabel = React.forwardRef<
-  React.ComponentRef<typeof SelectPrimitive.Label>,
-  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Label>
->(({ className, ...props }, ref) => (
-  <SelectPrimitive.Label
-    ref={ref}
-    className={cn("py-1.5 pl-8 pr-2 text-sm font-semibold", className)}
-    {...props}
-  />
-));
-SelectLabel.displayName = SelectPrimitive.Label.displayName;
+export type SelectTriggerProps = Omit<
+  React.ComponentProps<typeof HeroSelectTrigger>,
+  "children"
+> & {
+  children?: React.ReactNode;
+};
 
-const SelectItem = React.forwardRef<
-  React.ComponentRef<typeof SelectPrimitive.Item>,
-  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Item>
->(({ className, children, ...props }, ref) => (
-  <SelectPrimitive.Item
-    ref={ref}
-    className={cn(
-      "relative flex w-full cursor-default select-none flex-row items-center rounded-sm py-1.5 pl-8 pr-2 text-sm outline-none focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
-      formControlIconSvg,
-      className
-    )}
-    {...props}
-  >
-    <span className="absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
-      <SelectPrimitive.ItemIndicator>
-        <Check className="h-4 w-4" />
-      </SelectPrimitive.ItemIndicator>
-    </span>
-    <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
-  </SelectPrimitive.Item>
-));
-SelectItem.displayName = SelectPrimitive.Item.displayName;
+const SelectTrigger = React.forwardRef<
+  HTMLButtonElement,
+  SelectTriggerProps
+>(({ children, className, ...props }, ref) => {
+  return (
+    <HeroSelectTrigger ref={ref} className={className} {...props}>
+      {children}
+      <SelectIndicator />
+    </HeroSelectTrigger>
+  );
+});
+SelectTrigger.displayName = "SelectTrigger";
 
-const SelectSeparator = React.forwardRef<
-  React.ComponentRef<typeof SelectPrimitive.Separator>,
-  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Separator>
->(({ className, ...props }, ref) => (
-  <SelectPrimitive.Separator
-    ref={ref}
-    className={cn("-mx-1 my-1 h-px bg-muted", className)}
-    {...props}
-  />
-));
-SelectSeparator.displayName = SelectPrimitive.Separator.displayName;
+export type SelectValueProps = React.ComponentProps<typeof HeroSelectValue> & {
+  placeholder?: string;
+};
+
+const SelectValue = React.forwardRef<HTMLSpanElement, SelectValueProps>(
+  ({ placeholder, ...props }, ref) => {
+    const setPh = React.useContext(PlaceholderBridgeContext);
+    React.useLayoutEffect(() => {
+      if (!setPh) return;
+      if (placeholder != null) setPh(placeholder);
+      return () => setPh(undefined);
+    }, [placeholder, setPh]);
+
+    return <HeroSelectValue ref={ref} {...props} />;
+  }
+);
+SelectValue.displayName = "SelectValue";
+
+export type SelectContentProps = Omit<
+  React.ComponentProps<typeof SelectPopover>,
+  "children"
+> & {
+  children?: React.ReactNode;
+};
+
+const SelectContent = React.forwardRef<
+  HTMLDivElement,
+  SelectContentProps
+>(({ className, children, ...props }, ref) => {
+  return (
+    <SelectPopover ref={ref} className={className} {...props}>
+      <ListBox>{children}</ListBox>
+    </SelectPopover>
+  );
+});
+SelectContent.displayName = "SelectContent";
+
+export type SelectItemProps = Omit<
+  React.ComponentProps<typeof ListBoxItem>,
+  "id" | "value"
+> & {
+  value: string;
+  disabled?: boolean;
+};
+
+const SelectItem = React.forwardRef<HTMLDivElement, SelectItemProps>(
+  ({ value, disabled, children, textValue, ...props }, ref) => {
+    const tv =
+      textValue ??
+      (typeof children === "string" ? children : undefined);
+    return (
+      <ListBoxItem
+        ref={ref}
+        id={value}
+        isDisabled={disabled}
+        textValue={tv}
+        {...props}
+      >
+        {children}
+      </ListBoxItem>
+    );
+  }
+);
+SelectItem.displayName = "SelectItem";
+
+/** Radix-style no-ops / stubs for barrel compatibility (not used in app). */
+const SelectGroup = (props: React.HTMLAttributes<HTMLDivElement>) => (
+  <div data-select-group="" {...props} />
+);
+const SelectLabel = (props: React.HTMLAttributes<HTMLDivElement>) => (
+  <div data-select-label="" {...props} />
+);
+const SelectSeparator = (props: React.HTMLAttributes<HTMLDivElement>) => (
+  <div data-select-separator="" role="separator" {...props} />
+);
+const SelectScrollUpButton = () => null;
+const SelectScrollDownButton = () => null;
 
 export {
   Select,
   SelectGroup,
-  SelectValue,
-  SelectTrigger,
-  SelectContent,
   SelectLabel,
   SelectItem,
   SelectSeparator,
   SelectScrollUpButton,
   SelectScrollDownButton,
+  SelectTrigger,
+  SelectContent,
+  SelectValue,
 };

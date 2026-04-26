@@ -1,5 +1,7 @@
+"use client";
+
 import * as React from "react";
-import { cva, type VariantProps } from "class-variance-authority";
+import { Chip, chipVariants } from "@heroui/react";
 import { cn } from "@/lib/utils";
 
 /** design-system.md — Status Badge Color Map */
@@ -23,43 +25,67 @@ export const BADGE_STATUS_MAP = {
 
 export type BadgeStatus = keyof typeof BADGE_STATUS_MAP;
 
-const badgeVariants = cva(
-  "inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
-  {
-    variants: {
-      variant: {
-        default:
-          "border-transparent bg-primary text-primary-foreground shadow hover:bg-primary/80",
-        secondary:
-          "border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        destructive:
-          "border-transparent bg-destructive text-white shadow hover:bg-destructive/80",
-        outline: "text-foreground",
-        success:
-          "border-transparent bg-[#D1FAE5] text-[#065F46]",
-        warning:
-          "border-transparent bg-[#FEF3C7] text-[#92400E]",
-      },
-    },
-    defaultVariants: {
-      variant: "default",
-    },
-  }
-);
+type LegacyVariant =
+  | "default"
+  | "secondary"
+  | "destructive"
+  | "outline"
+  | "success"
+  | "warning";
 
-export interface BadgeProps
-  extends React.HTMLAttributes<HTMLDivElement>,
-    VariantProps<typeof badgeVariants> {
-  /** When set, applies design-system status colors automatically */
-  status?: BadgeStatus;
+function mapLegacyVariant(variant?: LegacyVariant | null): {
+  color: React.ComponentProps<typeof Chip>["color"];
+  variant: React.ComponentProps<typeof Chip>["variant"];
+  outlineClass?: string;
+} {
+  switch (variant) {
+    case "destructive":
+      return { color: "danger", variant: "soft" };
+    case "secondary":
+      return { color: "default", variant: "soft" };
+    case "outline":
+      return {
+        color: "default",
+        variant: "secondary",
+        outlineClass: "border border-border bg-transparent shadow-none",
+      };
+    case "success":
+      return { color: "success", variant: "soft" };
+    case "warning":
+      return { color: "warning", variant: "soft" };
+    case "default":
+    default:
+      return { color: "success", variant: "soft" };
+  }
 }
 
-function Badge({ className, variant, status, ...props }: BadgeProps) {
+export interface BadgeProps
+  extends Omit<
+    React.ComponentProps<typeof Chip>,
+    "color" | "variant" | "size"
+  > {
+  /** When set, applies design-system status colors automatically */
+  status?: BadgeStatus;
+  /** shadcn-style variants mapped to Chip color / variant */
+  variant?: LegacyVariant | null;
+  size?: React.ComponentProps<typeof Chip>["size"];
+}
+
+function Badge({
+  className,
+  variant,
+  status,
+  size = "sm",
+  ...props
+}: BadgeProps) {
   if (status) {
     return (
-      <div
+      <Chip
+        size={size}
+        variant="soft"
+        color="default"
         className={cn(
-          "inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold",
+          "rounded-full border px-2.5 py-0.5 text-[11px] font-semibold",
           BADGE_STATUS_MAP[status],
           className
         )}
@@ -67,9 +93,20 @@ function Badge({ className, variant, status, ...props }: BadgeProps) {
       />
     );
   }
+  const mapped = mapLegacyVariant(variant ?? undefined);
   return (
-    <div className={cn(badgeVariants({ variant }), className)} {...props} />
+    <Chip
+      size={size}
+      variant={mapped.variant}
+      color={mapped.color}
+      className={cn(
+        "rounded-full px-2.5 py-0.5 text-[11px] font-semibold",
+        mapped.outlineClass,
+        className
+      )}
+      {...props}
+    />
   );
 }
 
-export { Badge, badgeVariants };
+export { Badge, chipVariants as badgeVariants };

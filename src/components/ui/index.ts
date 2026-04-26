@@ -130,6 +130,11 @@ export {
   SelectSeparator,
   SelectTrigger,
   SelectValue,
+  type SelectContentProps,
+  type SelectItemProps,
+  type SelectProps,
+  type SelectTriggerProps,
+  type SelectValueProps,
 } from "./select";
 export {
   SelectSearchable,
@@ -155,7 +160,18 @@ export {
   TableHeader,
   TableRow,
 } from "./table";
-export { Tabs, TabsContent, TabsList, TabsTrigger } from "./tabs";
+export {
+  Tab,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsRoot,
+  TabsTrigger,
+  type TabsContentProps,
+  type TabsListProps,
+  type TabsProps,
+  type TabsTriggerProps,
+} from "./tabs";
 export {
   Textarea,
   TextareaField,

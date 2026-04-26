@@ -1,46 +1,59 @@
+"use client";
+
 import * as React from "react";
 import type { LucideIcon } from "lucide-react";
+import type { InputVariants } from "@heroui/styles";
+import { Input as HeroInput, type InputProps as HeroInputProps } from "@heroui/react";
 import { cn, formControlIconSvg } from "@/lib/utils";
 import { Label } from "@/components/ui/label";
 
-const inputBase =
-  "flex h-9 min-w-0 w-full flex-row items-center rounded-md border bg-background px-3 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4CAF50] focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none";
+type HeroInputVariant = NonNullable<InputVariants["variant"]>;
 
-const inputVariants = {
-  default:
-    "border-input focus-visible:border-[#2E7D32]",
-  error:
-    "border-destructive focus-visible:border-destructive focus-visible:ring-destructive/30",
-  readOnly:
-    "cursor-default border-transparent bg-transparent shadow-none focus-visible:ring-0",
-  disabled: "bg-[#F8FAFC] dark:bg-muted/50",
-};
+/** `bordered` maps to HeroUI secondary (bordered field). */
+type InputVariantName = "primary" | "secondary" | "bordered";
 
-export interface InputProps extends React.ComponentProps<"input"> {
+function toHeroVariant(
+  v: InputVariantName | HeroInputVariant | undefined
+): HeroInputVariant {
+  if (v === "bordered" || v === undefined) return "secondary";
+  return v;
+}
+
+const errorFieldCn =
+  "border-destructive focus-visible:border-destructive focus-visible:ring-2 focus-visible:ring-destructive/30";
+
+export interface InputProps extends Omit<HeroInputProps, "variant"> {
   /** Visual error state (red border + ring) */
   error?: boolean;
+  /**
+   * `bordered` maps to HeroUI `secondary` (bordered field style).
+   * @default "bordered"
+   */
+  variant?: InputVariantName | HeroInputVariant;
 }
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
-  ({ className, type, error, readOnly, disabled, ...props }, ref) => {
-    const state = error
-      ? inputVariants.error
-      : readOnly
-        ? inputVariants.readOnly
-        : inputVariants.default;
+  (
+    {
+      className,
+      type,
+      error,
+      readOnly,
+      disabled,
+      variant = "bordered",
+      ...props
+    },
+    ref
+  ) => {
     return (
-      <input
-        type={type}
-        className={cn(
-          inputBase,
-          state,
-          disabled && inputVariants.disabled,
-          className
-        )}
+      <HeroInput
         ref={ref}
+        type={type}
+        variant={toHeroVariant(variant)}
+        aria-invalid={error || undefined}
         readOnly={readOnly}
         disabled={disabled}
-        aria-invalid={error || undefined}
+        className={cn(error && errorFieldCn, className)}
         {...props}
       />
     );
@@ -124,8 +137,7 @@ const InputWithIcon = React.forwardRef<HTMLInputElement, InputWithIconProps>(
     { className, icon: Icon, iconPosition = "left", error, ...props },
     ref
   ) => {
-    const pad =
-      iconPosition === "left" ? "pl-10" : "pr-10";
+    const pad = iconPosition === "left" ? "pl-10" : "pr-10";
     return (
       <div className={cn("relative w-full", formControlIconSvg)}>
         <span

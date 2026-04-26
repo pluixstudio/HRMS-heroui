@@ -1,55 +1,115 @@
 "use client";
 
 import * as React from "react";
-import * as TabsPrimitive from "@radix-ui/react-tabs";
+import type { Key } from "@react-types/shared";
+import {
+  Tab,
+  TabIndicator,
+  TabList,
+  TabListContainer,
+  TabPanel,
+  Tabs as HeroTabs,
+} from "@heroui/react";
 import { cn } from "@/lib/utils";
 
-const Tabs = TabsPrimitive.Root;
+type HeroTabsProps = React.ComponentProps<typeof HeroTabs>;
 
-const tabsListDefault =
-  "flex gap-0 border-b border-border bg-transparent p-0 h-auto rounded-none";
+export type TabsProps = Omit<
+  HeroTabsProps,
+  | "selectedKey"
+  | "defaultSelectedKey"
+  | "onSelectionChange"
+  | "children"
+  | "variant"
+  | "color"
+> & {
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (value: string) => void;
+  children?: React.ReactNode;
+};
 
-/** Matches notifications portal: underline only; `-mb-px` merges active border with list border. */
-const tabsTriggerDefault =
-  "px-4 pb-3 pt-0 text-sm font-medium text-muted-foreground rounded-none border-b-2 border-transparent data-[state=active]:border-green-600 data-[state=active]:text-green-600 bg-transparent hover:text-foreground transition-colors -mb-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50";
+function Tabs({
+  value,
+  defaultValue,
+  onValueChange,
+  children,
+  className,
+  ...rest
+}: TabsProps) {
+  const selectedKey =
+    value !== undefined ? (value === "" ? null : value) : undefined;
+  const defaultSelectedKey =
+    defaultValue !== undefined
+      ? defaultValue === ""
+        ? null
+        : defaultValue
+      : undefined;
 
-const TabsList = React.forwardRef<
-  React.ComponentRef<typeof TabsPrimitive.List>,
-  React.ComponentPropsWithoutRef<typeof TabsPrimitive.List>
->(({ className, ...props }, ref) => (
-  <TabsPrimitive.List
-    ref={ref}
-    className={cn(tabsListDefault, className)}
-    {...props}
-  />
-));
-TabsList.displayName = TabsPrimitive.List.displayName;
+  return (
+    <HeroTabs
+      className={cn(className)}
+      variant="primary"
+      selectedKey={selectedKey ?? undefined}
+      defaultSelectedKey={defaultSelectedKey ?? undefined}
+      onSelectionChange={(key) => {
+        onValueChange?.(key == null ? "" : String(key));
+      }}
+      {...rest}
+    >
+      {children}
+    </HeroTabs>
+  );
+}
 
-const TabsTrigger = React.forwardRef<
-  React.ComponentRef<typeof TabsPrimitive.Trigger>,
-  React.ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger>
->(({ className, ...props }, ref) => (
-  <TabsPrimitive.Trigger
-    ref={ref}
-    className={cn(tabsTriggerDefault, className)}
-    {...props}
-  />
-));
-TabsTrigger.displayName = TabsPrimitive.Trigger.displayName;
+export type TabsListProps = {
+  className?: string;
+  children?: React.ReactNode;
+};
 
-const TabsContent = React.forwardRef<
-  React.ComponentRef<typeof TabsPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof TabsPrimitive.Content>
->(({ className, ...props }, ref) => (
-  <TabsPrimitive.Content
-    ref={ref}
-    className={cn(
-      "mt-4 ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-      className
-    )}
-    {...props}
-  />
-));
-TabsContent.displayName = TabsPrimitive.Content.displayName;
+const TabsList = React.forwardRef<HTMLDivElement, TabsListProps>(
+  ({ className, children }, ref) => (
+    <TabListContainer ref={ref} className={className}>
+      <TabList>
+        {children}
+        <TabIndicator />
+      </TabList>
+    </TabListContainer>
+  )
+);
+TabsList.displayName = "TabsList";
+
+export type TabsTriggerProps = Omit<
+  React.ComponentProps<typeof Tab>,
+  "id"
+> & {
+  value: string;
+};
+
+const TabsTrigger = React.forwardRef<HTMLDivElement, TabsTriggerProps>(
+  ({ className, value, children, ...props }, ref) => (
+    <Tab ref={ref} id={value as Key} className={className} {...props}>
+      {children}
+    </Tab>
+  )
+);
+TabsTrigger.displayName = "TabsTrigger";
+
+export type TabsContentProps = Omit<
+  React.ComponentProps<typeof TabPanel>,
+  "id"
+> & {
+  value: string;
+};
+
+const TabsContent = React.forwardRef<HTMLDivElement, TabsContentProps>(
+  ({ className, value, children, ...props }, ref) => (
+    <TabPanel ref={ref} id={value as Key} className={className} {...props}>
+      {children}
+    </TabPanel>
+  )
+);
+TabsContent.displayName = "TabsContent";
 
 export { Tabs, TabsList, TabsTrigger, TabsContent };
+export { Tab, Tabs as TabsRoot } from "@heroui/react";
