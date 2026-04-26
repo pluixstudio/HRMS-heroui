@@ -4,13 +4,7 @@ import * as React from "react";
 import { Upload } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import {Card, CardBody, CardFooter, CardHeader} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -138,9 +132,9 @@ export function CompanySettingsClient() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Workspace</CardTitle>
+          <h3 className="text-lg font-semibold leading-none tracking-tight">Workspace</h3>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardBody className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="co-name">
               Company name <span className="text-red-600">*</span>
@@ -220,7 +214,7 @@ export function CompanySettingsClient() {
               </Select>
             </div>
           </div>
-        </CardContent>
+        </CardBody>
         <CardFooter className="justify-end border-t border-gray-100 pt-4">
           <Button
             type="button"
@@ -234,9 +228,9 @@ export function CompanySettingsClient() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Regional defaults</CardTitle>
+          <h3 className="text-lg font-semibold leading-none tracking-tight">Regional defaults</h3>
         </CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-2">
+        <CardBody className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
             <Label>Default currency</Label>
             <Select value={currency} onValueChange={setCurrency}>
@@ -297,7 +291,7 @@ export function CompanySettingsClient() {
               </SelectContent>
             </Select>
           </div>
-        </CardContent>
+        </CardBody>
         <CardFooter className="justify-end border-t border-gray-100 pt-4">
           <Button
             type="button"
@@ -311,9 +305,9 @@ export function CompanySettingsClient() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Public holidays</CardTitle>
+          <h3 className="text-lg font-semibold leading-none tracking-tight">Public holidays</h3>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardBody className="space-y-4">
           <div className="flex flex-wrap items-end gap-3">
             <div className="space-y-2">
               <Label>Region</Label>
@@ -350,7 +344,7 @@ export function CompanySettingsClient() {
               </li>
             ))}
           </ul>
-        </CardContent>
+        </CardBody>
         <CardFooter className="justify-end border-t border-gray-100 pt-4">
           <Button
             type="button"

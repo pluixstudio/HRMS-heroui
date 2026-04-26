@@ -23,13 +23,18 @@ export {
 } from "./button";
 export {
   Card,
+  CardBody,
   CardContent,
   CardDescription,
   CardFooter,
   CardHeader,
-  CardTitle,
   cardVariants,
   type CardProps,
+  type CardContentProps,
+  type CardDescriptionProps,
+  type CardFooterProps,
+  type CardHeaderProps,
+  type CardVariants,
 } from "./card";
 export { Checkbox } from "./checkbox";
 export {

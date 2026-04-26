@@ -6,7 +6,7 @@ import { format } from "date-fns";
 import { trpc } from "@/lib/trpc/react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {Card, CardBody, CardHeader} from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -160,9 +160,9 @@ export function ManagerLeaveApprovalsClient({
               onCheckedChange={(c) => toggleAll(c === true)}
               aria-label="Select all"
             />
-            <CardTitle className="text-base">Pending requests</CardTitle>
+            <h3 className="text-base font-semibold leading-tight tracking-tight">Pending requests</h3>
           </CardHeader>
-          <CardContent className="space-y-0 divide-y divide-border">
+          <CardBody className="space-y-0 divide-y divide-border">
             {list.map((r) => (
               <div
                 key={r.id}
@@ -232,7 +232,7 @@ export function ManagerLeaveApprovalsClient({
                 </div>
               </div>
             ))}
-          </CardContent>
+          </CardBody>
         </Card>
       )}
 

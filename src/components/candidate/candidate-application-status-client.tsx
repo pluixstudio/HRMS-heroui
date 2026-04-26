@@ -4,7 +4,7 @@ import * as React from "react";
 import { format } from "date-fns";
 import { PipelineStage } from "@prisma/client";
 import { trpc } from "@/lib/trpc/react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {Card, CardBody, CardHeader} from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
@@ -36,9 +36,9 @@ export function CandidateApplicationStatusClient({
     return (
       <Card>
         <CardHeader>
-          <CardTitle>Application status</CardTitle>
+          <h3 className="text-lg font-semibold leading-none tracking-tight">Application status</h3>
         </CardHeader>
-        <CardContent className="space-y-2 text-sm text-muted-foreground">
+        <CardBody className="space-y-2 text-sm text-muted-foreground">
           <p>
             Add your application reference to the URL to see progress, for
             example{" "}
@@ -47,7 +47,7 @@ export function CandidateApplicationStatusClient({
             </code>
           </p>
           <p>Check back for updates.</p>
-        </CardContent>
+        </CardBody>
       </Card>
     );
   }
@@ -59,9 +59,9 @@ export function CandidateApplicationStatusClient({
   if (error || !data) {
     return (
       <Card>
-        <CardContent className="pt-6 text-sm text-destructive">
+        <CardBody className="pt-6 text-sm text-destructive">
           {error?.message ?? "Application not found."}
-        </CardContent>
+        </CardBody>
       </Card>
     );
   }
@@ -72,12 +72,12 @@ export function CandidateApplicationStatusClient({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Application status</CardTitle>
+        <h3 className="text-lg font-semibold leading-none tracking-tight">Application status</h3>
         <p className="text-sm text-muted-foreground">
           Last updated {format(data.updatedAt, "d MMM yyyy")}
         </p>
       </CardHeader>
-      <CardContent className="space-y-6">
+      <CardBody className="space-y-6">
         {rejected ? (
           <p className="text-sm font-medium text-destructive">
             This application is no longer active.
@@ -118,7 +118,7 @@ export function CandidateApplicationStatusClient({
           </ol>
         )}
         <p className="text-sm text-muted-foreground">Check back for updates.</p>
-      </CardContent>
+      </CardBody>
     </Card>
   );
 }

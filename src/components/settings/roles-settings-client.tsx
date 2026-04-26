@@ -2,12 +2,7 @@
 
 import { Check, Minus } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import {Card, CardBody, CardHeader} from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -137,9 +132,9 @@ export function RolesSettingsClient() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Role permissions</CardTitle>
+          <h3 className="text-lg font-semibold leading-none tracking-tight">Role permissions</h3>
         </CardHeader>
-        <CardContent className="overflow-x-auto p-0 sm:p-0">
+        <CardBody className="overflow-x-auto p-0 sm:p-0">
           <Table>
             <TableHeader>
               <TableRow className="hover:bg-transparent">
@@ -176,7 +171,7 @@ export function RolesSettingsClient() {
               ))}
             </TableBody>
           </Table>
-        </CardContent>
+        </CardBody>
       </Card>
 
       <p className="text-sm text-gray-500">

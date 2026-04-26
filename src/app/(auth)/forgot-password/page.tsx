@@ -8,14 +8,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import {Card, CardBody, CardDescription, CardFooter, CardHeader} from "@/components/ui/card";
 
 export default function ForgotPasswordPage() {
   const [sent, setSent] = React.useState(false);
@@ -42,7 +35,7 @@ export default function ForgotPasswordPage() {
     >
       <Card className="border-border shadow-md">
         <CardHeader className="space-y-1 pb-6">
-          <CardTitle className="text-2xl">Reset password</CardTitle>
+          <h2 className="text-2xl font-semibold leading-tight tracking-tight">Reset password</h2>
           <CardDescription>
             Enter your work email and we&apos;ll send you a secure link to
             choose a new password.
@@ -50,7 +43,7 @@ export default function ForgotPasswordPage() {
         </CardHeader>
         {!sent ? (
           <form onSubmit={handleSubmit}>
-            <CardContent className="space-y-5">
+            <CardBody className="space-y-5">
               <div className="space-y-2">
                 <Label htmlFor="email">Email</Label>
                 <Input
@@ -62,7 +55,7 @@ export default function ForgotPasswordPage() {
                   required
                 />
               </div>
-            </CardContent>
+            </CardBody>
             <CardFooter className="mt-2 flex flex-col gap-4">
               <Button type="submit" className="w-full" isDisabled={pending}>
                 {pending ? "Sending…" : "Send reset link"}
@@ -70,12 +63,12 @@ export default function ForgotPasswordPage() {
             </CardFooter>
           </form>
         ) : (
-          <CardContent className="pb-6">
+          <CardBody className="pb-6">
             <p className="text-sm text-muted-foreground">
               If an account exists for that address, you&apos;ll receive an
               email shortly. You can close this tab or return to log in.
             </p>
-          </CardContent>
+          </CardBody>
         )}
         <CardFooter className="border-t border-border pt-6">
           <Link

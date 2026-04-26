@@ -11,7 +11,7 @@ import {
   Users,
 } from "lucide-react";
 import { trpc } from "@/lib/trpc/react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {Card, CardBody, CardHeader} from "@/components/ui/card";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -79,10 +79,10 @@ export function ManagerDashboardClient() {
   if (!data.hasEmployeeRecord) {
     return (
       <Card>
-        <CardContent className="pt-6 text-sm text-muted-foreground">
+        <CardBody className="pt-6 text-sm text-muted-foreground">
           Your account is not linked to an employee record, so team metrics are
           unavailable. Ask HR to link your profile if you should manage a team.
-        </CardContent>
+        </CardBody>
       </Card>
     );
   }
@@ -138,35 +138,35 @@ export function ManagerDashboardClient() {
             className="border-border shadow-sm transition-shadow hover:shadow-md"
           >
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
+              <h3 className="text-sm font-medium text-muted-foreground font-semibold leading-tight tracking-tight">
                 {k.label}
-              </CardTitle>
+              </h3>
               <k.icon
                 className="h-[18px] w-[18px] shrink-0 text-gray-400"
                 aria-hidden
               />
             </CardHeader>
-            <CardContent>
+            <CardBody>
               <div className="text-2xl font-semibold tabular-nums">
                 {k.value}
               </div>
               <p className="text-xs text-gray-500">{k.hint}</p>
-            </CardContent>
+            </CardBody>
           </Card>
         ))}
       </div>
 
       <Card className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
         <CardHeader className="p-0">
-          <CardTitle className="flex items-center gap-2 text-base font-semibold">
+          <h3 className="flex items-center gap-2 text-base font-semibold font-semibold leading-tight tracking-tight">
             <CalendarDays className="h-4 w-4" aria-hidden />
             Team availability this week
-          </CardTitle>
+          </h3>
           <p className="text-sm text-muted-foreground">
             Approved leave only. Week starts Monday.
           </p>
         </CardHeader>
-        <CardContent className="overflow-x-auto p-0 pt-4">
+        <CardBody className="overflow-x-auto p-0 pt-4">
           {data.teamMembers.length === 0 ? (
             <p className="text-sm text-muted-foreground">No direct reports.</p>
           ) : (
@@ -242,14 +242,14 @@ export function ManagerDashboardClient() {
               ))}
             </div>
           )}
-        </CardContent>
+        </CardBody>
       </Card>
 
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0">
-          <CardTitle className="text-base font-semibold">
+          <h3 className="text-base font-semibold font-semibold leading-tight tracking-tight">
             Pending approvals
-          </CardTitle>
+          </h3>
           <Link
             href="/manager/approvals"
             className={cn(
@@ -260,7 +260,7 @@ export function ManagerDashboardClient() {
             Open approvals
           </Link>
         </CardHeader>
-        <CardContent>
+        <CardBody>
           {data.pendingRequests.length === 0 ? (
             <p className="text-sm text-muted-foreground">
               No pending approvals — all caught up!
@@ -346,19 +346,19 @@ export function ManagerDashboardClient() {
               ))}
             </ul>
           )}
-        </CardContent>
+        </CardBody>
       </Card>
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base font-semibold">
+          <h3 className="text-base font-semibold font-semibold leading-tight tracking-tight">
             Recent team activity
-          </CardTitle>
+          </h3>
           <p className="text-sm text-muted-foreground">
             Latest changes involving your direct reports.
           </p>
         </CardHeader>
-        <CardContent>
+        <CardBody>
           {data.recentTeamActivity.length === 0 ? (
             <p className="text-sm text-muted-foreground">No recent activity.</p>
           ) : (
@@ -392,7 +392,7 @@ export function ManagerDashboardClient() {
               ))}
             </ul>
           )}
-        </CardContent>
+        </CardBody>
       </Card>
 
       <Dialog

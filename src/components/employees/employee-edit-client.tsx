@@ -34,7 +34,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {Card, CardBody, CardHeader} from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { DatePickerString } from "@/components/ui/date-picker";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -318,9 +318,9 @@ export function EmployeeEditClient({ id }: { id: string }) {
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">Personal information</CardTitle>
+            <h3 className="text-lg font-semibold leading-tight tracking-tight">Personal information</h3>
           </CardHeader>
-          <CardContent className="grid gap-4 md:grid-cols-2">
+          <CardBody className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="efn">First name *</Label>
               <Input id="efn" {...form.register("firstName")} />
@@ -434,14 +434,14 @@ export function EmployeeEditClient({ id }: { id: string }) {
                 </div>
               </>
             ) : null}
-          </CardContent>
+          </CardBody>
         </Card>
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">Employment</CardTitle>
+            <h3 className="text-lg font-semibold leading-tight tracking-tight">Employment</h3>
           </CardHeader>
-          <CardContent className="grid gap-4 md:grid-cols-2">
+          <CardBody className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2 md:col-span-2">
               <Label htmlFor="ejt">Job title *</Label>
               <Input id="ejt" {...form.register("jobTitle")} />
@@ -638,7 +638,7 @@ export function EmployeeEditClient({ id }: { id: string }) {
                 </Select>
               </div>
             ) : null}
-          </CardContent>
+          </CardBody>
         </Card>
 
         <div className="flex flex-wrap gap-3">

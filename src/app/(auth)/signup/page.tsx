@@ -8,14 +8,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import {Card, CardBody, CardDescription, CardFooter, CardHeader} from "@/components/ui/card";
 export default function SignupPage() {
   const router = useRouter();
   const [pending, setPending] = React.useState(false);
@@ -46,13 +39,13 @@ export default function SignupPage() {
               HR
             </div>
           </div>
-          <CardTitle className="text-2xl">Create your workspace</CardTitle>
+          <h2 className="text-2xl font-semibold leading-tight tracking-tight">Create your workspace</h2>
           <CardDescription>
             Small teams get started in minutes. No card required for this demo.
           </CardDescription>
         </CardHeader>
         <form onSubmit={handleSubmit}>
-          <CardContent className="space-y-5">
+          <CardBody className="space-y-5">
             <div className="space-y-2">
               <Label htmlFor="company">Company name</Label>
               <Input
@@ -92,7 +85,7 @@ export default function SignupPage() {
                 rules.
               </p>
             </div>
-          </CardContent>
+          </CardBody>
           <CardFooter className="mt-2 flex flex-col gap-4">
             <Button type="submit" className="w-full" isDisabled={pending}>
               {pending ? "Creating…" : "Sign up & continue"}

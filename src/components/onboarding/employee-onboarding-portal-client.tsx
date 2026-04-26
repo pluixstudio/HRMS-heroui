@@ -17,7 +17,7 @@ import type { OnboardingTaskType } from "@prisma/client";
 import type { AppRouter } from "@/server/routers/_root";
 import { trpc } from "@/lib/trpc/react";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardBody } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -97,9 +97,9 @@ export function EmployeeOnboardingPortalClient() {
   if (error) {
     return (
       <Card>
-        <CardContent className="pt-6 text-sm text-destructive">
+        <CardBody className="pt-6 text-sm text-destructive">
           {error.message}
-        </CardContent>
+        </CardBody>
       </Card>
     );
   }
@@ -112,12 +112,12 @@ export function EmployeeOnboardingPortalClient() {
   if (data.totalTasks === 0) {
     return (
       <Card>
-        <CardContent className="space-y-3 pt-8 pb-8 text-center">
+        <CardBody className="space-y-3 pt-8 pb-8 text-center">
           <p className="text-lg font-medium">Welcome, {displayName}</p>
           <p className="text-sm text-muted-foreground">
             No tasks assigned yet — check back soon
           </p>
-        </CardContent>
+        </CardBody>
       </Card>
     );
   }
@@ -131,7 +131,7 @@ export function EmployeeOnboardingPortalClient() {
           Welcome, {displayName}! 👋
         </h1>
         <Card className="mt-4 border-primary/25 bg-primary/5 dark:border-border dark:bg-card">
-          <CardContent className="flex items-start gap-4 pt-6">
+          <CardBody className="flex items-start gap-4 pt-6">
             <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 dark:bg-primary/25">
               <Calendar className="size-6 text-[#2E7D32]" aria-hidden />
             </div>
@@ -143,7 +143,7 @@ export function EmployeeOnboardingPortalClient() {
                 {format(data.employee.startDate, "EEEE, d MMMM yyyy")}
               </p>
             </div>
-          </CardContent>
+          </CardBody>
         </Card>
         <p className="mt-4 text-sm text-muted-foreground">
           {data.companyMessage}
@@ -217,7 +217,7 @@ function TaskCard({
         done && "border-emerald-500/35 bg-emerald-500/[0.06]"
       )}
     >
-      <CardContent className="flex flex-col gap-4 pt-6 sm:flex-row sm:items-start">
+      <CardBody className="flex flex-col gap-4 pt-6 sm:flex-row sm:items-start">
         <div className="mt-1 shrink-0">
           {done ? (
             <CheckCircle2
@@ -262,7 +262,7 @@ function TaskCard({
             />
           ) : null}
         </div>
-      </CardContent>
+      </CardBody>
     </Card>
   );
 }

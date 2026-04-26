@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import { trpc } from "@/lib/trpc/react";
 import { useLeaveBalance } from "@/hooks/useLeaveBalance";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {Card, CardBody, CardHeader} from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -102,16 +102,16 @@ export function EmployeeDashboardClient() {
             balanceRows.map((row) => (
               <Card key={row.leaveTypeId} className="border-border">
                 <CardHeader className="pb-2">
-                  <CardTitle className="flex items-center gap-2 text-base">
+                  <h3 className="flex items-center gap-2 text-base font-semibold leading-tight tracking-tight">
                     <span
                       className="h-2.5 w-2.5 rounded-full"
                       style={{ backgroundColor: row.colorHex }}
                       aria-hidden
                     />
                     {row.name}
-                  </CardTitle>
+                  </h3>
                 </CardHeader>
-                <CardContent>
+                <CardBody>
                   <p className="text-3xl font-semibold tabular-nums text-foreground">
                     {row.remaining}{" "}
                     <span className="text-sm font-normal text-muted-foreground">
@@ -121,7 +121,7 @@ export function EmployeeDashboardClient() {
                   <p className="text-xs text-gray-500">
                     {row.used} used · {row.pending} pending
                   </p>
-                </CardContent>
+                </CardBody>
               </Card>
             ))
           )}
@@ -131,7 +131,7 @@ export function EmployeeDashboardClient() {
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-base">Upcoming approved leave</CardTitle>
+            <h3 className="text-base font-semibold leading-tight tracking-tight">Upcoming approved leave</h3>
             <Link
               href="/me/leave"
               className={cn(
@@ -142,7 +142,7 @@ export function EmployeeDashboardClient() {
               View all
             </Link>
           </CardHeader>
-          <CardContent>
+          <CardBody>
             {d.upcomingApprovedLeave.length === 0 ? (
               <div className="flex flex-col items-center py-8 text-center">
                 <CalendarDays
@@ -176,14 +176,14 @@ export function EmployeeDashboardClient() {
                 ))}
               </ul>
             )}
-          </CardContent>
+          </CardBody>
         </Card>
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Next review</CardTitle>
+            <h3 className="text-base font-semibold leading-tight tracking-tight">Next review</h3>
           </CardHeader>
-          <CardContent>
+          <CardBody>
             {!d.nextReview ? (
               <div className="flex flex-col items-center py-8 text-center">
                 <Crown className="h-10 w-10 text-gray-300" aria-hidden />
@@ -221,7 +221,7 @@ export function EmployeeDashboardClient() {
                 </div>
               </div>
             )}
-          </CardContent>
+          </CardBody>
         </Card>
       </div>
 
@@ -234,9 +234,9 @@ export function EmployeeDashboardClient() {
       >
         <CardHeader className="flex flex-row items-center gap-2 space-y-0 pb-2">
           <FileSignature className="h-5 w-5 text-amber-700 dark:text-amber-400" />
-          <CardTitle className="text-base">Documents awaiting signature</CardTitle>
+          <h3 className="text-base font-semibold leading-tight tracking-tight">Documents awaiting signature</h3>
         </CardHeader>
-        <CardContent className="flex flex-wrap items-center justify-between gap-3">
+        <CardBody className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-muted-foreground">
             {d.pendingSignatures === 0
               ? "You’re all caught up."
@@ -251,7 +251,7 @@ export function EmployeeDashboardClient() {
           >
             Go to documents
           </Link>
-        </CardContent>
+        </CardBody>
       </Card>
 
       <section aria-labelledby="quick-heading">

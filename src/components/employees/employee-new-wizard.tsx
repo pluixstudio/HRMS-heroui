@@ -27,7 +27,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {Card, CardBody, CardHeader} from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { DatePickerString } from "@/components/ui/date-picker";
 import { toast } from "sonner";
@@ -335,9 +335,9 @@ export function EmployeeNewWizard() {
       {step === 0 ? (
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">Personal information</CardTitle>
+            <h3 className="text-lg font-semibold leading-tight tracking-tight">Personal information</h3>
           </CardHeader>
-          <CardContent className="grid gap-4 md:grid-cols-2">
+          <CardBody className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="firstName">First name *</Label>
               <Input id="firstName" {...form.register("firstName")} />
@@ -447,16 +447,16 @@ export function EmployeeNewWizard() {
                 </div>
               </>
             ) : null}
-          </CardContent>
+          </CardBody>
         </Card>
       ) : null}
 
       {step === 1 ? (
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">Employment details</CardTitle>
+            <h3 className="text-lg font-semibold leading-tight tracking-tight">Employment details</h3>
           </CardHeader>
-          <CardContent className="grid gap-4 md:grid-cols-2">
+          <CardBody className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2 md:col-span-2">
               <Label htmlFor="jobTitle">Job title *</Label>
               <Input id="jobTitle" {...form.register("jobTitle")} />
@@ -636,16 +636,16 @@ export function EmployeeNewWizard() {
               <Label htmlFor="notice">Notice period</Label>
               <Input id="notice" {...form.register("noticePeriod")} />
             </div>
-          </CardContent>
+          </CardBody>
         </Card>
       ) : null}
 
       {step === 2 ? (
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">Role & access</CardTitle>
+            <h3 className="text-lg font-semibold leading-tight tracking-tight">Role & access</h3>
           </CardHeader>
-          <CardContent className="space-y-6">
+          <CardBody className="space-y-6">
             <div className="space-y-2">
               <Label>System role *</Label>
               <Select
@@ -699,16 +699,16 @@ export function EmployeeNewWizard() {
                 </SelectContent>
               </Select>
             </div>
-          </CardContent>
+          </CardBody>
         </Card>
       ) : null}
 
       {step === 3 ? (
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">Review & confirm</CardTitle>
+            <h3 className="text-lg font-semibold leading-tight tracking-tight">Review & confirm</h3>
           </CardHeader>
-          <CardContent className="space-y-6">
+          <CardBody className="space-y-6">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h3 className="text-sm font-medium">Personal</h3>
@@ -758,7 +758,7 @@ export function EmployeeNewWizard() {
             >
               {create.isPending ? "Creating…" : "Create employee"}
             </Button>
-          </CardContent>
+          </CardBody>
         </Card>
       ) : null}
 

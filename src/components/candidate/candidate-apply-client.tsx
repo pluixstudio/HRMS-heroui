@@ -17,7 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {Card, CardBody, CardHeader} from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { FileUpload } from "@/components/ui/file-upload";
 import { toast } from "sonner";
@@ -164,9 +164,9 @@ export function CandidateApplyClient({ jobId }: { jobId: string }) {
   if (error || !job) {
     return (
       <Card>
-        <CardContent className="pt-6 text-sm text-destructive">
+        <CardBody className="pt-6 text-sm text-destructive">
           {error?.message ?? "This job is not open for applications."}
-        </CardContent>
+        </CardBody>
       </Card>
     );
   }
@@ -175,9 +175,9 @@ export function CandidateApplyClient({ jobId }: { jobId: string }) {
     return (
       <Card className="border-emerald-200 bg-emerald-50/40">
         <CardHeader>
-          <CardTitle>Application submitted!</CardTitle>
+          <h3 className="text-lg font-semibold leading-none tracking-tight">Application submitted!</h3>
         </CardHeader>
-        <CardContent className="space-y-4 text-sm">
+        <CardBody className="space-y-4 text-sm">
           <p>We&apos;ll be in touch.</p>
           <Link
             href={`/apply/status?id=${done.applicationId}`}
@@ -188,7 +188,7 @@ export function CandidateApplyClient({ jobId }: { jobId: string }) {
           >
             Track application status
           </Link>
-        </CardContent>
+        </CardBody>
       </Card>
     );
   }
@@ -206,9 +206,9 @@ export function CandidateApplyClient({ jobId }: { jobId: string }) {
       <form onSubmit={onSubmit} className="space-y-6">
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Your details</CardTitle>
+            <h3 className="text-base font-semibold leading-tight tracking-tight">Your details</h3>
           </CardHeader>
-          <CardContent className="grid gap-4 sm:grid-cols-2">
+          <CardBody className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="fn">First name</Label>
               <Input
@@ -276,17 +276,17 @@ export function CandidateApplyClient({ jobId }: { jobId: string }) {
                 className="min-h-11"
               />
             </div>
-          </CardContent>
+          </CardBody>
         </Card>
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">CV (required)</CardTitle>
+            <h3 className="text-base font-semibold leading-tight tracking-tight">CV (required)</h3>
             <p className="text-sm text-muted-foreground">
               PDF or Word, max 10MB.
             </p>
           </CardHeader>
-          <CardContent>
+          <CardBody>
             <FileUpload
               id="cv"
               label="Upload CV"
@@ -302,14 +302,14 @@ export function CandidateApplyClient({ jobId }: { jobId: string }) {
             {cvUrl ? (
               <p className="mt-2 text-xs text-emerald-700">File attached</p>
             ) : null}
-          </CardContent>
+          </CardBody>
         </Card>
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Cover letter (optional)</CardTitle>
+            <h3 className="text-base font-semibold leading-tight tracking-tight">Cover letter (optional)</h3>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardBody className="space-y-4">
             <div className="flex gap-4 text-sm">
               <label className="flex cursor-pointer items-center gap-2">
                 <input
@@ -353,11 +353,11 @@ export function CandidateApplyClient({ jobId }: { jobId: string }) {
                 }}
               />
             )}
-          </CardContent>
+          </CardBody>
         </Card>
 
         <Card>
-          <CardContent className="space-y-4 pt-6">
+          <CardBody className="space-y-4 pt-6">
             <div className="space-y-2">
               <Label>How did you hear about us?</Label>
               <Select
@@ -400,7 +400,7 @@ export function CandidateApplyClient({ jobId }: { jobId: string }) {
                 (required).
               </span>
             </label>
-          </CardContent>
+          </CardBody>
         </Card>
 
         <Button

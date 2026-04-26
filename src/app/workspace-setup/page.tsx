@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {Card, CardBody, CardHeader} from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { setOnboarded } from "@/lib/onboarding-storage";
 
@@ -77,11 +77,11 @@ export default function WorkspaceSetupPage() {
               <StepIcon className="h-5 w-5 text-primary" />
             </div>
             <div>
-              <CardTitle className="text-lg">{STEPS[step].title}</CardTitle>
+              <h3 className="text-lg font-semibold leading-tight tracking-tight">{STEPS[step].title}</h3>
             </div>
           </CardHeader>
           <Separator />
-          <CardContent className="pt-6">
+          <CardBody className="pt-6">
             <AnimatePresence mode="wait">
               <motion.div
                 key={step}
@@ -158,7 +158,7 @@ export default function WorkspaceSetupPage() {
                 {step === STEPS.length - 1 ? "Go to dashboard" : "Continue"}
               </Button>
             </div>
-          </CardContent>
+          </CardBody>
         </Card>
       </div>
     </main>

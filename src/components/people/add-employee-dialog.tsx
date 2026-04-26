@@ -9,7 +9,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {Card, CardBody, CardHeader} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
@@ -72,9 +72,9 @@ export function AddEmployeeDialog({ open, onOpenChange }: AddEmployeeDialogProps
             </div>
             <Card>
               <CardHeader className="pb-3">
-                <CardTitle className="text-base">{STEPS[step]}</CardTitle>
+                <h3 className="text-base font-semibold leading-tight tracking-tight">{STEPS[step]}</h3>
               </CardHeader>
-              <CardContent className="space-y-4">
+              <CardBody className="space-y-4">
                 {step === 0 && (
                   <>
                     <div className="space-y-2">
@@ -144,7 +144,7 @@ export function AddEmployeeDialog({ open, onOpenChange }: AddEmployeeDialogProps
                     </Button>
                   </div>
                 </div>
-              </CardContent>
+              </CardBody>
             </Card>
           </div>
         </ScrollArea>

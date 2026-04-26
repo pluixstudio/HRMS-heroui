@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {Card, CardBody, CardDescription, CardHeader} from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2, Circle } from "lucide-react";
@@ -30,23 +30,23 @@ export default function NewHireOnboardingTokenPage() {
         <h1 className="sr-only">Pre-start onboarding</h1>
         <Card>
           <CardHeader>
-            <CardTitle>Welcome</CardTitle>
+            <h3 className="text-lg font-semibold leading-none tracking-tight">Welcome</h3>
             <CardDescription>
               PRD §6.3 — /onboarding/:token · Pre-start new hire portal (authenticated checklist lives at /onboarding; workspace setup at /workspace-setup).
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-2 text-sm">
+          <CardBody className="space-y-2 text-sm">
             <p className="font-medium">Welcome, Jordan! Your start date is 2026-04-14.</p>
             <p className="text-muted-foreground">Token reference: {token.slice(0, 12)}…</p>
-          </CardContent>
+          </CardBody>
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Your tasks</CardTitle>
+            <h3 className="text-base font-semibold leading-tight tracking-tight">Your tasks</h3>
             <Progress value={42} className="mt-2 h-2" />
             <p className="text-xs text-muted-foreground">42% complete</p>
           </CardHeader>
-          <CardContent className="space-y-3">
+          <CardBody className="space-y-3">
             {tasks.map((t, i) => (
               <div key={t} className="flex items-start gap-3 rounded-lg border p-3">
                 {i < 2 ? (
@@ -64,7 +64,7 @@ export default function NewHireOnboardingTokenPage() {
                 </div>
               </div>
             ))}
-          </CardContent>
+          </CardBody>
         </Card>
       </div>
     </main>

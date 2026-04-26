@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardBody } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ConfirmModal } from "@/components/ui/confirm-modal";
 import {
@@ -245,7 +245,7 @@ export function EmployeeLeaveClient() {
                       : "border-border"
                   )}
                 >
-                  <CardContent className="space-y-3 p-5">
+                  <CardBody className="space-y-3 p-5">
                     <div className="flex items-center gap-2">
                       <span
                         className="size-2.5 rounded-full"
@@ -285,7 +285,7 @@ export function EmployeeLeaveClient() {
                         {b.pending} pending
                       </span>
                     </p>
-                  </CardContent>
+                  </CardBody>
                 </Card>
               );
             })}

@@ -65,7 +65,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardBody } from "@/components/ui/card";
 import { toast } from "sonner";
 
 type Row = RouterOutputs["employees"]["list"]["items"][number];
@@ -641,11 +641,11 @@ export function EmployeeListClient() {
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {Array.from({ length: 8 }).map((_, i) => (
                 <Card key={i} className="overflow-hidden">
-                  <CardContent className="p-5">
+                  <CardBody className="p-5">
                     <Skeleton className="mx-auto h-16 w-16 rounded-full" />
                     <Skeleton className="mx-auto mt-3 h-5 w-3/4" />
                     <Skeleton className="mx-auto mt-2 h-4 w-1/2" />
-                  </CardContent>
+                  </CardBody>
                 </Card>
               ))}
             </div>
@@ -686,7 +686,7 @@ export function EmployeeListClient() {
                       }
                     }}
                   >
-                    <CardContent className="flex flex-col items-center p-5 text-center">
+                    <CardBody className="flex flex-col items-center p-5 text-center">
                       <Avatar className="h-16 w-16 border border-border">
                         {r.avatarUrl ? (
                           <AvatarImage src={r.avatarUrl} alt="" />
@@ -712,7 +712,7 @@ export function EmployeeListClient() {
                       >
                         {employeeStatusLabel(r.status)}
                       </Badge>
-                    </CardContent>
+                    </CardBody>
                   </Card>
                 );
               })}

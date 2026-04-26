@@ -11,7 +11,7 @@ import {
 } from "@/lib/employee-format";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {Card, CardBody, CardHeader} from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -84,9 +84,9 @@ export function ManagerReportProfileClient({ id }: { id: string }) {
   if (error || !data) {
     return (
       <Card>
-        <CardContent className="pt-6 text-sm text-destructive">
+        <CardBody className="pt-6 text-sm text-destructive">
           {error?.message ?? "Employee not found or not in your team."}
-        </CardContent>
+        </CardBody>
       </Card>
     );
   }
@@ -113,7 +113,7 @@ export function ManagerReportProfileClient({ id }: { id: string }) {
             <AvatarFallback>{data.firstName[0]}{data.lastName[0]}</AvatarFallback>
           </Avatar>
           <div className="min-w-0 flex-1">
-            <CardTitle className="text-xl">{name}</CardTitle>
+            <h3 className="text-xl font-semibold leading-tight tracking-tight">{name}</h3>
             <p className="text-sm text-muted-foreground">{data.jobTitle}</p>
             <div className="mt-2 flex flex-wrap gap-2">
               <Badge variant="secondary">{data.employeeCode}</Badge>
@@ -125,20 +125,20 @@ export function ManagerReportProfileClient({ id }: { id: string }) {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Contact</CardTitle>
+          <h3 className="text-base font-semibold leading-tight tracking-tight">Contact</h3>
         </CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-2">
+        <CardBody className="grid gap-4 sm:grid-cols-2">
           <Field label="Work email" value={data.email} />
           <Field label="Personal email" value={data.personalEmail} />
           <Field label="Phone" value={data.phone} />
-        </CardContent>
+        </CardBody>
       </Card>
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Employment</CardTitle>
+          <h3 className="text-base font-semibold leading-tight tracking-tight">Employment</h3>
         </CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-2">
+        <CardBody className="grid gap-4 sm:grid-cols-2">
           <Field label="Department" value={data.department.name} />
           <Field
             label="Manager"
@@ -165,17 +165,17 @@ export function ManagerReportProfileClient({ id }: { id: string }) {
             label="Hours per week"
             value={Number(data.hoursPerWeek).toString()}
           />
-        </CardContent>
+        </CardBody>
       </Card>
 
       <Card id="leave-history">
         <CardHeader>
-          <CardTitle className="text-base">Leave history</CardTitle>
+          <h3 className="text-base font-semibold leading-tight tracking-tight">Leave history</h3>
           <p className="text-sm text-muted-foreground">
             Recent requests for this team member (newest first).
           </p>
         </CardHeader>
-        <CardContent>
+        <CardBody>
           {data.leaveRequests.length === 0 ? (
             <p className="text-sm text-muted-foreground">No leave records yet.</p>
           ) : (
@@ -222,14 +222,14 @@ export function ManagerReportProfileClient({ id }: { id: string }) {
               </Table>
             </div>
           )}
-        </CardContent>
+        </CardBody>
       </Card>
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Personal</CardTitle>
+          <h3 className="text-base font-semibold leading-tight tracking-tight">Personal</h3>
         </CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-2">
+        <CardBody className="grid gap-4 sm:grid-cols-2">
           <Field
             label="Date of birth"
             value={
@@ -245,7 +245,7 @@ export function ManagerReportProfileClient({ id }: { id: string }) {
               value={formatAddress(data.address)}
             />
           </div>
-        </CardContent>
+        </CardBody>
       </Card>
 
       <Separator />
