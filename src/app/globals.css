@@ -27,6 +27,13 @@
   }
 }
 
+/* HeroUI Button base class — match portal typography for all .button usages */
+@layer components {
+  .button {
+    font-weight: 600;
+  }
+}
+
 :root {
   --radius: 0.625rem;
   --portal-canvas: oklch(0.965 0.008 142);

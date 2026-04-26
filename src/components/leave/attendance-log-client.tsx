@@ -201,7 +201,7 @@ export function AttendanceLogClient() {
               variant="outline"
               className="h-9 px-3 text-sm"
               onClick={() => void handleExport()}
-              disabled={exporting}
+              isDisabled={exporting}
             >
               <Download className="size-4 shrink-0" aria-hidden />
               Export CSV
@@ -410,7 +410,7 @@ export function AttendanceLogClient() {
               type="button"
               variant="outline"
               size="sm"
-              disabled={page <= 1}
+              isDisabled={page <= 1}
               onClick={() => setPage((p) => p - 1)}
             >
               Previous
@@ -419,7 +419,7 @@ export function AttendanceLogClient() {
               type="button"
               variant="outline"
               size="sm"
-              disabled={page * pageSize >= total}
+              isDisabled={page * pageSize >= total}
               onClick={() => setPage((p) => p + 1)}
             >
               Next
@@ -531,7 +531,7 @@ export function AttendanceLogClient() {
             </Button>
             <Button
               type="button"
-              disabled={!selectedEmpId || upsert.isPending}
+              isDisabled={!selectedEmpId || upsert.isPending}
               onClick={() => {
                 if (!selectedEmpId) return;
                 upsert.mutate({

@@ -467,7 +467,7 @@ export function EmployeeSelfProfileClient() {
                   <Button
                     type="submit"
                     className="h-9 rounded-lg bg-green-600 px-6 text-sm font-medium text-white hover:bg-green-700"
-                    disabled={update.isPending}
+                    isDisabled={update.isPending}
                   >
                     Save changes
                   </Button>

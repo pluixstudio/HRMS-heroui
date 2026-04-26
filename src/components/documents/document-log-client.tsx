@@ -300,7 +300,7 @@ export function DocumentLogClient() {
                   variant="outline"
                   size="sm"
                   className="h-9"
-                  disabled={page <= 1}
+                  isDisabled={page <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
                   aria-label="Previous page"
                 >
@@ -314,7 +314,7 @@ export function DocumentLogClient() {
                   variant="outline"
                   size="sm"
                   className="h-9"
-                  disabled={page >= totalPages}
+                  isDisabled={page >= totalPages}
                   onClick={() =>
                     setPage((p) => Math.min(totalPages, p + 1))
                   }
@@ -402,7 +402,7 @@ function EmployeeDocRow({
             <Button
               type="button"
               variant="ghost"
-              size="icon"
+              isIconOnly
               className="h-8 w-8"
               aria-label="Actions"
             >

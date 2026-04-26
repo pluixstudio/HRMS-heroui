@@ -250,14 +250,14 @@ function EmployeeSelfAssessmentForm({
           <Button
             type="button"
             variant="outline"
-            disabled={save.isPending}
+            isDisabled={save.isPending}
             onClick={() => save.mutate(payload(false))}
           >
             Save draft
           </Button>
           <Button
             type="button"
-            disabled={save.isPending}
+            isDisabled={save.isPending}
             onClick={() => save.mutate(payload(true))}
           >
             Submit

@@ -167,7 +167,7 @@ export function OnboardingTrackerClient() {
             variant="outline"
             className="whitespace-nowrap"
             onClick={() => exportOnboardingCsv(trackerItems)}
-            disabled={!trackerItems.length}
+            isDisabled={!trackerItems.length}
           >
             <Download className="mr-2 size-4 shrink-0" aria-hidden />
             Export CSV
@@ -317,7 +317,7 @@ export function OnboardingTrackerClient() {
                                 <Button
                                   type="button"
                                   variant="outline"
-                                  size="icon"
+                                  isIconOnly
                                   className="h-8 w-8"
                                   aria-label={`Actions for ${display}`}
                                 >
@@ -397,7 +397,7 @@ export function OnboardingTrackerClient() {
                                               type="button"
                                               size="sm"
                                               variant="outline"
-                                              disabled={adminOverride.isPending}
+                                              isDisabled={adminOverride.isPending}
                                               onClick={() =>
                                                 adminOverride.mutate({
                                                   employeeTaskId: t.id,
@@ -411,7 +411,7 @@ export function OnboardingTrackerClient() {
                                                 type="button"
                                                 size="sm"
                                                 variant="secondary"
-                                                disabled={
+                                                isDisabled={
                                                   sendTaskReminder.isPending
                                                 }
                                                 onClick={() =>
@@ -454,7 +454,7 @@ export function OnboardingTrackerClient() {
             type="button"
             variant="outline"
             size="sm"
-            disabled={page <= 1}
+            isDisabled={page <= 1}
             onClick={() => setPage((p) => p - 1)}
           >
             Previous
@@ -463,7 +463,7 @@ export function OnboardingTrackerClient() {
             type="button"
             variant="outline"
             size="sm"
-            disabled={page * 15 >= listQuery.data.total}
+            isDisabled={page * 15 >= listQuery.data.total}
             onClick={() => setPage((p) => p + 1)}
           >
             Next

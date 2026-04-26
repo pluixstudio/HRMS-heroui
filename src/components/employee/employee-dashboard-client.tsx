@@ -17,7 +17,7 @@ import { trpc } from "@/lib/trpc/react";
 import { useLeaveBalance } from "@/hooks/useLeaveBalance";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
@@ -88,9 +88,15 @@ export function EmployeeDashboardClient() {
               illustration="calendar"
               className="col-span-full border-dashed bg-card/80 sm:col-span-2 lg:col-span-3"
             >
-              <Button variant="outline" size="sm" asChild>
-                <Link href="/me/leave">View leave</Link>
-              </Button>
+              <Link
+                href="/me/leave"
+                className={cn(
+                  buttonVariants({ variant: "outline", size: "sm" }),
+                  "font-semibold inline-flex"
+                )}
+              >
+                View leave
+              </Link>
             </EmptyState>
           ) : (
             balanceRows.map((row) => (
@@ -126,9 +132,15 @@ export function EmployeeDashboardClient() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-base">Upcoming approved leave</CardTitle>
-            <Button variant="ghost" size="sm" asChild>
-              <Link href="/me/leave">View all</Link>
-            </Button>
+            <Link
+              href="/me/leave"
+              className={cn(
+                buttonVariants({ variant: "ghost", size: "sm" }),
+                "font-semibold inline-flex"
+              )}
+            >
+              View all
+            </Link>
           </CardHeader>
           <CardContent>
             {d.upcomingApprovedLeave.length === 0 ? (
@@ -197,9 +209,15 @@ export function EmployeeDashboardClient() {
                 </p>
                 <Badge variant="secondary">{d.nextReview.status.replace(/_/g, " ")}</Badge>
                 <div className="pt-2">
-                  <Button size="sm" variant="outline" asChild>
-                    <Link href="/me/performance">Open performance</Link>
-                  </Button>
+                  <Link
+                    href="/me/performance"
+                    className={cn(
+                      buttonVariants({ variant: "outline", size: "sm" }),
+                      "font-semibold inline-flex"
+                    )}
+                  >
+                    Open performance
+                  </Link>
                 </div>
               </div>
             )}
@@ -224,9 +242,15 @@ export function EmployeeDashboardClient() {
               ? "You’re all caught up."
               : `${d.pendingSignatures} document(s) need your signature.`}
           </p>
-          <Button size="sm" asChild>
-            <Link href="/me/documents">Go to documents</Link>
-          </Button>
+          <Link
+            href="/me/documents"
+            className={cn(
+              buttonVariants({ variant: "primary", size: "sm" }),
+              "font-semibold inline-flex"
+            )}
+          >
+            Go to documents
+          </Link>
         </CardContent>
       </Card>
 

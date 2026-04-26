@@ -753,7 +753,7 @@ export function EmployeeNewWizard() {
               type="button"
               variant="primary"
               className="w-full"
-              disabled={create.isPending}
+              isDisabled={create.isPending}
               onClick={submit}
             >
               {create.isPending ? "Creating…" : "Create employee"}
@@ -767,7 +767,7 @@ export function EmployeeNewWizard() {
           <Button
             type="button"
             variant="outline"
-            disabled={step === 0}
+            isDisabled={step === 0}
             onClick={back}
           >
             Back

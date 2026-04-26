@@ -32,7 +32,8 @@ import {
 } from "@/lib/document-placeholders";
 import { docCategoryLabel, docFormatLabel } from "@/lib/document-ui";
 import { trpc } from "@/lib/trpc/react";
-import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
@@ -239,7 +240,7 @@ export function TemplatesLibraryClient() {
               variant="outline"
               className="h-9 whitespace-nowrap px-4 text-sm"
               onClick={() => exportTemplatesCsv(filteredTemplates)}
-              disabled={!filteredTemplates.length}
+              isDisabled={!filteredTemplates.length}
             >
               <Download className="mr-2 size-4 shrink-0" aria-hidden />
               Export CSV
@@ -337,7 +338,7 @@ export function TemplatesLibraryClient() {
                     <Button
                       type="button"
                       variant="ghost"
-                      size="icon"
+                      isIconOnly
                       className="h-8 w-8 shrink-0"
                       aria-label="More actions"
                     >
@@ -400,12 +401,16 @@ export function TemplatesLibraryClient() {
                 {t.placeholders.length !== 1 ? "s" : ""}
               </p>
               <div className="mt-4 flex flex-col gap-2">
-                <Button type="button" variant="primary" className="w-full h-9" asChild>
-                  <Link href={`/documents/generate?templateId=${t.id}`}>
-                    <Wand2 className="mr-2 size-4" aria-hidden />
-                    Use template
-                  </Link>
-                </Button>
+                <Link
+                  href={`/documents/generate?templateId=${t.id}`}
+                  className={cn(
+                    buttonVariants({ variant: "primary", size: "md" }),
+                    "font-semibold flex h-9 w-full items-center justify-center gap-2"
+                  )}
+                >
+                  <Wand2 className="size-4 shrink-0" aria-hidden />
+                  Use template
+                </Link>
               </div>
             </div>
           ))}
@@ -484,8 +489,8 @@ export function TemplatesLibraryClient() {
               Cancel
             </Button>
             <Button
-              variant="destructive"
-              disabled={deleteMut.isPending}
+              variant="danger"
+              isDisabled={deleteMut.isPending}
               onClick={() => {
                 if (!deleteId) return;
                 deleteMut.mutate(
@@ -777,7 +782,7 @@ function TemplateFormDialog({
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
-          <Button variant="primary" disabled={pending} onClick={() => void handleSave()}>
+          <Button variant="primary" isDisabled={pending} onClick={() => void handleSave()}>
             Save
           </Button>
         </DialogFooter>

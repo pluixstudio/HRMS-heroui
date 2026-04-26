@@ -292,7 +292,7 @@ export function LeaveTypesSettingsClient() {
                           <Button
                             type="button"
                             variant="ghost"
-                            size="icon"
+                            isIconOnly
                             className="size-8 hover:text-green-600"
                             aria-label="Edit"
                             onClick={() => openEdit(t)}
@@ -307,7 +307,7 @@ export function LeaveTypesSettingsClient() {
                           <Button
                             type="button"
                             variant="ghost"
-                            size="icon"
+                            isIconOnly
                             className="size-8 text-destructive hover:text-red-600"
                             aria-label="Delete"
                             onClick={() => setDeleteId(t.id)}
@@ -519,7 +519,7 @@ export function LeaveTypesSettingsClient() {
                 </Button>
                 <Button
                   type="submit"
-                  disabled={createMut.isPending || updateMut.isPending}
+                  isDisabled={createMut.isPending || updateMut.isPending}
                 >
                   {editingId ? "Save" : "Create"}
                 </Button>

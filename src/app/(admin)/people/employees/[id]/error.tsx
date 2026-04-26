@@ -2,7 +2,8 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 export default function Error({
   error,
@@ -24,9 +25,15 @@ export default function Error({
         {error.message || "Please try again or return to the directory."}
       </p>
       <div className="flex gap-2">
-        <Button type="button" variant="outline" asChild>
-          <Link href="/people/employees">Back to employees</Link>
-        </Button>
+        <Link
+          href="/people/employees"
+          className={cn(
+            buttonVariants({ variant: "outline", size: "md" }),
+            "font-semibold inline-flex"
+          )}
+        >
+          Back to employees
+        </Link>
         <Button type="button" onClick={reset}>
           Try again
         </Button>

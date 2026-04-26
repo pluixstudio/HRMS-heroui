@@ -49,7 +49,7 @@ export function DatePicker(props: DatePickerProps) {
             id={id}
             type="button"
             variant="outline"
-            disabled={disabled}
+            isDisabled={disabled}
             className={cn(
               "h-9 w-full items-center gap-2 justify-start text-left font-normal",
               !value?.from && "text-muted-foreground",
@@ -93,7 +93,7 @@ export function DatePicker(props: DatePickerProps) {
           id={id}
           type="button"
           variant="outline"
-          disabled={disabled}
+          isDisabled={disabled}
           className={cn(
             "h-9 w-full items-center gap-2 justify-start text-left font-normal",
             !value && "text-muted-foreground",

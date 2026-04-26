@@ -104,7 +104,7 @@ export function NotificationsPageClient() {
             type="button"
             variant="outline"
             className="whitespace-nowrap"
-            disabled={unreadCount === 0 || markAllRead.isPending}
+            isDisabled={unreadCount === 0 || markAllRead.isPending}
             onClick={() => markAllRead.mutate()}
           >
             {markAllRead.isPending ? (
@@ -182,7 +182,7 @@ export function NotificationsPageClient() {
                 type="button"
                 variant="outline"
                 size="sm"
-                disabled={page <= 1}
+                isDisabled={page <= 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
               >
                 Previous
@@ -194,7 +194,7 @@ export function NotificationsPageClient() {
                 type="button"
                 variant="outline"
                 size="sm"
-                disabled={page >= totalPages}
+                isDisabled={page >= totalPages}
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               >
                 Next

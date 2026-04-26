@@ -99,7 +99,7 @@ export function GoalCard({
                 <Button
                   type="button"
                   variant="ghost"
-                  size="icon"
+                  isIconOnly
                   className="size-8"
                   aria-label="Goal actions"
                 >

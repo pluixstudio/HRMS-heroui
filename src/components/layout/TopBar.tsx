@@ -62,7 +62,7 @@ export function TopBar({ onOpenMobileNav }: TopBarProps) {
           <Button
             type="button"
             variant="ghost"
-            size="icon"
+            isIconOnly
             className="h-9 w-9 shrink-0 rounded-lg"
             onClick={onOpenMobileNav}
             aria-label="Open navigation menu"
@@ -76,7 +76,7 @@ export function TopBar({ onOpenMobileNav }: TopBarProps) {
         <Button
           type="button"
           variant="ghost"
-          size="icon"
+          isIconOnly
           className="h-9 w-9 shrink-0 rounded-lg md:hidden"
           onClick={() => setOpen(true)}
           aria-label="Open search"

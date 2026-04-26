@@ -24,7 +24,7 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { useEmployees } from "@/hooks/useEmployees";
 import { trpc } from "@/lib/trpc/react";
 import { cn, formControlIconSvg } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -242,9 +242,15 @@ export function GenerateWizardClient() {
           the document log.
         </p>
         <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
-          <Button type="button" variant="primary" className="h-10" asChild>
-            <Link href="/documents/log">Open document log</Link>
-          </Button>
+          <Link
+            href="/documents/log"
+            className={cn(
+              buttonVariants({ variant: "primary", size: "md" }),
+              "font-semibold inline-flex h-10 items-center justify-center px-4"
+            )}
+          >
+            Open document log
+          </Link>
           <Button
             type="button"
             variant="outline"
@@ -361,9 +367,15 @@ export function GenerateWizardClient() {
             <div className="flex flex-col items-center justify-center py-16 text-center">
               <FileText className="mb-3 h-10 w-10 text-gray-300" aria-hidden />
               <p className="text-sm text-gray-500">No templates found</p>
-              <Button variant="outline" size="sm" className="mt-3" asChild>
-                <Link href="/documents/templates">Upload a template first</Link>
-              </Button>
+              <Link
+                href="/documents/templates"
+                className={cn(
+                  buttonVariants({ variant: "outline", size: "sm" }),
+                  "font-semibold mt-3 inline-flex"
+                )}
+              >
+                Upload a template first
+              </Link>
             </div>
           ) : (
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -657,7 +669,7 @@ export function GenerateWizardClient() {
             type="button"
             variant="primary"
             className="h-11 w-full"
-            loading={createGen.isPending}
+            isPending={createGen.isPending}
             onClick={() => void send()}
           >
             Send document
@@ -669,7 +681,7 @@ export function GenerateWizardClient() {
         <Button
           type="button"
           variant="outline"
-          disabled={step === 0}
+          isDisabled={step === 0}
           className="h-9 rounded-lg border-gray-200 px-4 text-sm text-gray-600 hover:bg-gray-50"
           onClick={() => setStep((s) => Math.max(0, s - 1))}
         >
@@ -679,7 +691,7 @@ export function GenerateWizardClient() {
           <Button
             type="button"
             variant="primary"
-            disabled={nextDisabled}
+            isDisabled={nextDisabled}
             className={cn(
               "h-9 px-4 text-sm",
               nextDisabled &&

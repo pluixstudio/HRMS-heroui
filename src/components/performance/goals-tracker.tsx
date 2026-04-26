@@ -153,7 +153,7 @@ export function GoalsTracker({
                     <Button
                       type="button"
                       variant="ghost"
-                      size="icon"
+                      isIconOnly
                       className="size-8"
                       aria-label="Edit goal"
                       onClick={() => openEdit(g)}
@@ -257,7 +257,7 @@ export function GoalsTracker({
             </Button>
             <Button
               type="button"
-              disabled={createMut.isPending}
+              isDisabled={createMut.isPending}
               onClick={() => {
                 if (!formTitle.trim()) {
                   toast.error("Title required");
@@ -335,7 +335,7 @@ export function GoalsTracker({
             </Button>
             <Button
               type="button"
-              disabled={updateMut.isPending || !editId}
+              isDisabled={updateMut.isPending || !editId}
               onClick={() => {
                 if (!editId || !formTitle.trim()) return;
                 updateMut.mutate({

@@ -126,7 +126,7 @@ export function AddEmployeeDialog({ open, onOpenChange }: AddEmployeeDialogProps
                   <Button
                     variant="outline"
                     type="button"
-                    disabled={step === 0}
+                    isDisabled={step === 0}
                     onClick={() => setStep((s) => Math.max(0, s - 1))}
                   >
                     Back

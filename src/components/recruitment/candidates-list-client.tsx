@@ -177,7 +177,7 @@ export function CandidatesListClient() {
               <Button
                 type="button"
                 variant="ghost"
-                size="icon"
+                isIconOnly
                 className="h-8 w-8"
                 aria-label="Actions"
                 onClick={(e) => e.stopPropagation()}
@@ -363,7 +363,7 @@ export function CandidatesListClient() {
                   variant="outline"
                   size="sm"
                   className="h-9"
-                  disabled={page <= 1}
+                  isDisabled={page <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
                   aria-label="Previous page"
                 >
@@ -377,7 +377,7 @@ export function CandidatesListClient() {
                   variant="outline"
                   size="sm"
                   className="h-9"
-                  disabled={page >= totalPages}
+                  isDisabled={page >= totalPages}
                   onClick={() =>
                     setPage((p) => Math.min(totalPages, p + 1))
                   }

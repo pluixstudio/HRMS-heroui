@@ -74,7 +74,7 @@ export function EmployeeOnboardingTab({ employeeId }: { employeeId: string }) {
               <Button
                 type="button"
                 variant="outline"
-                disabled={assignMut.isPending || workflows.length === 0}
+                isDisabled={assignMut.isPending || workflows.length === 0}
               >
                 Assign onboarding workflow
               </Button>
@@ -120,7 +120,7 @@ export function EmployeeOnboardingTab({ employeeId }: { employeeId: string }) {
               type="button"
               variant="outline"
               size="sm"
-              disabled={assignMut.isPending || workflows.length === 0}
+              isDisabled={assignMut.isPending || workflows.length === 0}
             >
               Change workflow
             </Button>

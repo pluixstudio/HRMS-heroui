@@ -255,7 +255,7 @@ export function JobFormClient({ jobId }: { jobId?: string }) {
             type="button"
             variant="outline"
             className="h-9 px-4 text-sm font-medium"
-            disabled={!isAdmin || createMut.isPending || updateMut.isPending}
+            isDisabled={!isAdmin || createMut.isPending || updateMut.isPending}
             onClick={() => save(JobStatus.DRAFT)}
           >
             Save as draft
@@ -275,7 +275,7 @@ export function JobFormClient({ jobId }: { jobId?: string }) {
             type="button"
             variant="primary"
             className="h-9 px-4 text-sm font-medium"
-            disabled={!isAdmin || createMut.isPending || updateMut.isPending}
+            isDisabled={!isAdmin || createMut.isPending || updateMut.isPending}
             onClick={() => {
               form.setValue("published", true);
               void save(JobStatus.PUBLISHED);

@@ -9,7 +9,8 @@ import {
   employmentTypeLabel,
   employeeStatusLabel,
 } from "@/lib/employee-format";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -94,12 +95,16 @@ export function ManagerReportProfileClient({ id }: { id: string }) {
 
   return (
     <div className="w-full min-w-0 space-y-6">
-      <Button variant="ghost" size="sm" className="-ml-2 gap-1" asChild>
-        <Link href="/manager/team">
-          <ArrowLeft className="h-4 w-4" />
-          Back to team
-        </Link>
-      </Button>
+      <Link
+        href="/manager/team"
+        className={cn(
+          buttonVariants({ variant: "ghost", size: "sm" }),
+          "font-semibold -ml-2 inline-flex items-center gap-1"
+        )}
+      >
+        <ArrowLeft className="h-4 w-4" />
+        Back to team
+      </Link>
 
       <Card>
         <CardHeader className="flex flex-row items-start gap-4 space-y-0">

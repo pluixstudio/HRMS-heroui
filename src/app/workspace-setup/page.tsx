@@ -150,7 +150,7 @@ export default function WorkspaceSetupPage() {
                 type="button"
                 variant="outline"
                 onClick={back}
-                disabled={step === 0}
+                isDisabled={step === 0}
               >
                 Back
               </Button>

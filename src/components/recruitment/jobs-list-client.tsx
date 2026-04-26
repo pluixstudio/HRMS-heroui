@@ -261,7 +261,7 @@ export function JobsListClient() {
                 <Button
                   type="button"
                   variant="ghost"
-                  size="icon"
+                  isIconOnly
                   className="h-8 w-8 rounded-md hover:bg-gray-100"
                   aria-label="Actions"
                 >
@@ -520,7 +520,7 @@ export function JobsListClient() {
                   type="button"
                   variant="outline"
                   className="h-8 px-3 text-sm"
-                  disabled={page <= 1}
+                  isDisabled={page <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
                 >
                   <ChevronLeft className="mr-1 size-4 shrink-0" aria-hidden />
@@ -533,7 +533,7 @@ export function JobsListClient() {
                   type="button"
                   variant="outline"
                   className="h-8 px-3 text-sm"
-                  disabled={page >= totalPages}
+                  isDisabled={page >= totalPages}
                   onClick={() =>
                     setPage((p) => Math.min(totalPages, p + 1))
                   }
@@ -562,8 +562,8 @@ export function JobsListClient() {
             </Button>
             <Button
               type="button"
-              variant="destructive"
-              disabled={deleteJob.isPending}
+              variant="danger"
+              isDisabled={deleteJob.isPending}
               onClick={() => {
                 if (!deleteId) return;
                 deleteJob.mutate(

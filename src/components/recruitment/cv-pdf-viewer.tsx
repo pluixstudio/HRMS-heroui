@@ -3,7 +3,8 @@
 import * as React from "react";
 import { Document, Page, pdfjs } from "react-pdf";
 import { ExternalLink } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 import "react-pdf/dist/Page/AnnotationLayer.css";
 import "react-pdf/dist/Page/TextLayer.css";
@@ -28,12 +29,18 @@ export function CvPdfViewer({ url, title = "CV" }: CvPdfViewerProps) {
     return (
       <div className="rounded-lg border border-dashed border-[#E2E8F0] bg-[#F8FAFC] p-6 text-center text-sm text-gray-600">
         <p className="mb-3">Preview is only available for PDF files.</p>
-        <Button type="button" variant="outline" size="sm" asChild>
-          <a href={url} target="_blank" rel="noopener noreferrer">
-            <ExternalLink className="mr-2 size-4" aria-hidden />
-            Open {title}
-          </a>
-        </Button>
+        <a
+          href={url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={cn(
+            buttonVariants({ variant: "outline", size: "sm" }),
+            "font-semibold inline-flex items-center gap-2"
+          )}
+        >
+          <ExternalLink className="size-4 shrink-0" aria-hidden />
+          Open {title}
+        </a>
       </div>
     );
   }
@@ -43,11 +50,17 @@ export function CvPdfViewer({ url, title = "CV" }: CvPdfViewerProps) {
       {err ? (
         <div className="space-y-3 text-center text-sm text-gray-600">
           <p>{err}</p>
-          <Button type="button" variant="outline" size="sm" asChild>
-            <a href={url} target="_blank" rel="noopener noreferrer">
-              Open PDF in new tab
-            </a>
-          </Button>
+          <a
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cn(
+              buttonVariants({ variant: "outline", size: "sm" }),
+              "font-semibold inline-flex items-center justify-center"
+            )}
+          >
+            Open PDF in new tab
+          </a>
         </div>
       ) : (
         <Document

@@ -4,7 +4,8 @@ import * as React from "react";
 import Link from "next/link";
 import { CandidateSource } from "@prisma/client";
 import { trpc } from "@/lib/trpc/react";
-import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -178,11 +179,15 @@ export function CandidateApplyClient({ jobId }: { jobId: string }) {
         </CardHeader>
         <CardContent className="space-y-4 text-sm">
           <p>We&apos;ll be in touch.</p>
-          <Button asChild variant="outline">
-            <Link href={`/apply/status?id=${done.applicationId}`}>
-              Track application status
-            </Link>
-          </Button>
+          <Link
+            href={`/apply/status?id=${done.applicationId}`}
+            className={cn(
+              buttonVariants({ variant: "outline", size: "md" }),
+              "font-semibold inline-flex"
+            )}
+          >
+            Track application status
+          </Link>
         </CardContent>
       </Card>
     );
@@ -401,7 +406,7 @@ export function CandidateApplyClient({ jobId }: { jobId: string }) {
         <Button
           type="submit"
           className="min-h-11 w-full sm:w-auto"
-          disabled={apply.isPending || cvUploading}
+          isDisabled={apply.isPending || cvUploading}
         >
           Submit application
         </Button>

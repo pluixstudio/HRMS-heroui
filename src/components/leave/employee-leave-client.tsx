@@ -444,7 +444,7 @@ export function EmployeeLeaveClient() {
             <Button
               type="submit"
               className="h-9 rounded-lg bg-green-600 px-6 text-sm font-medium text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50"
-              disabled={
+              isDisabled={
                 createReq.isPending ||
                 insufficient ||
                 !!endpointError ||

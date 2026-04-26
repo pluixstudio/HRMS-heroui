@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { trpc } from "@/lib/trpc/react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -250,9 +250,15 @@ export function ManagerDashboardClient() {
           <CardTitle className="text-base font-semibold">
             Pending approvals
           </CardTitle>
-          <Button variant="outline" className="h-8 px-3 text-sm" asChild>
-            <Link href="/manager/approvals">Open approvals</Link>
-          </Button>
+          <Link
+            href="/manager/approvals"
+            className={cn(
+              buttonVariants({ variant: "outline", size: "md" }),
+              "font-semibold h-8 px-3 text-sm"
+            )}
+          >
+            Open approvals
+          </Link>
         </CardHeader>
         <CardContent>
           {data.pendingRequests.length === 0 ? (
@@ -325,19 +331,16 @@ export function ManagerDashboardClient() {
                     >
                       Reject
                     </Button>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      className="h-8 px-3 text-sm text-gray-600"
-                      asChild
+                    <Link
+                      href={`/manager/approvals?focus=${r.id}`}
+                      scroll={false}
+                      className={cn(
+                        buttonVariants({ variant: "outline", size: "md" }),
+                        "font-semibold h-8 px-3 text-sm text-gray-600"
+                      )}
                     >
-                      <Link
-                        href={`/manager/approvals?focus=${r.id}`}
-                        scroll={false}
-                      >
-                        View
-                      </Link>
-                    </Button>
+                      View
+                    </Link>
                   </div>
                 </li>
               ))}
@@ -430,8 +433,8 @@ export function ManagerDashboardClient() {
             </Button>
             <Button
               type="button"
-              disabled={approve.isPending || reject.isPending}
-              variant="default"
+              isDisabled={approve.isPending || reject.isPending}
+              variant="primary"
               className={
                 action?.type === "approve"
                   ? "bg-green-600 text-white hover:bg-green-700"

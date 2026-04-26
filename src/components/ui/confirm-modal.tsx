@@ -77,15 +77,15 @@ export function ConfirmModal({
           <Button
             type="button"
             variant="outline"
-            disabled={pending}
+            isDisabled={pending}
             onClick={() => onOpenChange(false)}
           >
             {cancelLabel}
           </Button>
           <Button
             type="button"
-            variant={danger ? "destructive" : "primary"}
-            loading={pending}
+            variant={danger ? "danger" : "primary"}
+            isPending={pending}
             onClick={handleConfirm}
           >
             {confirmLabel}

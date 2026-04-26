@@ -31,7 +31,7 @@ import {
 } from "@/lib/recruitment-format";
 import { trpc } from "@/lib/trpc/react";
 import { cn, formControlIconSvg } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -344,34 +344,38 @@ export function CandidateProfileClient({ candidateId }: { candidateId: string })
             size="sm"
             className="h-9"
             onClick={() => setInterviewOpen(true)}
-            disabled={!activeApp}
+            isDisabled={!activeApp}
           >
             <CalendarPlus className="mr-2 size-4" aria-hidden />
             Schedule interview
           </Button>
-          <Button type="button" variant="outline" size="sm" className="h-9" asChild>
-            <a href={`mailto:${candidate.email}`}>
-              <Mail className="mr-2 size-4" aria-hidden />
-              Send email
-            </a>
-          </Button>
+          <a
+            href={`mailto:${candidate.email}`}
+            className={cn(
+              buttonVariants({ variant: "outline", size: "sm" }),
+              "font-semibold inline-flex h-9 items-center"
+            )}
+          >
+            <Mail className="mr-2 size-4" aria-hidden />
+            Send email
+          </a>
           <Button
             type="button"
             variant="primary"
             size="sm"
             className="h-9"
             onClick={prefillEmployee}
-            disabled={!activeApp}
+            isDisabled={!activeApp}
           >
             <UserPlus className="mr-2 size-4" aria-hidden />
             Convert to employee
           </Button>
           <Button
             type="button"
-            variant="destructive"
+            variant="danger"
             size="sm"
             className="h-9"
-            disabled={!activeApp}
+            isDisabled={!activeApp}
             onClick={() => setRejectOpen(true)}
           >
             Reject
@@ -539,28 +543,32 @@ export function CandidateProfileClient({ candidateId }: { candidateId: string })
                   <h3 className="text-sm font-semibold text-[#111827]">Links</h3>
                   <div className="mt-2 flex flex-wrap gap-3">
                     {candidate.linkedinUrl ? (
-                      <Button variant="outline" size="sm" className="h-9" asChild>
-                        <a
-                          href={candidate.linkedinUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          <ExternalLink className="mr-2 size-4" aria-hidden />
-                          LinkedIn
-                        </a>
-                      </Button>
+                      <a
+                        href={candidate.linkedinUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={cn(
+                          buttonVariants({ variant: "outline", size: "sm" }),
+                          "font-semibold inline-flex h-9 items-center"
+                        )}
+                      >
+                        <ExternalLink className="mr-2 size-4" aria-hidden />
+                        LinkedIn
+                      </a>
                     ) : null}
                     {candidate.portfolioUrl ? (
-                      <Button variant="outline" size="sm" className="h-9" asChild>
-                        <a
-                          href={candidate.portfolioUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          <ExternalLink className="mr-2 size-4" aria-hidden />
-                          Portfolio
-                        </a>
-                      </Button>
+                      <a
+                        href={candidate.portfolioUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={cn(
+                          buttonVariants({ variant: "outline", size: "sm" }),
+                          "font-semibold inline-flex h-9 items-center"
+                        )}
+                      >
+                        <ExternalLink className="mr-2 size-4" aria-hidden />
+                        Portfolio
+                      </a>
                     ) : null}
                   </div>
                 </div>
@@ -600,7 +608,7 @@ export function CandidateProfileClient({ candidateId }: { candidateId: string })
                 variant="outline"
                 size="sm"
                 className="h-9 gap-1"
-                disabled={!activeApp}
+                isDisabled={!activeApp}
               >
                 Add note
                 <ChevronDown
@@ -690,7 +698,7 @@ export function CandidateProfileClient({ candidateId }: { candidateId: string })
                 type="button"
                 variant="primary"
                 size="sm"
-                disabled={createNote.isPending || !activeApp}
+                isDisabled={createNote.isPending || !activeApp}
                 onClick={() => void submitInterview()}
               >
                 Submit note
@@ -888,7 +896,7 @@ export function CandidateProfileClient({ candidateId }: { candidateId: string })
             <Button
               type="button"
               variant="primary"
-              disabled={createNote.isPending}
+              isDisabled={createNote.isPending}
               onClick={() => void submitInterview()}
             >
               Save
@@ -912,8 +920,8 @@ export function CandidateProfileClient({ candidateId }: { candidateId: string })
             </Button>
             <Button
               type="button"
-              variant="destructive"
-              disabled={!activeApp || rejectApp.isPending}
+              variant="danger"
+              isDisabled={!activeApp || rejectApp.isPending}
               onClick={() => {
                 if (!activeApp) return;
                 rejectApp.mutate(

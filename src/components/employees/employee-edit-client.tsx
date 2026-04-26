@@ -16,6 +16,7 @@ import { useEmployee } from "@/hooks/useEmployee";
 import { useUpdateEmployee } from "@/hooks/useUpdateEmployee";
 import { useDepartments } from "@/hooks/useDepartments";
 import { trpc } from "@/lib/trpc/react";
+import { cn } from "@/lib/utils";
 import {
   employmentTypeLabel,
   employeeStatusLabel,
@@ -23,7 +24,7 @@ import {
   workLocationLabel,
   probationDaysLabel,
 } from "@/lib/employee-format";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -279,9 +280,15 @@ export function EmployeeEditClient({ id }: { id: string }) {
     return (
       <div>
         <p className="text-sm text-destructive">Could not load employee.</p>
-        <Button asChild variant="outline" className="mt-4">
-          <Link href="/people/employees">Back to list</Link>
-        </Button>
+        <Link
+          href="/people/employees"
+          className={cn(
+            buttonVariants({ variant: "outline", size: "md" }),
+            "font-semibold mt-4 inline-flex"
+          )}
+        >
+          Back to list
+        </Link>
       </div>
     );
   }
@@ -297,9 +304,15 @@ export function EmployeeEditClient({ id }: { id: string }) {
             {e.firstName} {e.lastName} · {e.employeeCode}
           </p>
         </div>
-        <Button variant="outline" asChild>
-          <Link href={`/people/employees/${id}`}>Cancel</Link>
-        </Button>
+        <Link
+          href={`/people/employees/${id}`}
+          className={cn(
+            buttonVariants({ variant: "outline", size: "md" }),
+            "font-semibold inline-flex"
+          )}
+        >
+          Cancel
+        </Link>
       </div>
 
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
@@ -629,12 +642,18 @@ export function EmployeeEditClient({ id }: { id: string }) {
         </Card>
 
         <div className="flex flex-wrap gap-3">
-          <Button type="submit" variant="primary" disabled={update.isPending}>
+          <Button type="submit" variant="primary" isDisabled={update.isPending}>
             {update.isPending ? "Saving…" : "Save changes"}
           </Button>
-          <Button type="button" variant="outline" asChild>
-            <Link href={`/people/employees/${id}`}>Discard</Link>
-          </Button>
+          <Link
+            href={`/people/employees/${id}`}
+            className={cn(
+              buttonVariants({ variant: "outline", size: "md" }),
+              "font-semibold inline-flex"
+            )}
+          >
+            Discard
+          </Link>
         </div>
       </form>
     </div>

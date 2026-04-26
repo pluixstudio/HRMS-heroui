@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { format } from "date-fns";
 import { trpc } from "@/lib/trpc/react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -127,7 +127,7 @@ export function ManagerLeaveApprovalsClient({
               type="button"
               variant="secondary"
               className="h-9"
-              disabled={selected.size === 0 || bulk.isPending}
+              isDisabled={selected.size === 0 || bulk.isPending}
               onClick={() => setBulkOpen(true)}
             >
               Approve selected ({selected.size})
@@ -142,9 +142,15 @@ export function ManagerLeaveApprovalsClient({
           description="When your team submits leave, it will show up here."
           illustration="calendar"
         >
-          <Button variant="outline" size="sm" asChild>
-            <Link href="/manager/dashboard">Manager home</Link>
-          </Button>
+          <Link
+            href="/manager/dashboard"
+            className={cn(
+              buttonVariants({ variant: "outline", size: "sm" }),
+              "font-semibold inline-flex"
+            )}
+          >
+            Manager home
+          </Link>
         </EmptyState>
       ) : (
         <Card>
@@ -256,8 +262,8 @@ export function ManagerLeaveApprovalsClient({
             </Button>
             <Button
               type="button"
-              variant={action?.type === "reject" ? "destructive" : "default"}
-              disabled={approve.isPending || reject.isPending}
+              variant={action?.type === "reject" ? "danger" : "primary"}
+              isDisabled={approve.isPending || reject.isPending}
               onClick={() => {
                 if (!action) return;
                 if (action.type === "approve") {
@@ -297,7 +303,7 @@ export function ManagerLeaveApprovalsClient({
             </Button>
             <Button
               type="button"
-              disabled={bulk.isPending || selected.size === 0}
+              isDisabled={bulk.isPending || selected.size === 0}
               onClick={() =>
                 bulk.mutate({
                   ids: [...selected],

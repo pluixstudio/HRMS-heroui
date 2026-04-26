@@ -13,9 +13,10 @@ import {
 import { SignatureStatus } from "@prisma/client";
 import type { AppRouter } from "@/server/routers/_root";
 import { trpc } from "@/lib/trpc/react";
+import { cn } from "@/lib/utils";
 
 type DocRow = inferRouterOutputs<AppRouter>["employee"]["documents"][number];
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
@@ -151,23 +152,31 @@ function DocumentList({
             </div>
           </div>
           <div className="flex shrink-0 flex-wrap gap-2">
-            <Button variant="outline" size="sm" className="min-h-11" asChild>
-              <a href={d.fileUrl} target="_blank" rel="noreferrer">
-                <Download className="mr-1 h-4 w-4" />
-                Download
-              </a>
-            </Button>
+            <a
+              href={d.fileUrl}
+              target="_blank"
+              rel="noreferrer"
+              className={cn(
+                buttonVariants({ variant: "outline", size: "sm" }),
+                "font-semibold inline-flex min-h-11 items-center gap-1"
+              )}
+            >
+              <Download className="h-4 w-4 shrink-0" />
+              Download
+            </a>
             {d.signatureStatus === "PENDING" ? (
-              <Button
-                size="sm"
-                className="min-h-11 bg-amber-500 text-white hover:bg-amber-600"
-                asChild
+              <a
+                href={d.fileUrl}
+                target="_blank"
+                rel="noreferrer"
+                className={cn(
+                  buttonVariants({ variant: "primary", size: "sm" }),
+                  "font-semibold inline-flex min-h-11 items-center gap-1 bg-amber-500 text-white hover:bg-amber-600"
+                )}
               >
-                <a href={d.fileUrl} target="_blank" rel="noreferrer">
-                  <FileSignature className="mr-1 h-4 w-4" />
-                  Sign
-                </a>
-              </Button>
+                <FileSignature className="h-4 w-4 shrink-0" />
+                Sign
+              </a>
             ) : null}
           </div>
         </li>
@@ -326,7 +335,7 @@ export function EmployeeDocumentsClient() {
             <Button
               type="button"
               className="min-h-11"
-              disabled={upload.isPending}
+              isDisabled={upload.isPending}
               onClick={() => submitUpload()}
             >
               Save

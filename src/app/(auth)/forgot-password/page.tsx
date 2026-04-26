@@ -4,7 +4,8 @@ import * as React from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -63,7 +64,7 @@ export default function ForgotPasswordPage() {
               </div>
             </CardContent>
             <CardFooter className="mt-2 flex flex-col gap-4">
-              <Button type="submit" className="w-full" disabled={pending}>
+              <Button type="submit" className="w-full" isDisabled={pending}>
                 {pending ? "Sending…" : "Send reset link"}
               </Button>
             </CardFooter>
@@ -77,9 +78,15 @@ export default function ForgotPasswordPage() {
           </CardContent>
         )}
         <CardFooter className="border-t border-border pt-6">
-          <Button variant="ghost" className="w-full" asChild>
-            <Link href="/login">Back to log in</Link>
-          </Button>
+          <Link
+            href="/login"
+            className={cn(
+              buttonVariants({ variant: "ghost", size: "md" }),
+              "font-semibold flex w-full items-center justify-center"
+            )}
+          >
+            Back to log in
+          </Link>
         </CardFooter>
       </Card>
     </motion.div>

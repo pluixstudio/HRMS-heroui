@@ -41,7 +41,7 @@ import {
 } from "@/lib/employee-format";
 import { avatarFallbackClassName } from "@/lib/avatar-fallback";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -335,24 +335,40 @@ export function EmployeeProfileClient({ id }: { id: string }) {
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <Button variant="primary" asChild>
-              <Link href={`/people/employees/${id}/edit`}>Edit profile</Link>
-            </Button>
-            <Button variant="outline" asChild>
-              <Link href={`/documents/generate?employeeId=${id}`}>
-                Generate document
-              </Link>
-            </Button>
+            <Link
+              href={`/people/employees/${id}/edit`}
+              className={cn(
+                buttonVariants({ variant: "primary", size: "md" }),
+                "font-semibold inline-flex"
+              )}
+            >
+              Edit profile
+            </Link>
+            <Link
+              href={`/documents/generate?employeeId=${id}`}
+              className={cn(
+                buttonVariants({ variant: "outline", size: "md" }),
+                "font-semibold inline-flex"
+              )}
+            >
+              Generate document
+            </Link>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-9 w-9 rounded-md border border-gray-200"
+                <button
+                  type="button"
+                  className={cn(
+                    buttonVariants({
+                      variant: "ghost",
+                      size: "md",
+                      isIconOnly: true,
+                    }),
+                    "font-semibold h-9 w-9 rounded-md border border-gray-200"
+                  )}
                   aria-label="More actions"
                 >
                   <MoreHorizontal className="h-4 w-4" aria-hidden />
-                </Button>
+                </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 {isAdmin ? (
@@ -804,7 +820,7 @@ export function EmployeeProfileClient({ id }: { id: string }) {
                     </Button>
                     <Button
                       type="button"
-                      disabled={!uploadFile || addDoc.isPending}
+                      isDisabled={!uploadFile || addDoc.isPending}
                       onClick={() => {
                         if (!uploadFile) return;
                         const reader = new FileReader();
@@ -903,20 +919,26 @@ export function EmployeeProfileClient({ id }: { id: string }) {
                       </TableCell>
                       <TableCell>
                         <div className="flex gap-1">
-                          <Button variant="ghost" size="icon" asChild>
-                            <a
-                              href={`/api/employee/document/${d.id}`}
-                              download
-                              target="_blank"
-                              rel="noreferrer"
-                            >
-                              <Download className="h-4 w-4" />
-                            </a>
-                          </Button>
+                          <a
+                            href={`/api/employee/document/${d.id}`}
+                            download
+                            target="_blank"
+                            rel="noreferrer"
+                            className={cn(
+                              buttonVariants({
+                                variant: "ghost",
+                                size: "md",
+                                isIconOnly: true,
+                              }),
+                              "font-semibold inline-flex"
+                            )}
+                          >
+                            <Download className="h-4 w-4" />
+                          </a>
                           {isAdmin ? (
                             <Button
                               variant="ghost"
-                              size="icon"
+                              isIconOnly
                               className="text-destructive"
                               onClick={() =>
                                 delDoc.mutate(
@@ -1012,27 +1034,40 @@ export function EmployeeProfileClient({ id }: { id: string }) {
                         <TableCell>
                           <div className="flex justify-end gap-1">
                             {c.hasFile ? (
-                              <Button variant="ghost" size="icon" asChild>
-                                <a
-                                  href={`/api/contracts/${c.id}`}
-                                  download
-                                  target="_blank"
-                                  rel="noreferrer"
-                                >
-                                  <Download className="h-4 w-4" />
-                                </a>
-                              </Button>
+                              <a
+                                href={`/api/contracts/${c.id}`}
+                                download
+                                target="_blank"
+                                rel="noreferrer"
+                                className={cn(
+                                  buttonVariants({
+                                    variant: "ghost",
+                                    size: "md",
+                                    isIconOnly: true,
+                                  }),
+                                  "font-semibold inline-flex"
+                                )}
+                              >
+                                <Download className="h-4 w-4" />
+                              </a>
                             ) : null}
                             {canManageContracts ? (
                               <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
-                                  <Button
-                                    variant="ghost"
-                                    size="icon"
+                                  <button
+                                    type="button"
+                                    className={cn(
+                                      buttonVariants({
+                                        variant: "ghost",
+                                        size: "md",
+                                        isIconOnly: true,
+                                      }),
+                                      "font-semibold"
+                                    )}
                                     aria-label="Contract actions"
                                   >
                                     <MoreHorizontal className="h-4 w-4" />
-                                  </Button>
+                                  </button>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent align="end">
                                   {next && canManageContracts ? (
@@ -1187,11 +1222,15 @@ export function EmployeeProfileClient({ id }: { id: string }) {
                       Overall: {Number(r.overallScore).toFixed(1)}
                     </p>
                     {isAdmin ? (
-                      <Button type="button" variant="outline" size="sm" className="mt-3" asChild>
-                        <Link href={`/performance/probation/${r.id}`}>
-                          Open review form
-                        </Link>
-                      </Button>
+                      <Link
+                        href={`/performance/probation/${r.id}`}
+                        className={cn(
+                          buttonVariants({ variant: "outline", size: "sm" }),
+                          "font-semibold mt-3 inline-flex"
+                        )}
+                      >
+                        Open review form
+                      </Link>
                     ) : null}
                   </div>
                 ))

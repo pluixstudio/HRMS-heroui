@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Check, ChevronsUpDown } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import {
   Command,
   CommandEmpty,
@@ -55,16 +55,16 @@ function SelectSearchable({
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button
+        <button
           id={id}
           type="button"
-          variant="outline"
           role="combobox"
           aria-expanded={open}
           aria-label={ariaLabel}
           disabled={disabled}
           className={cn(
-            "h-9 w-full justify-between gap-2 rounded-lg border-gray-200 px-3 font-normal shadow-sm focus-visible:ring-1 focus-visible:ring-green-500 focus-visible:ring-offset-0",
+            buttonVariants({ variant: "outline", size: "md" }),
+            "h-9 w-full justify-between gap-2 rounded-lg border-gray-200 px-3 font-semibold shadow-sm focus-visible:ring-1 focus-visible:ring-green-500 focus-visible:ring-offset-0",
             !value && "text-muted-foreground",
             className
           )}
@@ -73,7 +73,7 @@ function SelectSearchable({
             {selected ? selected.label : placeholder}
           </span>
           <ChevronsUpDown className="size-4 shrink-0 opacity-50" aria-hidden />
-        </Button>
+        </button>
       </PopoverTrigger>
       <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0" align="start">
         <Command shouldFilter>

@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 export default function HomePage() {
   const router = useRouter();
@@ -20,9 +21,15 @@ export default function HomePage() {
           </div>
           <span className="font-semibold">Fíric</span>
         </div>
-        <Button variant="outline" asChild>
-          <Link href="/login">Log in</Link>
-        </Button>
+        <Link
+          href="/login"
+          className={cn(
+            buttonVariants({ variant: "outline", size: "md" }),
+            "font-semibold"
+          )}
+        >
+          Log in
+        </Link>
       </header>
       <main
         id="main-content"
@@ -47,12 +54,16 @@ export default function HomePage() {
             spreadsheets.
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-6">
-            <Button size="lg" className="gap-2" asChild>
-              <Link href="/signup">
-                <span>Create account</span>
-                <ArrowRight size={16} aria-hidden />
-              </Link>
-            </Button>
+            <Link
+              href="/signup"
+              className={cn(
+                buttonVariants({ variant: "primary", size: "lg" }),
+                "font-semibold inline-flex gap-2"
+              )}
+            >
+              <span>Create account</span>
+              <ArrowRight size={16} aria-hidden />
+            </Link>
             <Button
               size="lg"
               variant="outline"

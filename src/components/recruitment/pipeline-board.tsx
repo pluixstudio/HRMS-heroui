@@ -34,7 +34,7 @@ import { useJobsForPipeline, usePipelineByJob } from "@/hooks/usePipeline";
 import { PIPELINE_STAGES, pipelineStageLabel } from "@/lib/recruitment-format";
 import { trpc } from "@/lib/trpc/react";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -188,20 +188,30 @@ function SortablePipelineCard({
         className="mt-2 flex gap-1"
         onPointerDown={(e) => e.stopPropagation()}
       >
-        <Button type="button" variant="ghost" size="icon" className="h-8 w-8" asChild>
-          <Link href={`/recruitment/candidates/${c.id}`} aria-label="View profile">
-            <Eye className="size-4" />
-          </Link>
-        </Button>
-        <Button type="button" variant="ghost" size="icon" className="h-8 w-8" asChild>
-          <a href={`mailto:${c.email}`} aria-label="Send email">
-            <Mail className="size-4" />
-          </a>
-        </Button>
+        <Link
+          href={`/recruitment/candidates/${c.id}`}
+          aria-label="View profile"
+          className={cn(
+            buttonVariants({ variant: "ghost", size: "md", isIconOnly: true }),
+            "font-semibold h-8 w-8"
+          )}
+        >
+          <Eye className="size-4" />
+        </Link>
+        <a
+          href={`mailto:${c.email}`}
+          aria-label="Send email"
+          className={cn(
+            buttonVariants({ variant: "ghost", size: "md", isIconOnly: true }),
+            "font-semibold h-8 w-8"
+          )}
+        >
+          <Mail className="size-4" />
+        </a>
         <Button
           type="button"
           variant="ghost"
-          size="icon"
+          isIconOnly
           className="h-8 w-8 text-[#991B1B] hover:text-[#991B1B]"
           aria-label="Reject"
           onClick={(e) => {

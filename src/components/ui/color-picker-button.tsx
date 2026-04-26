@@ -45,7 +45,7 @@ export function ColorPickerButton({
         variant="outline"
         size="sm"
         className="h-10 gap-2 px-3"
-        disabled={disabled}
+        isDisabled={disabled}
         aria-label={ariaLabel}
         onClick={() => inputRef.current?.click()}
       >

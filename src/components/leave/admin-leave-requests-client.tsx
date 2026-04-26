@@ -415,7 +415,7 @@ export function AdminLeaveRequestsClient() {
                     <TooltipTrigger asChild>
                       <Button
                         type="button"
-                        size="icon"
+                        isIconOnly
                         variant="ghost"
                         className="h-8 w-8 rounded text-[#065F46] hover:bg-green-50"
                         aria-label="Approve"
@@ -434,7 +434,7 @@ export function AdminLeaveRequestsClient() {
                     <TooltipTrigger asChild>
                       <Button
                         type="button"
-                        size="icon"
+                        isIconOnly
                         variant="ghost"
                         className="h-8 w-8 rounded text-[#991B1B] hover:bg-red-50"
                         aria-label="Reject"
@@ -458,7 +458,7 @@ export function AdminLeaveRequestsClient() {
                       <Button
                         type="button"
                         variant="ghost"
-                        size="icon"
+                        isIconOnly
                         className="h-8 w-8 rounded hover:bg-gray-100"
                         aria-label="More options"
                       >
@@ -564,7 +564,7 @@ export function AdminLeaveRequestsClient() {
             variant="outline"
             className="h-9 whitespace-nowrap px-3 text-sm"
             onClick={() => exportLeaveRequestsCsv(items)}
-            disabled={!items.length}
+            isDisabled={!items.length}
           >
             <Download className="mr-2 size-4 shrink-0" aria-hidden />
             Export CSV
@@ -747,7 +747,7 @@ export function AdminLeaveRequestsClient() {
             type="button"
             variant="outline"
             size="sm"
-            disabled={page <= 1}
+            isDisabled={page <= 1}
             onClick={() => goPage(page - 1)}
           >
             Previous
@@ -756,7 +756,7 @@ export function AdminLeaveRequestsClient() {
             type="button"
             variant="outline"
             size="sm"
-            disabled={page * pageSize >= total}
+            isDisabled={page * pageSize >= total}
             onClick={() => goPage(page + 1)}
           >
             Next
@@ -787,7 +787,7 @@ export function AdminLeaveRequestsClient() {
                   <Button
                     type="button"
                     size="sm"
-                    variant="destructive"
+                    variant="danger"
                     onClick={() => {
                       setBulkRejectComment("");
                       setBulkRejectOpen(true);
@@ -852,8 +852,8 @@ export function AdminLeaveRequestsClient() {
             </Button>
             <Button
               type="button"
-              variant={actionKind === "reject" ? "destructive" : "default"}
-              disabled={approve.isPending || reject.isPending}
+              variant={actionKind === "reject" ? "danger" : "primary"}
+              isDisabled={approve.isPending || reject.isPending}
               onClick={submitAction}
             >
               Confirm
@@ -885,7 +885,7 @@ export function AdminLeaveRequestsClient() {
             </Button>
             <Button
               type="button"
-              disabled={bulkApprove.isPending}
+              isDisabled={bulkApprove.isPending}
               onClick={() => {
                 bulkApprove.mutate(
                   { ids: selectedPendingIds, comment: bulkComment || undefined },
@@ -931,8 +931,8 @@ export function AdminLeaveRequestsClient() {
             </Button>
             <Button
               type="button"
-              variant="destructive"
-              disabled={bulkReject.isPending}
+              variant="danger"
+              isDisabled={bulkReject.isPending}
               onClick={() => {
                 bulkReject.mutate(
                   {

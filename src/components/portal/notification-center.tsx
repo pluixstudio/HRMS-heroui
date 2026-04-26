@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { Bell, CheckCheck } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -62,7 +62,7 @@ export function NotificationCenter() {
       <PopoverTrigger asChild>
         <Button
           variant="ghost"
-          size="icon"
+          isIconOnly
           className="relative h-9 w-9 shrink-0 rounded-lg"
           aria-label={`Notifications${unread ? `, ${unread} unread` : ""}`}
         >
@@ -150,11 +150,16 @@ export function NotificationCenter() {
         </ScrollArea>
         <Separator />
         <div className="p-2">
-          <Button variant="ghost" className="h-9 w-full text-xs" asChild>
-            <Link href="/dashboard" onClick={() => setOpen(false)}>
-              View all activity
-            </Link>
-          </Button>
+          <Link
+            href="/dashboard"
+            onClick={() => setOpen(false)}
+            className={cn(
+              buttonVariants({ variant: "ghost", size: "md" }),
+              "font-semibold flex h-9 w-full items-center justify-center text-xs"
+            )}
+          >
+            View all activity
+          </Link>
         </div>
       </PopoverContent>
     </Popover>

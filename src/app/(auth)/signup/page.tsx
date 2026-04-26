@@ -94,7 +94,7 @@ export default function SignupPage() {
             </div>
           </CardContent>
           <CardFooter className="mt-2 flex flex-col gap-4">
-            <Button type="submit" className="w-full" disabled={pending}>
+            <Button type="submit" className="w-full" isDisabled={pending}>
               {pending ? "Creating…" : "Sign up & continue"}
             </Button>
             <p className="text-center text-sm text-muted-foreground">

@@ -304,7 +304,7 @@ export function EmployeeListClient() {
             <DropdownMenuTrigger asChild>
               <Button
                 variant="ghost"
-                size="icon"
+                isIconOnly
                 className="h-8 w-8 rounded-md hover:bg-gray-100"
                 aria-label="Actions"
                 onClick={(e) => e.stopPropagation()}
@@ -730,7 +730,7 @@ export function EmployeeListClient() {
             <Button
               variant="outline"
               className="h-8 px-3 text-sm"
-              disabled={page <= 1}
+              isDisabled={page <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
             >
               Previous
@@ -738,7 +738,7 @@ export function EmployeeListClient() {
             <Button
               variant="outline"
               className="h-8 px-3 text-sm"
-              disabled={page >= (data?.totalPages ?? 1)}
+              isDisabled={page >= (data?.totalPages ?? 1)}
               onClick={() => setPage((p) => p + 1)}
             >
               Next

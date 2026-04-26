@@ -14,7 +14,7 @@ import {
 } from "@/lib/performance-constants";
 import { CompetencyRating } from "@/components/performance/competency-rating";
 import { RichTextEditor } from "@/components/recruitment/rich-text-editor";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -271,9 +271,15 @@ export function ProbationReviewFormClient() {
   return (
     <div className="space-y-8">
       <div>
-        <Button type="button" variant="ghost" size="sm" className="mb-2 -ml-2" asChild>
-          <Link href="/performance/probation">← Back</Link>
-        </Button>
+        <Link
+          href="/performance/probation"
+          className={cn(
+            buttonVariants({ variant: "ghost", size: "sm" }),
+            "font-semibold mb-2 -ml-2 inline-flex"
+          )}
+        >
+          ← Back
+        </Link>
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="flex flex-wrap items-start gap-4">
             <Avatar className="size-14">
@@ -431,14 +437,14 @@ export function ProbationReviewFormClient() {
               <Button
                 type="button"
                 variant="outline"
-                disabled={save.isPending}
+                isDisabled={save.isPending}
                 onClick={() => save.mutate(buildPayload(false))}
               >
                 Save draft
               </Button>
               <Button
                 type="button"
-                disabled={save.isPending}
+                isDisabled={save.isPending}
                 onClick={() => save.mutate(buildPayload(true))}
               >
                 Submit review

@@ -16,7 +16,7 @@ import type { inferRouterOutputs } from "@trpc/server";
 import type { OnboardingTaskType } from "@prisma/client";
 import type { AppRouter } from "@/server/routers/_root";
 import { trpc } from "@/lib/trpc/react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
@@ -161,9 +161,15 @@ export function EmployeeOnboardingPortalClient() {
           <p className="mt-2 text-sm text-emerald-800/90 dark:text-emerald-200/90">
             You&apos;re all set. Your full portal access is now active.
           </p>
-          <Button type="button" className="mt-6" asChild>
-            <Link href="/me/dashboard">Go to my dashboard</Link>
-          </Button>
+          <Link
+            href="/me/dashboard"
+            className={cn(
+              buttonVariants({ variant: "primary", size: "md" }),
+              "font-semibold mt-6 inline-flex"
+            )}
+          >
+            Go to my dashboard
+          </Link>
         </div>
       ) : null}
 
@@ -339,7 +345,7 @@ function TaskActions({
                   type="button"
                   variant="primary"
                   size="sm"
-                  disabled={completeTask.isPending || !notes.trim()}
+                  isDisabled={completeTask.isPending || !notes.trim()}
                   onClick={() =>
                     completeTask.mutate({
                       kind: "form",
@@ -371,12 +377,18 @@ function TaskActions({
       return (
         <div className="flex w-full flex-col gap-2 sm:items-end">
           {task.signUrl ? (
-            <Button type="button" variant="primary" size="sm" asChild>
-              <a href={task.signUrl} target="_blank" rel="noopener noreferrer">
-                <ExternalLink className="mr-2 size-4" />
-                Sign document
-              </a>
-            </Button>
+            <a
+              href={task.signUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={cn(
+                buttonVariants({ variant: "primary", size: "sm" }),
+                "font-semibold inline-flex items-center gap-2"
+              )}
+            >
+              <ExternalLink className="size-4 shrink-0" />
+              Sign document
+            </a>
           ) : (
             <p className="text-xs text-muted-foreground">
               Signing link not configured — contact HR.
@@ -386,7 +398,7 @@ function TaskActions({
             type="button"
             size="sm"
             variant="outline"
-            disabled={completeTask.isPending}
+            isDisabled={completeTask.isPending}
             onClick={() =>
               completeTask.mutate({
                 kind: "doc_sign",
@@ -419,7 +431,7 @@ function TaskActions({
             type="button"
             variant="primary"
             size="sm"
-            disabled={completeTask.isPending}
+            isDisabled={completeTask.isPending}
             onClick={() => {
               if (uploadFile) {
                 const reader = new FileReader();

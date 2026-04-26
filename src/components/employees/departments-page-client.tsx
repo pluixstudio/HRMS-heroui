@@ -178,7 +178,7 @@ export function DepartmentsPageClient() {
                     {isAdmin ? (
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" aria-label="Actions">
+                          <Button variant="ghost" isIconOnly aria-label="Actions">
                             <MoreHorizontal className="h-4 w-4" />
                           </Button>
                         </DropdownMenuTrigger>
@@ -245,7 +245,7 @@ export function DepartmentsPageClient() {
             </Button>
             <Button
               onClick={save}
-              disabled={createMut.isPending || updateMut.isPending}
+              isDisabled={createMut.isPending || updateMut.isPending}
             >
               Save
             </Button>

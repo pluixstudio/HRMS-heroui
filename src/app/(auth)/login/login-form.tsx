@@ -257,7 +257,7 @@ export function LoginForm() {
             <Button
               type="submit"
               className="h-10 w-full rounded-lg bg-green-600 text-sm font-medium text-white hover:bg-green-700"
-              disabled={pending || locked}
+              isDisabled={pending || locked}
             >
               {pending ? (
                 <>

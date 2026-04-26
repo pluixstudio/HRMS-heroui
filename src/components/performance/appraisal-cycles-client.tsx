@@ -13,7 +13,7 @@ import {
 import { AppraisalScopeType } from "@prisma/client";
 import { trpc } from "@/lib/trpc/react";
 import { useDepartments } from "@/hooks/useDepartments";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -157,7 +157,7 @@ export function AppraisalCyclesClient() {
         actions={
           <Button
             type="button"
-            variant="default"
+            variant="primary"
             className="h-9 px-4 text-sm"
             onClick={() => setOpen(true)}
           >
@@ -212,26 +212,30 @@ export function AppraisalCyclesClient() {
                   <Button
                     type="button"
                     size="sm"
-                    variant="default"
-                    disabled={launchMut.isPending}
+                    variant="primary"
+                    isDisabled={launchMut.isPending}
                     onClick={() => launchMut.mutate({ id: c.id })}
                   >
                     <Rocket className="mr-1 size-3.5" aria-hidden />
                     Launch
                   </Button>
                 ) : null}
-                <Button type="button" size="sm" variant="outline" asChild>
-                  <Link href={`/performance/appraisals/${c.id}`}>
-                    <Eye className="mr-1 size-3.5" aria-hidden />
-                    {c.status === "DRAFT" ? "View" : "View results"}
-                  </Link>
-                </Button>
+                <Link
+                  href={`/performance/appraisals/${c.id}`}
+                  className={cn(
+                    buttonVariants({ variant: "outline", size: "sm" }),
+                    "font-semibold inline-flex items-center gap-1"
+                  )}
+                >
+                  <Eye className="size-3.5 shrink-0" aria-hidden />
+                  {c.status === "DRAFT" ? "View" : "View results"}
+                </Link>
                 {c.status === "ACTIVE" ? (
                   <Button
                     type="button"
                     size="sm"
                     variant="outline"
-                    disabled={closeMut.isPending}
+                    isDisabled={closeMut.isPending}
                     onClick={() => {
                       if (
                         typeof window !== "undefined" &&
@@ -254,7 +258,7 @@ export function AppraisalCyclesClient() {
                     size="sm"
                     variant="ghost"
                     className="text-destructive hover:text-destructive"
-                    disabled={deleteMut.isPending}
+                    isDisabled={deleteMut.isPending}
                     onClick={() => {
                       if (
                         typeof window !== "undefined" &&
@@ -431,7 +435,7 @@ export function AppraisalCyclesClient() {
             <Button
               type="button"
               className="h-9 bg-green-600 hover:bg-green-700"
-              disabled={createMut.isPending}
+              isDisabled={createMut.isPending}
               onClick={() => {
                 if (!name.trim() || !fromDate || !toDate) {
                   toast.error("Name and dates are required");

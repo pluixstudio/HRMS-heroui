@@ -17,7 +17,7 @@ import type { AppRouter } from "@/server/routers/_root";
 import { useDebounce } from "@/hooks/use-debounce";
 import { trpc } from "@/lib/trpc/react";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -453,7 +453,7 @@ export function ContractsPageClient() {
             <Button
               type="button"
               variant="primary"
-              disabled={createMut.isPending}
+              isDisabled={createMut.isPending}
               onClick={() => submitCreate()}
             >
               {createMut.isPending ? "Saving…" : "Create"}
@@ -518,22 +518,39 @@ function ContractTableRow({
       <TableCell>
         <div className="flex justify-end gap-1">
           {row.hasFile ? (
-            <Button variant="ghost" size="icon" asChild>
-              <a
-                href={`/api/contracts/${row.id}`}
-                download
-                target="_blank"
-                rel="noreferrer"
-              >
-                <Download className="h-4 w-4" />
-              </a>
-            </Button>
+            <a
+              href={`/api/contracts/${row.id}`}
+              download
+              target="_blank"
+              rel="noreferrer"
+              className={cn(
+                buttonVariants({
+                  variant: "ghost",
+                  size: "md",
+                  isIconOnly: true,
+                }),
+                "font-semibold inline-flex"
+              )}
+            >
+              <Download className="h-4 w-4" />
+            </a>
           ) : null}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" aria-label="Actions">
+              <button
+                type="button"
+                className={cn(
+                  buttonVariants({
+                    variant: "ghost",
+                    size: "md",
+                    isIconOnly: true,
+                  }),
+                  "font-semibold"
+                )}
+                aria-label="Actions"
+              >
                 <MoreHorizontal className="h-4 w-4" />
-              </Button>
+              </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               {next ? (

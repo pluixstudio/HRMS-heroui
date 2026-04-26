@@ -7,7 +7,7 @@ import { format } from "date-fns";
 import { Bell, XCircle } from "lucide-react";
 import { PerformanceReviewStatus } from "@prisma/client";
 import { trpc } from "@/lib/trpc/react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
   Select,
@@ -129,9 +129,15 @@ export function AppraisalCycleDetailClient() {
   return (
     <div className="space-y-8">
       <div>
-        <Button type="button" variant="ghost" size="sm" className="-ml-2 mb-2" asChild>
-          <Link href="/performance/appraisals">← Back to cycles</Link>
-        </Button>
+        <Link
+          href="/performance/appraisals"
+          className={cn(
+            buttonVariants({ variant: "ghost", size: "sm" }),
+            "font-semibold -ml-2 mb-2 inline-flex"
+          )}
+        >
+          ← Back to cycles
+        </Link>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">{cycle.name}</h1>
@@ -153,7 +159,7 @@ export function AppraisalCycleDetailClient() {
                 <Button
                   type="button"
                   variant="outline"
-                  disabled={remindMut.isPending}
+                  isDisabled={remindMut.isPending}
                   onClick={() => remindMut.mutate({ id })}
                 >
                   <Bell className="mr-2 size-4" aria-hidden />
@@ -161,8 +167,8 @@ export function AppraisalCycleDetailClient() {
                 </Button>
                 <Button
                   type="button"
-                  variant="destructive"
-                  disabled={closeMut.isPending}
+                  variant="danger"
+                  isDisabled={closeMut.isPending}
                   onClick={() => {
                     if (
                       typeof window !== "undefined" &&

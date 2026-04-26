@@ -502,7 +502,7 @@ export function OnboardingWorkflowSettingsClient() {
                   type="button"
                   size="sm"
                   variant="outline"
-                  disabled={duplicateWf.isPending}
+                  isDisabled={duplicateWf.isPending}
                   onClick={() => duplicateWf.mutate({ id: w.id })}
                 >
                   <Copy className="mr-1 size-3.5" />
@@ -513,7 +513,7 @@ export function OnboardingWorkflowSettingsClient() {
                   size="sm"
                   variant="ghost"
                   className="text-destructive"
-                  disabled={deleteWf.isPending}
+                  isDisabled={deleteWf.isPending}
                   onClick={() => {
                     if (
                       typeof window !== "undefined" &&
@@ -766,7 +766,7 @@ export function OnboardingWorkflowSettingsClient() {
                         <Button
                           type="button"
                           size="sm"
-                          disabled={
+                          isDisabled={
                             createTask.isPending || updateTask.isPending
                           }
                           onClick={submitTaskForm}
@@ -800,7 +800,7 @@ export function OnboardingWorkflowSettingsClient() {
             <Button
               type="button"
               className="h-9 bg-green-600 hover:bg-green-700"
-              disabled={createWf.isPending || updateWf.isPending}
+              isDisabled={createWf.isPending || updateWf.isPending}
               onClick={saveWorkflowMeta}
             >
               {editingWorkflowId ? "Save workflow details" : "Create workflow"}
@@ -808,9 +808,9 @@ export function OnboardingWorkflowSettingsClient() {
             {editingWorkflowId ? (
               <Button
                 type="button"
-                variant="destructive"
+                variant="danger"
                 className="h-9"
-                disabled={deleteWf.isPending}
+                isDisabled={deleteWf.isPending}
                 onClick={() => {
                   if (
                     window.confirm(
@@ -901,10 +901,10 @@ function SortableTaskRow({
             </span>
           </div>
         </div>
-        <Button type="button" variant="ghost" size="icon" onClick={onEdit}>
+        <Button type="button" variant="ghost" isIconOnly onClick={onEdit}>
           <Pencil className="size-4" />
         </Button>
-        <Button type="button" variant="ghost" size="icon" onClick={onDelete}>
+        <Button type="button" variant="ghost" isIconOnly onClick={onDelete}>
           <Trash2 className="size-4 text-destructive" />
         </Button>
       </div>

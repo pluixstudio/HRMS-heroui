@@ -42,7 +42,7 @@ import {
 } from "@/hooks/useDashboard";
 import { useDepartments } from "@/hooks/useDepartments";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -464,7 +464,7 @@ export function AdminDashboardClient() {
                             variant="outline"
                             size="sm"
                             className="border-green-600 text-green-700 hover:bg-green-50 dark:hover:bg-green-950/30"
-                            disabled={approveLeave.isPending || rejectLeave.isPending}
+                            isDisabled={approveLeave.isPending || rejectLeave.isPending}
                             onClick={() => approveLeave.mutate({ id: item.id })}
                           >
                             Approve
@@ -474,26 +474,38 @@ export function AdminDashboardClient() {
                             variant="outline"
                             size="sm"
                             className="border-red-600 text-red-700 hover:bg-red-50 dark:hover:bg-red-950/30"
-                            disabled={approveLeave.isPending || rejectLeave.isPending}
+                            isDisabled={approveLeave.isPending || rejectLeave.isPending}
                             onClick={() => rejectLeave.mutate({ id: item.id })}
                           >
                             Reject
                           </Button>
-                          <Button type="button" size="sm" variant="ghost" asChild>
-                            <Link href="/time/leave-requests">View</Link>
-                          </Button>
+                          <Link
+                            href="/time/leave-requests"
+                            className={cn(
+                              buttonVariants({ variant: "ghost", size: "sm" }),
+                              "font-semibold inline-flex"
+                            )}
+                          >
+                            View
+                          </Link>
                         </>
                       ) : null}
                       {item.kind === "document" ? (
                         <>
-                          <Button type="button" size="sm" variant="outline" asChild>
-                            <Link href="/documents/log">View</Link>
-                          </Button>
+                          <Link
+                            href="/documents/log"
+                            className={cn(
+                              buttonVariants({ variant: "outline", size: "sm" }),
+                              "font-semibold inline-flex"
+                            )}
+                          >
+                            View
+                          </Link>
                           <Button
                             type="button"
                             size="sm"
                             variant="secondary"
-                            disabled={resendDoc.isPending}
+                            isDisabled={resendDoc.isPending}
                             onClick={() => resendDoc.mutate({ id: item.id })}
                           >
                             Resend
@@ -501,11 +513,15 @@ export function AdminDashboardClient() {
                         </>
                       ) : null}
                       {item.kind === "probation" ? (
-                        <Button type="button" size="sm" variant="primary" asChild>
-                          <Link href={`/performance/probation/${item.id}`}>
-                            Start review
-                          </Link>
-                        </Button>
+                        <Link
+                          href={`/performance/probation/${item.id}`}
+                          className={cn(
+                            buttonVariants({ variant: "primary", size: "sm" }),
+                            "font-semibold inline-flex"
+                          )}
+                        >
+                          Start review
+                        </Link>
                       ) : null}
                     </div>
                   </div>

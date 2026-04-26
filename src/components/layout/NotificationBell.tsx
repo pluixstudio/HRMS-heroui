@@ -124,7 +124,7 @@ export function NotificationBell({ className }: { className?: string }) {
             variant="ghost"
             size="sm"
             className="h-8 text-xs text-primary"
-            disabled={unreadCount === 0 || markAllRead.isPending}
+            isDisabled={unreadCount === 0 || markAllRead.isPending}
             onClick={() => markAllRead.mutate()}
           >
             {markAllRead.isPending ? (

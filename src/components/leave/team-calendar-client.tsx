@@ -274,7 +274,7 @@ export function TeamCalendarClient({
           <Button
             type="button"
             variant="ghost"
-            size="icon"
+            isIconOnly
             className="h-8 w-8 rounded hover:bg-gray-100"
             aria-label="Previous period"
             onClick={() =>
@@ -289,7 +289,7 @@ export function TeamCalendarClient({
           <Button
             type="button"
             variant="ghost"
-            size="icon"
+            isIconOnly
             className="h-8 w-8 rounded hover:bg-gray-100"
             aria-label="Next period"
             onClick={() =>

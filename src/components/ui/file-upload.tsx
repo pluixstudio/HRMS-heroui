@@ -99,7 +99,7 @@ export function FileUpload({
             type="button"
             size="sm"
             variant="outline"
-            disabled={disabled}
+            isDisabled={disabled}
             className="gap-2"
             onClick={() => inputRef.current?.click()}
           >
@@ -112,7 +112,7 @@ export function FileUpload({
               type="button"
               size="sm"
               variant="outline"
-              disabled={disabled}
+              isDisabled={disabled}
               className="gap-2"
               onClick={() => inputRef.current?.click()}
             >
@@ -124,7 +124,7 @@ export function FileUpload({
               size="sm"
               variant="ghost"
               className="text-destructive hover:text-destructive"
-              disabled={disabled}
+              isDisabled={disabled}
               onClick={() => setFile(null)}
             >
               <X className="mr-1 h-4 w-4" aria-hidden />
@@ -181,7 +181,7 @@ export function FileUploadButton({
         variant="outline"
         size="sm"
         className="h-9 gap-2"
-        disabled={disabled}
+        isDisabled={disabled}
         onClick={() => inputRef.current?.click()}
       >
         <Upload className="size-4 shrink-0" aria-hidden />

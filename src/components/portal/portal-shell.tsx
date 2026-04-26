@@ -205,7 +205,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
           <Button
             type="button"
             variant="ghost"
-            size="icon"
+            isIconOnly
             className="h-9 w-9 shrink-0 rounded-lg"
             onClick={toggleCollapsed}
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}

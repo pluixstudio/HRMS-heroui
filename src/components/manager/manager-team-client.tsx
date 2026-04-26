@@ -6,13 +6,14 @@ import { useRouter } from "next/navigation";
 import { format } from "date-fns";
 import { useDebounce } from "@/hooks/use-debounce";
 import { trpc } from "@/lib/trpc/react";
+import { cn } from "@/lib/utils";
 import {
   employmentTypeLabel,
   employeeStatusBadgeStatus,
   employeeStatusLabel,
   probationDaysLabel,
 } from "@/lib/employee-format";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   Table,
@@ -205,17 +206,22 @@ export function ManagerTeamClient() {
                     <TableCell className="text-right">
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button
+                          <button
                             type="button"
-                            variant="ghost"
-                            size="icon"
-                            className="min-h-9 min-w-9"
+                            className={cn(
+                              buttonVariants({
+                                variant: "ghost",
+                                size: "md",
+                                isIconOnly: true,
+                              }),
+                              "font-semibold min-h-9 min-w-9"
+                            )}
                             title="View Profile | View Leave History | Start Review"
                             aria-label={`Actions for ${row.firstName} ${row.lastName}`}
                             onClick={(e) => e.stopPropagation()}
                           >
                             <MoreHorizontal className="h-4 w-4" />
-                          </Button>
+                          </button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="w-52">
                           <DropdownMenuLabel>Actions</DropdownMenuLabel>
@@ -263,7 +269,7 @@ export function ManagerTeamClient() {
                   type="button"
                   variant="outline"
                   size="sm"
-                  disabled={page <= 1}
+                  isDisabled={page <= 1}
                   onClick={() => setPage((p) => p - 1)}
                 >
                   Previous
@@ -272,7 +278,7 @@ export function ManagerTeamClient() {
                   type="button"
                   variant="outline"
                   size="sm"
-                  disabled={page >= data.totalPages}
+                  isDisabled={page >= data.totalPages}
                   onClick={() => setPage((p) => p + 1)}
                 >
                   Next
@@ -322,7 +328,7 @@ export function ManagerTeamClient() {
             </Button>
             <Button
               type="button"
-              disabled={!reviewEmployeeId || ensureReview.isPending}
+              isDisabled={!reviewEmployeeId || ensureReview.isPending}
               onClick={() => {
                 if (!reviewEmployeeId) return;
                 ensureReview.mutate({

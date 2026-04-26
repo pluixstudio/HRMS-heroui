@@ -22,7 +22,7 @@ import { trpc } from "@/lib/trpc/react";
 import { useDepartments } from "@/hooks/useDepartments";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { SearchInput } from "@/components/layout/search-input";
 import { FilterDropdown } from "@/components/layout/filter-dropdown";
@@ -317,7 +317,7 @@ export function ProbationListClient() {
           variant="outline"
           className="ml-auto h-9 shrink-0 whitespace-nowrap px-3 text-sm"
           onClick={() => exportProbationCsv(filtered)}
-          disabled={!filtered.length}
+          isDisabled={!filtered.length}
         >
           <Download className="mr-2 size-4 shrink-0" aria-hidden />
           Export CSV
@@ -437,16 +437,21 @@ export function ProbationListClient() {
                     <TableCell>
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button
+                          <button
                             type="button"
-                            variant="ghost"
-                            size="icon"
-                            className="size-8"
+                            className={cn(
+                              buttonVariants({
+                                variant: "ghost",
+                                size: "md",
+                                isIconOnly: true,
+                              }),
+                              "font-semibold size-8"
+                            )}
                             aria-label="Row actions"
                             title="Start Review, View Review, Mark Complete"
                           >
                             <MoreHorizontal className="size-4" />
-                          </Button>
+                          </button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                             <DropdownMenuItem

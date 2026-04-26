@@ -26,7 +26,7 @@ export function PortalTopbar({ onOpenMobileNav }: PortalTopbarProps) {
     <header className="sticky top-0 z-20 flex min-h-14 w-full shrink-0 items-center gap-2 border-b border-border bg-card/90 px-3 py-2 shadow-sm backdrop-blur-md supports-[backdrop-filter]:bg-card/75 sm:h-14 sm:gap-3 sm:px-4 sm:py-0">
       <Button
         variant="ghost"
-        size="icon"
+        isIconOnly
         className="h-9 w-9 shrink-0 rounded-lg md:hidden"
         onClick={onOpenMobileNav}
         aria-label="Open navigation"

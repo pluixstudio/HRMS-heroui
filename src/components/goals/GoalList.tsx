@@ -306,7 +306,7 @@ export function GoalList({
             </Button>
             <Button
               type="button"
-              disabled={!formTitle.trim() || createMut.isPending}
+              isDisabled={!formTitle.trim() || createMut.isPending}
               onClick={() => {
                 createMut.mutate({
                   employeeId,
@@ -379,7 +379,7 @@ export function GoalList({
             </Button>
             <Button
               type="button"
-              disabled={!formTitle.trim() || !editGoal || updateMut.isPending}
+              isDisabled={!formTitle.trim() || !editGoal || updateMut.isPending}
               onClick={() => {
                 if (!editGoal) return;
                 updateMut.mutate({
